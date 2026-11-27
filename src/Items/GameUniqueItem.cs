@@ -170,11 +170,13 @@ namespace BluePrinceArchipelago.Items
                 if (gameInstance == null)
                 {
                     Logging.LogError($"Game instance is null for {_name}", "ITEM");
+                    continue;
                 }
                 GameObject swirlyEffect = gameInstance.GetChild("AP Swirlie");
                 if (swirlyEffect == null)
                 {
                     Logging.LogError($"Swirly effect not found for item {_name} and object {gameInstance.name}", "ITEM");
+                    continue;
                 }
                 GameObject.Destroy(swirlyEffect);
             }

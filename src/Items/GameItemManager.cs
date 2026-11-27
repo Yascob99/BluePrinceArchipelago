@@ -54,7 +54,7 @@ namespace BluePrinceArchipelago.Items
         /// </summary>
         public void EndOfDay()
         {
-            foreach (GameUniqueItem item in _spawnedItems)
+            foreach (GameUniqueItem item in _gameUniqueItemList)
             {
                 item.EndOfDay();
             }
