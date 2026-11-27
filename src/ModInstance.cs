@@ -218,7 +218,6 @@ namespace BluePrinceArchipelago
                 {
                     ModEventHandler.LocationFound += ArchipelagoTriggers.OnLocalLocationSent;
                 }
-                UpgradeDisks.InitializeUpgradeDiskNotifications();
                 FSMPatches.AllowanceEnvelopeSpawnFix();
                 HasInitializedRooms = true;
             }
