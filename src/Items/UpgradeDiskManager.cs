@@ -31,5 +31,14 @@ namespace BluePrinceArchipelago.Items
 		{
 			return _upgradeDisks[name];
 		}
+
+		public static void StartOfDay()
+		{
+            foreach (UpgradeDisksGameItem disk in _upgradeDisks.Values)
+            {
+				disk.StartOfDay();
+            }
+
+		}
 	}
 }

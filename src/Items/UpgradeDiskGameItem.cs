@@ -82,9 +82,12 @@ namespace BluePrinceArchipelago.Items
                     UpgradeDiskUnused();
                 }
             }
-
+            if (!_name.Contains("THE FOUNDATION"))
+            {
+                return;
+            }
             // Despawn Foundation Upgrade Disk
-            if (_found && _name.Contains("THE FOUNDATION"))
+            if (_found)
             {
                 Transform foundationSpawn = GameObject.Find("UNDERGROUND").transform.Find("Below Foundation (Cullable)").Find("Below Foundation - Prefab").Find("_GAMEPLAY").Find("5");
                 if (foundationSpawn.childCount > 0)
