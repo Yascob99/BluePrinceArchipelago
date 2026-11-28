@@ -18,19 +18,40 @@ namespace BluePrinceArchipelago.Items
     public class UpgradeDisksGameItem : GameItem
     {
         private static readonly List<string> _itemNames = ["ARCHIVES", "TRADING POST DYNAMITE", "TOMB", "COMMISSARY", "FOUNDATION", "FREEZER", "GARAGE", "GREAT HALL", "LOST AND FOUND", "HER LADYSHIPS CHAMBER", "MECHANARIUM", "MORNING ROOM", "OFFICE", "TRADING POST TRADE", "VAULT", "ABANDONED MINE"];
-        private static readonly List<string> _locationNames = ["ARCHIVES", "TRADING POST TRADE", "TOMB", "COMMISSARY", "THE FOUNDATION", "FREEZER", "GARAGE", "GREAT HALL", "LOST & FOUND", "HER LADYSHIP'S CHAMBER", "MECHANARIUM", "MORNING ROOM", "OFFICE", "TRADING POST TRADE", "VAULT", "ABANDONED MINE"];
+        private static readonly List<string> _roomNames = ["ARCHIVES", "TRADING POST TRADE", "TOMB", "COMMISSARY", "THE FOUNDATION", "FREEZER", "GARAGE", "GREAT HALL", "LOST & FOUND", "HER LADYSHIP'S CHAMBER", "MECHANARIUM", "MORNING ROOM", "OFFICE", "TRADING POST TRADE", "VAULT", "ABANDONED MINE"];
         private static readonly List<string> _usedVariables = ["Upgrade Disc - Archives", "Upgrade Disc - Bootleg", "Upgrade Disc - Cloister", "Upgrade Disc - Commissary", "Upgrade Disc - Foundation", "Upgrade Disc - Freezer", "Upgrade Disc - Garage", "Upgrade Disc - Great Hall", "Upgrade Disc - LostFound", "Upgrade Disc - Master Bedroom", "Upgrade Disc - Mechanarium", "Upgrade Disc - Morning Room", "Upgrade Disc - Office", "Upgrade Disc - Shop", "Upgrade Disc - Tomb", "Upgrade Disc - Torch Room"];
 
         private readonly int _index;
-        private readonly string _locationName;
+        private readonly string _upgradeDiskName;
+        private readonly string _roomName;
         private readonly string _usedVariableName;
         private bool _used = false;
         private bool _found = false;
 
-        public UpgradeDisksGameItem(string upgradeDiskName) : base(upgradeDiskName, GameObject.Find("__SYSTEM/Upgrade Disks"))
+        public int Id 
+        {
+            get { return _index + 1; }
+        }
+
+        public string RoomName
+        {
+            get { return _roomName; }
+        }
+
+        public bool Used
+        {
+            get { return _used; }
+        }
+
+        public bool Found
+        {
+            get { return _found; }
+        }
+
+        public UpgradeDisksGameItem(string upgradeDiskName) : base("UPGRADE DISK " + upgradeDiskName, GameObject.Find("__SYSTEM/Upgrade Disks"))
         {
             _index = _itemNames.IndexOf(upgradeDiskName);
-            _locationName = _locationNames[_index];
+            _roomName = _roomNames[_index];
             _usedVariableName = _usedVariables[_index];
         }
 
@@ -45,8 +66,7 @@ namespace BluePrinceArchipelago.Items
             {
                 return false;
             }
-            _found = true;
-            State.UpdateUpgradeDiskData();
+            UpgradeDiskFound(false);
             return true;
         }
 
@@ -62,8 +82,6 @@ namespace BluePrinceArchipelago.Items
             {
                 return;
             }
-
-            // Logging.LogWarning($"[{UsedLocations.Join(", ")}]");
             if (_archipelagoUnlocked)
             {
                 if (!_used)
@@ -72,14 +90,14 @@ namespace BluePrinceArchipelago.Items
                 }
                 if (_found)
                 {
-                    UpgradeDiskUsed();
+                    UpgradeDiskVariableUsed();
                 }
                 else
                 {
-                    UpgradeDiskUnused();
+                    UpgradeDiskVariableUnused();
                 }
             }
-            if (!_name.Contains("THE FOUNDATION"))
+            if (!_upgradeDiskName.Contains("THE FOUNDATION"))
             {
                 return;
             }
@@ -116,7 +134,8 @@ namespace BluePrinceArchipelago.Items
         /// </summary>
         public void OnUsed()
         {
-            Logging.Log($"Upgrade With ID {_index} used.", "UpgradeDisks");
+            int id = _index + 1;
+            Logging.Log($"Upgrade With ID {id} used.", "UpgradeDisks");
             if (_used)
             {
                 Logging.LogWarning("Unable to set Location as used, Upgrade Disk already used.", "UpgradeDisks");
@@ -124,17 +143,16 @@ namespace BluePrinceArchipelago.Items
             }
             if (!_used)
             {
-                _used = true;
-                State.UpdateUpgradeDiskData();
+                UpgradeDiskUsed();
             }
             // Prevent the bool for being set for trading post trade specifically.
-            if (_found && _name != "TRADING POST TRADE")
+            if (_found && _upgradeDiskName != "TRADING POST TRADE")
             {
-                UpgradeDiskUsed();
+                UpgradeDiskVariableUsed();
             }
             else
             {
-                UpgradeDiskUnused();
+                UpgradeDiskVariableUnused();
             }
         }
 
@@ -149,19 +167,20 @@ namespace BluePrinceArchipelago.Items
                 Logging.LogWarning($"Upgrade disk {_name} already found");
                 return;
             }
-            _found = true;
-            State.UpdateUpgradeDiskData();
-            ModInstance.ModEventHandler.OnUgradeDiskFound(_locationName);
-            UpgradeDiskUsed();
+            UpgradeDiskFound();
+            UpgradeDiskVariableUsed();
         }
 
         public void OnTrade()
         {
-            if (!_found && _name.Contains("TRADING POST TRADE"))
+            if (!_upgradeDiskName.Contains("TRADING POST TRADE"))
             {
-                _found = true;
-                State.UpdateUpgradeDiskData();
-                ModInstance.ModEventHandler.OnUgradeDiskFound("TRADING POST TRADE");
+                Logging.LogError($"The Upgrade Disk : {_name}, can not be traded.");
+                return;
+            }
+            if (!_found)
+            {
+                UpgradeDiskFound();
             }
         }
 
@@ -173,15 +192,15 @@ namespace BluePrinceArchipelago.Items
         {
             if (spawnedObj == null)
             {
-                Logging.LogWarning($"Unable to despawn Upgrade Disk in {_locationName}, spawnedObj does not exist.");
+                Logging.LogWarning($"Unable to despawn Upgrade Disk in {_roomName}, spawnedObj does not exist.");
                 return;
             }
             if (ArchipelagoOptions.UpgradeDiskSanity && _found)
             {
                 GameObject.Destroy(spawnedObj);
-                Logging.LogWarning($"Despawned Upgrade Disk in {_locationName}, since it has been found before.");
+                Logging.LogWarning($"Despawned Upgrade Disk in {_roomName}, since it has been found before.");
             }
-            Logging.LogWarning($"Unable to despawn Upgrade Disk in {_locationName}, location is not a valid location.");
+            Logging.LogWarning($"Unable to despawn Upgrade Disk in {_roomName}, location is not a valid location.");
         }
 
         /// <summary>
@@ -189,29 +208,29 @@ namespace BluePrinceArchipelago.Items
         /// </summary>
         public override void AddToWorld()
         {
+            // If UpgradeDiskSanity is off, prevent adding it to inventory.
             if (!ArchipelagoOptions.UpgradeDiskSanity)
             {
                 return;
             }
-            Logging.LogWarning("Attempting To Add Upgrade Disk to Inventory.");
             if (!_archipelagoUnlocked)
             {
-                _archipelagoUnlocked = true;
+                ArchipelagoUnlocked();
             }
-            // If UpgradeDiskSanity is off, prevent adding it to inventory.
+            Logging.LogWarning("Attempting To Add Upgrade Disk to Inventory.");
             GameObject inventoryGameObject = GameObject.Find("UI OVERLAY CAM/MENU/Blue Print /Inventory");
-            PlayMakerFSM inventory = inventoryGameObject.GetFsm("Inventory Icons");
+            //PlayMakerFSM inventory = inventoryGameObject.GetFsm("Inventory Icons");
             PlayMakerArrayListProxy inventoryIcons = inventoryGameObject.GetArrayListProxy("Inventory Icons");
             GameObject icon = GameItemManager.GetIconGameObject("UPGRADE DISK");
-            PlayMakerArrayListProxy upgradeDisks = GameObject.Find("__SYSTEM/Upgrade Disks").GetArrayListProxy("upgrade disk pickup");
+            PlayMakerArrayListProxy upgradeDisks = _inventoryGameObject.GetArrayListProxy("upgrade disk pickup");
 
             if (icon != null && inventoryIcons != null)
-            {
+            { 
                 // Prevent adding the same Upgrade disk multiple times.
-                int upgradeid = _index + 1;
-                if (!upgradeDisks.Contains(upgradeid))
+                int upgradeId = _index + 1;
+                if (!upgradeDisks.Contains(upgradeId))
                 {
-                    upgradeDisks.Add(upgradeid, "Integer");
+                    upgradeDisks.Add(upgradeId, "Integer");
                     GameItemManager.PickedUp.Add(GameItemManager.GetInventoryItem("UPGRADE DISK"), "GameObject");
                     inventoryIcons.Add(icon, "GameObject");
                 }
@@ -223,14 +242,35 @@ namespace BluePrinceArchipelago.Items
             ModInstance.GlobalPersistentManager.GetComponent<PlayMakerFSM>().GetBoolVariable(_usedVariableName).Value = value;
         }
 
-        private void UpgradeDiskUsed()
+        private void UpgradeDiskVariableUsed()
         {
             SetUsedVariable(true);
         }
 
-        private void UpgradeDiskUnused()
+        private void UpgradeDiskVariableUnused()
         {
             SetUsedVariable(false);
+        }
+
+        private void UpgradeDiskFound(bool sendLocation = true)
+        {
+            _found = true;
+            UpdateUpgradeDiskSaveData();
+            if (sendLocation) 
+            { 
+                ModInstance.ModEventHandler.OnUgradeDiskFound(_roomName);
+            }
+        }
+
+        private void UpgradeDiskUsed()
+        {
+            _used = true;
+            UpdateUpgradeDiskSaveData();
+        }
+
+        private static void UpdateUpgradeDiskSaveData()
+        {
+            State.UpdateUpgradeDiskData();
         }
     }
 }
