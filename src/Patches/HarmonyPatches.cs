@@ -200,7 +200,8 @@ namespace BluePrinceArchipelago.Patches
                 else if (targetName == "Global Manager" && eventName.Contains("Pickup"))
                 {
                     Logging.Log(eventName, "Events");
-                    GameUniqueItem item = GameItemManager.GetInstance().GetIfSpawned(eventName);
+                    //TODO : This is stupid now
+                    GameUniqueItem item = null;
                     if (item != null)
                     {
                         // Handle the rare case of the item being spawned and the unlock for that item arriving before it has been picked up.
