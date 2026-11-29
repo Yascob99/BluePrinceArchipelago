@@ -98,8 +98,9 @@ public class Commissary : RoomHandler
         if (ArchipelagoOptions.UpgradeDiskSanity)
         {
             // Changes makes it check if the location has been found instead of a different check.
+            bool found = UpgradeDiskManager.GetUpgradeDisk(ITEM.UPGRADE_DISK_COMMISSARY).Found;
             FsmBool CanSpawnDisk = _ItemsForSaleFsm.GetBoolVariable("CanSpawnDisk");
-            CanSpawnDisk.Value = GameItemManager.UpgradeDisks.FoundLocations.Contains("COMMISSARY");
+            CanSpawnDisk.Value = found;
             _ItemsForSaleFsm.GetState("State 5").GetFirstActionOfType<BoolTest>().boolVariable = CanSpawnDisk;
         }
     }
@@ -209,7 +210,7 @@ public class Commissary : RoomHandler
 
     private static bool CommissaryUpgradeDiskHasBeenFound()
     {
-        return GameItemManager.UpgradeDisks.FoundLocations.Contains("COMMISSARY");
+        return UpgradeDiskManager.GetUpgradeDisk(ITEM.UPGRADE_DISK_COMMISSARY).Found;
     }
 
     private static bool IsCommissaryUpgradeDisk(string itemName)

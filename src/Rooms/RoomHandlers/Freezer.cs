@@ -26,7 +26,7 @@ class Freezer : RoomHandler
                 PlayMakerFSM ItemDropFSM = roomGameObject.transform.Find("_GAMEPLAY/ICE DOORS/Door 20/6")?.GetComponent<PlayMakerFSM>();
                 if (ItemDropFSM != null)
                 {
-                    bool found = GameItemManager.UpgradeDisks.FoundLocations.Contains("FREEZER");
+                    bool found = UpgradeDiskManager.GetUpgradeDisk(ITEM.UPGRADE_DISK_FREEZER).Found;
                     Logging.LogWarning(found);
                     FsmBool CanSpawnDisk = ItemDropFSM.GetBoolVariable("CanSpawnDisk");
                     CanSpawnDisk.Value = found;

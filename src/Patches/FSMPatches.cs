@@ -264,7 +264,7 @@ namespace BluePrinceArchipelago.Patches
                 PlayMakerFSM MineUpgradeSpawn = GameObjectExtensions.FindInHierarchy("UNDERGROUND/Candle Room/_CULLABLE - candle room/_GAMEPLAY/Mine Joint Pillar/16").GetComponent<PlayMakerFSM>();
                 if (MineUpgradeSpawn != null)
                 {
-                    bool found = GameItemManager.UpgradeDisks.FoundLocations.Contains("ABANDONED MINE");
+                    bool found = UpgradeDiskManager.GetUpgradeDisk(ITEM.UPGRADE_DISK_ABANDONED_MINE).Found;
                     FsmBool CanSpawnDisk = MineUpgradeSpawn.GetBoolVariable("CanSpawnDisk");
                     CanSpawnDisk.Value = found;
                     MineUpgradeSpawn.GetState("State 5").GetFirstActionOfType<BoolTest>().boolVariable = CanSpawnDisk;

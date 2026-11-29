@@ -30,7 +30,7 @@ class GreatHall : RoomHandler
 
                     if (ItemDropFSM != null)
                     {
-                        bool found = GameItemManager.UpgradeDisks.FoundLocations.Contains("GREAT HALL");
+                        bool found = UpgradeDiskManager.GetUpgradeDisk(ITEM.UPGRADE_DISK_GREAT_HALL).Found;
                         Logging.LogWarning(found);
                         FsmBool CanSpawnDisk = ItemDropFSM.GetBoolVariable("CanSpawnDisk");
                         CanSpawnDisk.Value = found;

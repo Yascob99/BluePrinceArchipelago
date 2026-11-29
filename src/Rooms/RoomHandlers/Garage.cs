@@ -33,7 +33,7 @@ class Garage : RoomHandler
                 PlayMakerFSM ItemDropFSM = roomGameObject.transform.Find("_GAMEPLAY/TrunkSpawn/1 Spawn/7")?.GetComponent<PlayMakerFSM>();
                 if (ItemDropFSM != null)
                 {
-                    bool found = GameItemManager.UpgradeDisks.FoundLocations.Contains("GARAGE");
+                    bool found = UpgradeDiskManager.GetUpgradeDisk(ITEM.UPGRADE_DISK_GARAGE).Found;
                     FsmBool CanSpawnDisk = ItemDropFSM.GetBoolVariable("CanSpawnDisk");
                     CanSpawnDisk.Value = found;
                     ItemDropFSM.GetState("State 1").GetFirstActionOfType<BoolTest>().boolVariable = CanSpawnDisk;

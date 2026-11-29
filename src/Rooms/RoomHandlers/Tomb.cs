@@ -34,7 +34,7 @@ class Tomb : RoomHandler
                 PlayMakerFSM ItemDropFSM = roomGameObject.transform.Find("_CULLABLE/_GAMEPLAY/Sliding Wall A Anchor/Gold Pay Off/3")?.GetComponent<PlayMakerFSM>();
                 if (ItemDropFSM != null)
                 {
-                    bool found = GameItemManager.UpgradeDisks.FoundLocations.Contains("TOMB");
+                    bool found = UpgradeDiskManager.GetUpgradeDisk(ITEM.UPGRADE_DISK_TOMB).Found;
                     Logging.LogWarning(found);
                     FsmBool CanSpawnDisk = ItemDropFSM.GetBoolVariable("CanSpawnDisk");
                     CanSpawnDisk.Value = found;

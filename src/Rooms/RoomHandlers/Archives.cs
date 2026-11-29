@@ -23,7 +23,7 @@ class Archives: RoomHandler
             PlayMakerFSM ItemDropFSM = roomGameObject.transform.Find("_GAMEPLAY/Hero Filing Cabinet/Draw 04/Draw 04/1")?.GetComponent<PlayMakerFSM>();
             if (ItemDropFSM != null)
             {
-                bool found = GameItemManager.UpgradeDisks.FoundLocations.Contains("ARCHIVES");
+                bool found = UpgradeDiskManager.GetUpgradeDisk(ITEM.UPGRADE_DISK_ARCHIVES).Found;
                 Logging.LogWarning(found);
                 FsmBool CanSpawnDisk = ItemDropFSM.GetBoolVariable("CanSpawnDisk");
                 CanSpawnDisk.Value = found;
