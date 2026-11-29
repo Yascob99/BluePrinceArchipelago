@@ -53,10 +53,10 @@ namespace BluePrinceArchipelago.Items
             set { UpgradeDiskFound(false); }
         }
 
-        public UpgradeDisk(string upgradeDiskName) : base("UPGRADE DISK " + upgradeDiskName, GameObject.Find("__SYSTEM/Upgrade Disks"))
+        public UpgradeDisk(string name) : base(name, GameObject.Find("__SYSTEM/Upgrade Disks"))
         {
-            _index = _itemNames.IndexOf(upgradeDiskName);
-            _upgradeDiskName = upgradeDiskName;
+            _upgradeDiskName = name.Replace("UPGRADE DISK ", "");
+            _index = _itemNames.IndexOf(_upgradeDiskName);
             _roomName = _roomNames[_index];
             _usedVariableName = _usedVariables[_index];
         }
@@ -496,7 +496,7 @@ namespace BluePrinceArchipelago.Items
         private void UpgradeDiskFound(bool sendLocation = true)
         {
             _found = true;
-            UpdateUpgradeDiskSaveData();
+            UpdateUpgradeDiskSaveData(false);
             if (sendLocation) 
             { 
                 ModInstance.ModEventHandler.OnUgradeDiskFound(_roomName);
@@ -506,12 +506,12 @@ namespace BluePrinceArchipelago.Items
         private void UpgradeDiskUsed()
         {
             _used = true;
-            UpdateUpgradeDiskSaveData();
+            UpdateUpgradeDiskSaveData(true);
         }
 
-        private static void UpdateUpgradeDiskSaveData()
+        private void UpdateUpgradeDiskSaveData(bool updateUsed)
         {
-            State.UpdateUpgradeDiskData();
+            State.UpdateUpgradeDiskData(_upgradeDiskName, updateUsed);
         }
     }
 }
