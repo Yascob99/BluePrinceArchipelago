@@ -62,7 +62,6 @@ namespace BluePrinceArchipelago.Items
         /// <returns>The UniqueItem or null if not found.</returns>
         public static ArchipelagoUniqueItem GetUniqueItem(string name)
         {
-            //TODO : return FindItemInList(name, _uniqueItemList);
             foreach (ArchipelagoUniqueItem item in _uniqueItemList)
             {
                 if (item.Name.ToLower() == name.ToLower())
@@ -117,7 +116,7 @@ namespace BluePrinceArchipelago.Items
                 throw new KeyNotFoundException($"Could not find archipelago item {itemName}");
             }
             ArchipelagoItem item = _itemDict[itemName];
-            if (GetUniqueItem(itemName) != null)
+            if (item.IsUnique())
             {
                 return "Unique";
             }
@@ -150,10 +149,13 @@ namespace BluePrinceArchipelago.Items
                 return;
             }
             ArchipelagoItem archipelagoItem = _itemDict[itemInfo.ItemName];
-            archipelagoItem.StackItem();
+            archipelagoItem.IsUnlocked = true;
+            if (!archipelagoItem.IsUnique())
+            {
+                archipelagoItem.StackItem();
+            }
             if (!archipelagoItem.IsPermanent())
             {
-                archipelagoItem.IsUnlocked = true;
                 archipelagoItem.AddToWorld();
             }
         }
@@ -210,7 +212,7 @@ namespace BluePrinceArchipelago.Items
             AddItem(new ArchipelagoUniqueItem(ITEM.COMPASS, ItemSanityType.Standard));
             AddItem(new ArchipelagoUniqueItem(ITEM.HALL_PASS, ItemSanityType.Standard));
 
-            // Workshop Items - TODO
+            // Workshop Items
             AddItem(new ArchipelagoUniqueItem(ITEM.ELECTROMAGNET, ItemSanityType.Workshop));
             AddItem(new ArchipelagoUniqueItem(ITEM.LUCKY_PURSE, ItemSanityType.Workshop));
             AddItem(new ArchipelagoUniqueItem(ITEM.PICK_SOUND_AMPLIFIER, ItemSanityType.Workshop));
@@ -228,7 +230,7 @@ namespace BluePrinceArchipelago.Items
             AddItem(new ArchipelagoUniqueItem(ITEM.ORNATE_COMPASS, ItemSanityType.SpecialShop));
             AddItem(new ArchipelagoUniqueItem(ITEM.SILVER_SPOON, ItemSanityType.SpecialShop));
 
-            // Armory - TODO
+            // Armory
             AddItem(new ArchipelagoUniqueItem(ITEM.MORNING_STAR, ItemSanityType.SpecialShop));
             AddItem(new ArchipelagoUniqueItem(ITEM.THE_AXE, ItemSanityType.SpecialShop));
             AddItem(new ArchipelagoUniqueItem(ITEM.KNIGHTS_SHIELD, ItemSanityType.SpecialShop));

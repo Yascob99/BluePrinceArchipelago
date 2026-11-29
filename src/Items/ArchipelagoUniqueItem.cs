@@ -1,6 +1,4 @@
 using BluePrinceArchipelago.Archipelago;
-using System.Collections.Generic;
-using UnityEngine;
 
 namespace BluePrinceArchipelago.Items
 {
@@ -75,6 +73,11 @@ namespace BluePrinceArchipelago.Items
             {
                 Logging.LogWarning($"Sanity deactivated for {Name}, not giving the item.");
             }
+        }
+
+        public override bool IsUnique()
+        {
+            return true;
         }
 
 		private bool IsSanityLocked()

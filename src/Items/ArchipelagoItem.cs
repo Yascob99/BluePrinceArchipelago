@@ -18,9 +18,9 @@
         }
         protected int _count = count;
 
-        public bool IsUnique()
+        public virtual bool IsUnique()
         {
-            return _count == 1;
+            return false;
         }
 
         public virtual void StackItem()
