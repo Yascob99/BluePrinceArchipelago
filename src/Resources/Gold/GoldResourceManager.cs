@@ -72,6 +72,7 @@ namespace BluePrinceArchipelago.Resources
             }
             else if (adjustment > 0) {
                 if (GetGoldLock()) {
+                    AdjustGold(Math.Clamp(GetAdjustmentAmount(), 0, -1000000));
                     return;
                 }
                 RunUpdate2();
@@ -114,13 +115,13 @@ namespace BluePrinceArchipelago.Resources
 
         public static void AdjustGold(int amount)
         {
-            int Gold = Math.Clamp(_instance.GetGoldCount() + _instance.GetAdjustmentAmount(), 0, 1000000);
+            int Gold =  Math.Clamp(_instance.GetGoldCount() + amount, 0, 1000000);
             if (amount < -3)
             {
                 _instance._labExperiments.GetComponent<PlayMakerFSM>().SendEvent("expiriment check 3");
             }
             _instance.SetGoldCount(Gold);
-            _instance._goldTextObject.GetComponent<TextMeshPro>().text = amount.ToString();
+            _instance._goldTextObject.GetComponent<TextMeshPro>().text = Gold.ToString();
             _instance.SetAdjustmentAmount(0);
         }
 
