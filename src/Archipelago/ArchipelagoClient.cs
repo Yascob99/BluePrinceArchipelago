@@ -411,14 +411,19 @@ public class ArchipelagoClient
                     room.IsUnlocked = true;
                 }
                 // Try Upgrade Disks. If that fails, try Permanent Unlocks.
-                else if (!GameItemManager.UpgradeDisks.UnlockLocationIfExists(location))
+                else if (location.StartsWith("Upgrade Disk - "))
+                {
+                    string upgradeDiskName = location.Replace("Upgrade Disk - ", "");
+                    UpgradeDiskManager.GetUpgradeDisk(upgradeDiskName).Found = true;
+                }
+                else
                 {
                     PermanentUnlock permSolved = Unlocks.GetPermanentSolveByLocation(location);
                     if (permSolved != null)
                     {
                         permSolved.Solved = true;
                     }
-                }
+                } 
             }
             catch
             {
@@ -428,13 +433,6 @@ public class ArchipelagoClient
         }
         foreach (ItemInfo item in session.Items.AllItemsReceived)
         {
-            if (item.ItemName.ToUpper().Contains("UPGRADE DISK")) {
-                string location = item.ItemName.ToUpper().Replace("UPGRADE DISK ", "");
-                if (!GameItemManager.UpgradeDisks.RecievedItems.Contains(location))
-                {
-                    GameItemManager.UpgradeDisks.RecievedItems.Add(location);
-                }
-            }
             ArchipelagoUniqueItem uniqueItem = ArchipelagoItemManager.GetUniqueItem(item.ItemName);
             ArchipelagoItem permanentItem = ArchipelagoItemManager.GetPermanentItem(item.ItemName);
             if (uniqueItem != null)
@@ -911,19 +909,7 @@ public class ArchipelagoQueueManager {
                 }
                 return false;
             }
-            // If the item is an upgrade disk.
-            if (item.ItemName.ToUpper().Contains("UPGRADE DISK")) {
-                
-                // Trim the name of the item to remove the upgrade disk part.
-                string location = item.ItemName.ToUpper().Replace("UPGRADE DISK ", "");
-                if (!GameItemManager.UpgradeDisks.RecievedItems.Contains(location))
-                {
-                    GameItemManager.UpgradeDisks.RecievedItems.Add(location);
-                    return true;
-                }
-                return false;
-            }
-            // if not handle it as an Item.
+            // Handle it as an Item.
             string itemType = ArchipelagoItemManager.GetItemType(item.ItemName);
             if (itemType == null)
             {

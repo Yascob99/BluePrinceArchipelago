@@ -44,11 +44,13 @@ namespace BluePrinceArchipelago.Items
         public bool Used
         {
             get { return _used; }
+            set { UpgradeDiskUsed(); }
         }
 
         public bool Found
         {
             get { return _found; }
+            set { UpgradeDiskFound(false); }
         }
 
         public UpgradeDisksGameItem(string upgradeDiskName) : base("UPGRADE DISK " + upgradeDiskName, GameObject.Find("__SYSTEM/Upgrade Disks"))
@@ -62,15 +64,14 @@ namespace BluePrinceArchipelago.Items
         ///     Unlocks an upgrade disk location if it exists and hasn't already been found.
         /// </summary>
         /// <returns>If the location was unlocked.</returns>
-        public bool UnlockLocation()
+        public void UnlockLocation()
         {
             //TODO : The bool might be useless
             if (_found)
             {
-                return false;
+                return;
             }
             UpgradeDiskFound(false);
-            return true;
         }
 
 

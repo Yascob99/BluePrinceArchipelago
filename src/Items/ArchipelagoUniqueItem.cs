@@ -29,9 +29,17 @@ namespace BluePrinceArchipelago.Items
         /// <param name="name">The name of the object.</param>
         /// <param name="isUnlocked">If the item is unlocked.</param>
         /// <param name="sanityType"></param>
-        public ArchipelagoUniqueItem(string name, ItemSanityType sanityType = ItemSanityType.None, bool isUnlocked = false) : base(name, isUnlocked)
+        /// <param name="gameItem"></param>
+        public ArchipelagoUniqueItem(string name, ItemSanityType sanityType = ItemSanityType.None, GameItem gameItem = null, bool isUnlocked = false) : base(name, isUnlocked)
         {
-            _gameItem = GameItemManager.GetInstance().GetGameUniqueItem(name);
+            if (gameItem != null)
+            {
+                _gameItem = gameItem;
+            }
+            else
+            {
+                _gameItem = GameItemManager.GetInstance().GetGameUniqueItem(name);
+            }
             _sanityType = sanityType;
             if (!InPlay())
             {

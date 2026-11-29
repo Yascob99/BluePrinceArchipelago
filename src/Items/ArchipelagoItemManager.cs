@@ -234,6 +234,25 @@ namespace BluePrinceArchipelago.Items
             AddItem(new ArchipelagoUniqueItem(ITEM.KNIGHTS_SHIELD, ItemSanityType.SpecialShop));
             AddItem(new ArchipelagoUniqueItem(ITEM.TORCH, ItemSanityType.SpecialShop));
 
+            //Upgrade Disks
+            AddItem(new ArchipelagoUniqueItem(ITEM.UPGRADE_DISK_ARCHIVES, ItemSanityType.UpgradeDisk, UpgradeDiskManager.GetUpgradeDisk(ITEM.UPGRADE_DISK_ARCHIVES)));
+            AddItem(new ArchipelagoUniqueItem(ITEM.UPGRADE_DISK_TRADING_POST_DYNAMITE, ItemSanityType.UpgradeDisk, UpgradeDiskManager.GetUpgradeDisk(ITEM.UPGRADE_DISK_TRADING_POST_DYNAMITE)));
+            AddItem(new ArchipelagoUniqueItem(ITEM.UPGRADE_DISK_TOMB, ItemSanityType.UpgradeDisk, UpgradeDiskManager.GetUpgradeDisk(ITEM.UPGRADE_DISK_TOMB)));
+            AddItem(new ArchipelagoUniqueItem(ITEM.UPGRADE_DISK_COMMISSARY, ItemSanityType.UpgradeDisk, UpgradeDiskManager.GetUpgradeDisk(ITEM.UPGRADE_DISK_COMMISSARY)));
+            AddItem(new ArchipelagoUniqueItem(ITEM.UPGRADE_DISK_FOUNDATION, ItemSanityType.UpgradeDisk, UpgradeDiskManager.GetUpgradeDisk(ITEM.UPGRADE_DISK_FOUNDATION)));
+            AddItem(new ArchipelagoUniqueItem(ITEM.UPGRADE_DISK_FREEZER, ItemSanityType.UpgradeDisk, UpgradeDiskManager.GetUpgradeDisk(ITEM.UPGRADE_DISK_FREEZER)));
+            AddItem(new ArchipelagoUniqueItem(ITEM.UPGRADE_DISK_GARAGE, ItemSanityType.UpgradeDisk, UpgradeDiskManager.GetUpgradeDisk(ITEM.UPGRADE_DISK_GARAGE)));
+            AddItem(new ArchipelagoUniqueItem(ITEM.UPGRADE_DISK_GREAT_HALL, ItemSanityType.UpgradeDisk, UpgradeDiskManager.GetUpgradeDisk(ITEM.UPGRADE_DISK_GREAT_HALL)));
+            AddItem(new ArchipelagoUniqueItem(ITEM.UPGRADE_DISK_LOST_AND_FOUND, ItemSanityType.UpgradeDisk, UpgradeDiskManager.GetUpgradeDisk(ITEM.UPGRADE_DISK_LOST_AND_FOUND)));
+            AddItem(new ArchipelagoUniqueItem(ITEM.UPGRADE_DISK_HER_LADYSHIPS_CHAMBER, ItemSanityType.UpgradeDisk, UpgradeDiskManager.GetUpgradeDisk(ITEM.UPGRADE_DISK_HER_LADYSHIPS_CHAMBER)));
+            AddItem(new ArchipelagoUniqueItem(ITEM.UPGRADE_DISK_MECHANARIUM, ItemSanityType.UpgradeDisk, UpgradeDiskManager.GetUpgradeDisk(ITEM.UPGRADE_DISK_MECHANARIUM)));
+            AddItem(new ArchipelagoUniqueItem(ITEM.UPGRADE_DISK_MORNING_ROOM, ItemSanityType.UpgradeDisk, UpgradeDiskManager.GetUpgradeDisk(ITEM.UPGRADE_DISK_MORNING_ROOM)));
+            AddItem(new ArchipelagoUniqueItem(ITEM.UPGRADE_DISK_OFFICE, ItemSanityType.UpgradeDisk, UpgradeDiskManager.GetUpgradeDisk(ITEM.UPGRADE_DISK_OFFICE)));
+            AddItem(new ArchipelagoUniqueItem(ITEM.UPGRADE_DISK_TRADING_POST_TRADE, ItemSanityType.UpgradeDisk, UpgradeDiskManager.GetUpgradeDisk(ITEM.UPGRADE_DISK_TRADING_POST_TRADE)));
+            AddItem(new ArchipelagoUniqueItem(ITEM.UPGRADE_DISK_VAULT, ItemSanityType.UpgradeDisk, UpgradeDiskManager.GetUpgradeDisk(ITEM.UPGRADE_DISK_VAULT)));
+            AddItem(new ArchipelagoUniqueItem(ITEM.UPGRADE_DISK_ABANDONED_MINE, ItemSanityType.UpgradeDisk, UpgradeDiskManager.GetUpgradeDisk(ITEM.UPGRADE_DISK_ABANDONED_MINE)));
+
+            //TODO : Sanctum Keys
 
             // Permanent Items
             AddItem(new ResourceItem("1 Permanent Dice", false, "Dice", 1, true));
