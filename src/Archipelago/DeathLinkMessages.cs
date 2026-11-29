@@ -187,7 +187,7 @@ namespace BluePrinceArchipelago.Archipelago
             {"Clock Tower", ["At the Sacred Hour, the bells tolled for {0}.", "{0} is still waiting for the Sacred Hour."]},
             {"Inner Sanctum", ["{0} failed under a Rogue Moon."]},
             {"Library", ["{0} tended a rose vine."]},
-            {"Mechanarium", ["{0} has opened their last door of eight."]}
+            {"Mechanarium", ["{0} has opened their last door of eight."]},
             {"Observatory", ["{0} tried to add another word to the Spiral of Stars."]},
             {"Precipice", ["{0} got checkmated in The Precipice."]}, //TODO get Chess type: "{0} forgot they needed a [knight/bishop/rook]."
             {"Room 46", ["{0} fell down and broke their crown."]},
@@ -360,7 +360,7 @@ namespace BluePrinceArchipelago.Archipelago
             {"Secret Garden", ["You have sworn revenge on all doctors and must now APPLE A DAY"]},
             {"Secret Passage", ["You try to choose different colors of rooms to connect to, and now must CORAL IT A GRAY"]},
             {"Security", ["You find a book about CCTV and now must PROTOCOL IT A DAY"]},
-            {"Servant's QuarterS", ["Knowing what it's like to be a servant, you must now BECK AND CALL IT A DAY"]},
+            {"Servant's Quarters", ["Knowing what it's like to be a servant, you must now BECK AND CALL IT A DAY"]},
             {"Shelter", ["You hide from the storm in the shelter and must SQUALL IT A DAY"]},
             {"Showroom", ["You went on a shopping spree and must MALL IT A DAY", "You spend all of your money on expensive jewelry and must now WALLET A DAY."]},
             {"Shrine", ["You have pushed yourself to the edge of exhaustion and fall to your knees: CALL IT A PRAY"]},
