@@ -38,6 +38,42 @@ namespace BluePrinceArchipelago.Items
         private readonly CallMethod _digEvent = null;
         private readonly CallMethod _locksmithEvent = null;
 
+        private static readonly Dictionary<string, string> COMMISSARY_STATES = new()
+        {
+            {"MAGNIFYING GLASS", "Mag Glass" },
+            {"SHOVEL", "Shovel Purchase"},
+            {"SALT SHAKER", "Salt Shaker Purchase"},
+            {"COMPASS", "Compass Purchase"},
+            {"SLEDGE HAMMER", "Sledge Hammer Purchase"},
+            {"SLEEPING MASK", "Sleep Mask Purchase"},
+            {"RUNNING SHOES", "Running Shoes Purchase"},
+            {"METAL DETECTOR", "MEtal Detector Purchase"}
+        };
+
+        private static readonly Dictionary<string, string> DIG_STATES = new()
+        {
+            {"BROKEN LEVER", "Broken Lever" },
+            {"VAULT KEY 149", "Vault Key 149"},
+            {"VAULT KEY 233", "Vault Key 233"},
+            {"VAULT KEY 304", "Vault Key 304"},
+            {"VAULT KEY 370", "Vault Key 370"},
+            {"SILVER KEY", "Silver Key"},
+            {"SECRET GARDEN KEY", "Secret Garden Key"},
+            {"STOPWATCH", "Stopwatch"},
+            {"KNIGHTS SHIELD", "Knight's Sheild"}
+        };
+
+        private static readonly Dictionary<string, string> LOCKSMITH_STATES = new()
+        {
+            {"SECRET GARDEN KEY", "Secret Garden Key Purchase"},
+            {"PRISM KEY_0", "Prism Key Purchase"},
+            {"SILVER KEY", "Silver Key Purchase"},
+            {"CAR KEYS", "Car Keys Purchase"},
+            {"MASTER KEY", "Master Key Purchase"},
+            {"LOCK PICK KIT", "Lockpick Kit Purchase"}
+        };
+
+
         /// <summary>
         ///     Creates a UniqueItem
         /// </summary>
@@ -115,12 +151,6 @@ namespace BluePrinceArchipelago.Items
         {
             Logging.LogWarning(_name);
             ArchipelagoUnlocked();
-            /* Not sure what this part did
-            if (!ApplySanity())
-            {
-                return;
-            }
-            */
             if (_inventoryGameObject == null && _isPrespawn)
             {
                 _inventoryGameObject = GameItemManager.GetInventoryItem(_name);
@@ -147,11 +177,11 @@ namespace BluePrinceArchipelago.Items
                 GameItemManager.PickedUp.AddIfUnique(_inventoryGameObject);
                 InventoryIcons.Add(icon, "GameObject");
                 GameItemManager.PreSpawn.RemoveIfExists(_name);
-                if (_name == "RUNNING SHOES")
+                if (_name == ITEM.RUNNING_SHOES)
                 {
                     ModInstance.RunningEngine.SendEvent("Update");
                 }
-                if (_name == "STOPWATCH")
+                if (_name == ITEM.STOPWATCH)
                 {
                     GameObject.Find("__SYSTEM/STOPWATCH controller").GetComponent<PlayMakerFSM>().SendEvent("Begin");
                 }
@@ -197,53 +227,20 @@ namespace BluePrinceArchipelago.Items
 
         private void OverrideShopAndDigActions()
         {
-            //TODO: This is duplicated from Commissary.cx
-            Dictionary<string, string> CommissaryStates = new Dictionary<string, string>()
-            {
-                {"MAGNIFYING GLASS", "Mag Glass" },
-                {"SHOVEL", "Shovel Purchase"},
-                {"SALT SHAKER", "Salt Shaker Purchase"},
-                {"COMPASS", "Compass Purchase"},
-                {"SLEDGE HAMMER", "Sledge Hammer Purchase"},
-                {"SLEEPING MASK", "Sleep Mask Purchase"},
-                {"RUNNING SHOES", "Running Shoes Purchase"},
-                {"METAL DETECTOR", "MEtal Detector Purchase"}
-            };
-            Dictionary<string, string> DigStates = new Dictionary<string, string>()
-            {
-                {"BROKEN LEVER", "Broken Lever" },
-                {"VAULT KEY 149", "Vault Key 149"},
-                {"VAULT KEY 233", "Vault Key 233"},
-                {"VAULT KEY 304", "Vault Key 304"},
-                {"VAULT KEY 370", "Vault Key 370"},
-                {"SILVER KEY", "Silver Key"},
-                {"SECRET GARDEN KEY", "Secret Garden Key"},
-                {"STOPWATCH", "Stopwatch"},
-                {"KNIGHTS SHIELD", "Knight's Sheild"}
-            };
-            Dictionary<string, string> LocksmithStates = new Dictionary<string, string>()
-            {
-                {"SECRET GARDEN KEY", "Secret Garden Key Purchase"},
-                {"PRISM KEY_0", "Prism Key Purchase"},
-                {"SILVER KEY", "Silver Key Purchase"},
-                {"CAR KEYS", "Car Keys Purchase"},
-                {"MASTER KEY", "Master Key Purchase"},
-                {"LOCK PICK KIT", "Lockpick Kit Purchase"}
-            };
             if (_isCommissary)
             {
-                FsmState state = ModInstance.CommissaryMenu?.GetState(CommissaryStates[_name.Trim()]);
+                FsmState state = ModInstance.CommissaryMenu?.GetState(COMMISSARY_STATES[_name.Trim()]);
                 DisableItemInMenu(state, _commissaryEvent);
             }
             if (_isDig)
             {
-                FsmState state = ModInstance.DigEngine?.GetState(DigStates[_name.Trim()]);
+                FsmState state = ModInstance.DigEngine?.GetState(DIG_STATES[_name.Trim()]);
                 DisableItemInMenu(state, _digEvent);
             }
             if (_isLocksmith)
             {
                 // Does not load properly unless loaded like so.
-                FsmState state = GameObject.Find("UI OVERLAY CAM").transform.Find("Locksmith Menu").gameObject.GetComponent<PlayMakerFSM>().GetState(LocksmithStates[_name.Trim()]);
+                FsmState state = GameObject.Find("UI OVERLAY CAM").transform.Find("Locksmith Menu").gameObject.GetComponent<PlayMakerFSM>().GetState(LOCKSMITH_STATES[_name.Trim()]);
                 DisableItemInMenu(state, _locksmithEvent);
             }
         }
@@ -290,7 +287,7 @@ namespace BluePrinceArchipelago.Items
             // If the item has not been found yet.
             if (!_hasBeenFound && !_archipelagoUnlocked)
             {
-                if (_name == "MICROCHIP 1")
+                if (_name == ITEM.MICROCHIP_SMALL)
                 {
                     FsmState state1 = ModInstance.GlobalManager.GetState("Microchip Pickup");
                     FsmState state2 = ModInstance.GlobalManager.GetState("Microchip Pickup 4");
@@ -371,15 +368,15 @@ namespace BluePrinceArchipelago.Items
                             GameObject textPrefab = ModInstance.Prefabs.GetChild("You Found Text Template");
                             long locationid = Plugin.ArchipelagoClient.GetLocationFromName($"First Pickup - {scoutname.ToTitleCase()}");
                             // Get the location ID of our first pickup.
-                            if (scoutname == "CABINET KEY 1")
+                            if (scoutname == ITEM.CABINET_KEY_PATIO)
                             {
                                 locationid = Plugin.ArchipelagoClient.GetLocationFromName("First Pickup - File Cabinet Key - Patio");
                             }
-                            else if (scoutname == "CABINET KEY 2")
+                            else if (scoutname == ITEM.CABINET_KEY_LAUNDRY)
                             {
                                 locationid = Plugin.ArchipelagoClient.GetLocationFromName("First Pickup - File Cabinet Key - Laundry Room");
                             }
-                            else if (scoutname == "CABINET KEY 3")
+                            else if (scoutname == ITEM.CABINET_KEY_TUNNEL)
                             {
                                 locationid = Plugin.ArchipelagoClient.GetLocationFromName("First Pickup - File Cabinet Key - Tunnel Area Past Crates");
                             }
