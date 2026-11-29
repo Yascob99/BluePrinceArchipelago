@@ -257,7 +257,7 @@ namespace BluePrinceArchipelago.Items
         public void ReplaceUpgradeDiskNotifications()
         {
             // Skips Trading Post Trade Disk, which has no normal pickup location.
-            if (_upgradeDiskName == ITEM.UPGRADE_DISK_TRADING_POST_TRADE)
+            if (_name == ITEM.UPGRADE_DISK_TRADING_POST_TRADE)
             {
                 return;
             }
@@ -273,7 +273,7 @@ namespace BluePrinceArchipelago.Items
             }
             string scoutname = $"Upgrade Disk - {_upgradeDiskName.Replace("LADYSHIPS", "LADYSHIP\'s").Replace("AND ", "& ").Replace("FOUNDATION", "THE FOUNDATION").ToTitleCase()}";
             GameObject You___Message = GameObject.Find("UI OVERLAY CAM/You Found Text/You Found Upgrade Disk - " + _upgradeDiskName.ToTitleCase());
-            if (_upgradeDiskName == ITEM.UPGRADE_DISK_COMMISSARY)
+            if (_name == ITEM.UPGRADE_DISK_COMMISSARY)
             {
                 You___Message = GameObject.Find("UI OVERLAY CAM/You Found Text/You Bought Upgrade Disk - " + _upgradeDiskName.ToTitleCase());
             }
@@ -282,7 +282,6 @@ namespace BluePrinceArchipelago.Items
                 Logging.LogWarning($"Unable to find You___ Notification for {scoutname.ToTitleCase()}");
                 return;
             }
-
             Transform itemModel = You___Message.transform.FindRecursive("Floppy Disk", true);
             if (itemModel == null)
             {
