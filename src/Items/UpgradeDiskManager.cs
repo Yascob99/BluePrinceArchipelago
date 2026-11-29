@@ -85,6 +85,22 @@ namespace BluePrinceArchipelago.Items
             return upgradeDiskUsedNames;
         }
 
+        public static void UpdateUpgradeDisksFound(List<string> upgradeDiskNames)
+        {
+            foreach (string upgradeDiskName in upgradeDiskNames)
+            {
+                GetUpgradeDisk(upgradeDiskName).Found = true;
+            }
+        }
+
+        public static void UpdateUpgradeDisksUsed(List<string> upgradeDiskNames)
+        {
+            foreach (string upgradeDiskName in upgradeDiskNames)
+            {
+                GetUpgradeDisk(upgradeDiskName).Used = true;
+            }
+        }
+
         public static void StartOfDay()
         {
             foreach (UpgradeDisksGameItem disk in _upgradeDisks.Values)

@@ -181,8 +181,8 @@ namespace BluePrinceArchipelago.Utils
             using (var writer = new StreamWriter(UpgradeDiskStatePath, false))
             {
                 UpgradeDiskData data = new UpgradeDiskData();
-                data.FoundUpgrades = GameItemManager.UpgradeDisks.FoundLocations;
-                data.UsedUpgrades = GameItemManager.UpgradeDisks.UsedLocations;
+                data.FoundUpgrades = UpgradeDiskManager.GetUpgradeDisksFound();
+                data.UsedUpgrades = UpgradeDiskManager.GetUpgradeDisksUsed();
                 writer.Write(JsonConvert.SerializeObject(data));
                 writer.Flush();
             }
@@ -462,8 +462,8 @@ namespace BluePrinceArchipelago.Utils
                     try
                     {
                         UpgradeDiskData data = JsonConvert.DeserializeObject<UpgradeDiskData>(jsonData);
-                        GameItemManager.UpgradeDisks.FoundLocations = data.FoundUpgrades;
-                        GameItemManager.UpgradeDisks.UsedLocations = data.UsedUpgrades;
+                        UpgradeDiskManager.UpdateUpgradeDisksFound(data.FoundUpgrades);
+                        UpgradeDiskManager.UpdateUpgradeDisksUsed(data.UsedUpgrades);
 
                     }
                     catch (Exception ex)
