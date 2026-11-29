@@ -87,17 +87,19 @@ namespace BluePrinceArchipelago.Items
 
         public static void UpdateUpgradeDisksFound(List<string> upgradeDiskNames)
         {
+            Logging.Log($"Updating {upgradeDiskNames.Count} upgrade disk(s) to found");
             foreach (string upgradeDiskName in upgradeDiskNames)
             {
-                GetUpgradeDisk(upgradeDiskName).SetUpgradeDiskToFoundState();
+                GetUpgradeDisk("UPGRADE DISK " + upgradeDiskName).SetUpgradeDiskToFoundState();
             }
         }
 
         public static void UpdateUpgradeDisksUsed(List<string> upgradeDiskNames)
         {
+            Logging.Log($"Updating {upgradeDiskNames.Count} upgrade disk(s) to used");
             foreach (string upgradeDiskName in upgradeDiskNames)
             {
-                GetUpgradeDisk(upgradeDiskName).SetUpgradeDiskToUsedState();
+                GetUpgradeDisk("UPGRADE DISK " + upgradeDiskName).SetUpgradeDiskToUsedState();
             }
         }
 

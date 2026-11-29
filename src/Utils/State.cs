@@ -2,7 +2,6 @@
 using BepInEx;
 #endif
 #if ML
-using Il2Cpp;
 using MelonLoader;
 #endif
 using BluePrinceArchipelago.Archipelago;
@@ -177,12 +176,61 @@ namespace BluePrinceArchipelago.Utils
             }
         }
 
-        public static void UpdateUpgradeDiskData() {
+        public static void UpdateUpgradeDiskData(string diskName, bool updateUsed = false)
+        {
+            if (!File.Exists(UpgradeDiskStatePath))
+            {
+                Logging.LogError($"Unable to find Upgrade Disk save file at {UpgradeDiskStatePath}");
+                return;
+            }
+
+            List<string> disksFound = [];
+            List<string> disksUsed = [];
+
+            string jsonData = "";
+            using (var reader = new StreamReader(UpgradeDiskStatePath))
+            {
+                jsonData = reader.ReadToEnd();
+            }
+            if (jsonData.Trim().Length > 0)
+            {
+                try
+                {
+                    UpgradeDiskData data = JsonConvert.DeserializeObject<UpgradeDiskData>(jsonData);
+                    disksFound = data.FoundUpgrades;
+                    disksUsed = data.FoundUpgrades;
+                }
+                catch (Exception ex)
+                {
+                    Logging.LogError($"Error loading Upgrade Disk save file: \n{ex.Message}");
+                    return;
+                }
+            }
+
+            if (updateUsed)
+            {
+                if (disksUsed.Contains(diskName))
+                {
+                    Logging.LogWarning($"Upgrade disk : {diskName} was already set as used in save file");
+                    return;
+                }
+                disksUsed.Add(diskName);
+            }
+            else
+            {
+                if (disksFound.Contains(diskName))
+                {
+                    Logging.LogWarning($"Upgrade disk : {diskName} was already set as found in save file");
+                    return;
+                }
+                disksFound.Add(diskName);
+            }
+
             using (var writer = new StreamWriter(UpgradeDiskStatePath, false))
             {
                 UpgradeDiskData data = new UpgradeDiskData();
-                data.FoundUpgrades = UpgradeDiskManager.GetUpgradeDisksFound();
-                data.UsedUpgrades = UpgradeDiskManager.GetUpgradeDisksUsed();
+                data.FoundUpgrades = disksFound;
+                data.UsedUpgrades = disksUsed;
                 writer.Write(JsonConvert.SerializeObject(data));
                 writer.Flush();
             }
@@ -464,11 +512,10 @@ namespace BluePrinceArchipelago.Utils
                         UpgradeDiskData data = JsonConvert.DeserializeObject<UpgradeDiskData>(jsonData);
                         UpgradeDiskManager.UpdateUpgradeDisksFound(data.FoundUpgrades);
                         UpgradeDiskManager.UpdateUpgradeDisksUsed(data.UsedUpgrades);
-
                     }
                     catch (Exception ex)
                     {
-                        Logging.Log($"Error loading Received items: \n{ex.Message}");
+                        Logging.LogError($"Error loading Received items: \n{ex.Message}");
                     }
                 }
             }
