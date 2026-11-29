@@ -271,7 +271,7 @@ namespace BluePrinceArchipelago.Items
             {
                 item = GameObject.Find($"__SYSTEM/Pickup Spawn Pools/UPGRADE DISK(Clone)0{id}")?.gameObject;
             }
-            string scoutname = $"Upgrade Disk - {_upgradeDiskName.Replace("LADYSHIPS", "LADYSHIP\'s").Replace("AND ", "& ").Replace("FOUNDATION", "THE FOUNDATION").ToTitleCase()}";
+            string scoutname = $"Upgrade Disk - {DiskNameToLocationName(_upgradeDiskName).ToTitleCase()}"; 
             GameObject You___Message = GameObject.Find("UI OVERLAY CAM/You Found Text/You Found Upgrade Disk - " + _upgradeDiskName.ToTitleCase());
             if (_name == ITEM.UPGRADE_DISK_COMMISSARY)
             {
@@ -475,6 +475,16 @@ namespace BluePrinceArchipelago.Items
         internal void SetUpgradeDiskToUsedState()
         {
             _used = true;
+        }
+
+        public static string LocationNameToDiskName(string locationName)
+        {
+            return locationName.Replace("Upgrade Disk - ", "UPGRADE DISK ").Replace("'", "").Replace("&", "AND").Replace("The Foundation", "FOUNDATION").ToUpper();
+        }
+
+        public static string DiskNameToLocationName(string diskName)
+        {
+            return diskName.Replace("LADYSHIPS", "LADYSHIP\'s").Replace("AND ", "& ").Replace("FOUNDATION", "THE FOUNDATION");
         }
 
         private void SetUsedVariable(bool value)
