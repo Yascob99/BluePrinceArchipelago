@@ -18,7 +18,7 @@ namespace BluePrinceArchipelago.Items
     /// <summary>
     ///     A Handler for all the Upgrade disks and their associated functions. Upgrade Disks persist across days.
     /// </summary>
-    public class UpgradeDisksGameItem : GameItem
+    public class UpgradeDisk : GameItem
     {
         private static readonly List<string> _itemNames = ["ARCHIVES", "TRADING POST DYNAMITE", "TOMB", "COMMISSARY", "FOUNDATION", "FREEZER", "GARAGE", "GREAT HALL", "LOST AND FOUND", "HER LADYSHIPS CHAMBER", "MECHANARIUM", "MORNING ROOM", "OFFICE", "TRADING POST TRADE", "VAULT", "ABANDONED MINE"];
         private static readonly List<string> _roomNames = ["ARCHIVES", "TRADING POST TRADE", "TOMB", "COMMISSARY", "THE FOUNDATION", "FREEZER", "GARAGE", "GREAT HALL", "LOST & FOUND", "HER LADYSHIP'S CHAMBER", "MECHANARIUM", "MORNING ROOM", "OFFICE", "TRADING POST TRADE", "VAULT", "ABANDONED MINE"];
@@ -53,27 +53,13 @@ namespace BluePrinceArchipelago.Items
             set { UpgradeDiskFound(false); }
         }
 
-        public UpgradeDisksGameItem(string upgradeDiskName) : base("UPGRADE DISK " + upgradeDiskName, GameObject.Find("__SYSTEM/Upgrade Disks"))
+        public UpgradeDisk(string upgradeDiskName) : base("UPGRADE DISK " + upgradeDiskName, GameObject.Find("__SYSTEM/Upgrade Disks"))
         {
             _index = _itemNames.IndexOf(upgradeDiskName);
+            _upgradeDiskName = upgradeDiskName;
             _roomName = _roomNames[_index];
             _usedVariableName = _usedVariables[_index];
         }
-
-        /// <summary>
-        ///     Unlocks an upgrade disk location if it exists and hasn't already been found.
-        /// </summary>
-        /// <returns>If the location was unlocked.</returns>
-        public void UnlockLocation()
-        {
-            //TODO : The bool might be useless
-            if (_found)
-            {
-                return;
-            }
-            UpgradeDiskFound(false);
-        }
-
 
         /// <summary>
         ///     Handles adding unlocked upgrade disks to the the players inventory until they are used.
@@ -81,7 +67,6 @@ namespace BluePrinceArchipelago.Items
         public void StartOfDay()
         {
             // Skip this Start of Day if it's a reconnect from crash or quit.
-            Logging.LogWarning("Updating Upgrade Disk Used States");
             if (!ArchipelagoOptions.UpgradeDiskSanity)
             {
                 return;
@@ -217,6 +202,7 @@ namespace BluePrinceArchipelago.Items
             {
                 return;
             }
+            Logging.LogWarning($"Adding {_name} to inventory.\nReceived : {_archipelagoUnlocked}\nFound : {_found}\nUsed : {_used}", "Debug");
             if (!_archipelagoUnlocked)
             {
                 ArchipelagoUnlocked();
@@ -226,7 +212,7 @@ namespace BluePrinceArchipelago.Items
             //PlayMakerFSM inventory = inventoryGameObject.GetFsm("Inventory Icons");
             PlayMakerArrayListProxy inventoryIcons = inventoryGameObject.GetArrayListProxy("Inventory Icons");
             GameObject icon = GameItemManager.GetIconGameObject("UPGRADE DISK");
-            PlayMakerArrayListProxy upgradeDisks = _inventoryGameObject.GetArrayListProxy("upgrade disk pickup");
+            PlayMakerArrayListProxy upgradeDisks = GameObject.Find("__SYSTEM/Upgrade Disks").GetArrayListProxy("upgrade disk pickup");
 
             if (icon != null && inventoryIcons != null)
             { 
@@ -474,6 +460,23 @@ namespace BluePrinceArchipelago.Items
             GameObject.Destroy(textObject);
         }
 
+        /// <summary>
+        /// Update upgrade disk state without updating local save. To use ONLY when reading local save.
+        /// Otherwise you want to use the Found property.
+        /// </summary>
+        internal void SetUpgradeDiskToFoundState()
+        {
+            _found = true;
+        }
+
+        /// <summary>
+        /// Update upgrade disk state without updating local save. To use ONLY when reading local save.
+        /// Otherwise you want to use the Used property.
+        /// </summary>
+        internal void SetUpgradeDiskToUsedState()
+        {
+            _used = true;
+        }
 
         private void SetUsedVariable(bool value)
         {

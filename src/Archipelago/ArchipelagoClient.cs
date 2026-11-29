@@ -413,7 +413,9 @@ public class ArchipelagoClient
                 // Try Upgrade Disks. If that fails, try Permanent Unlocks.
                 else if (location.StartsWith("Upgrade Disk - "))
                 {
-                    string upgradeDiskName = location.Replace("Upgrade Disk - ", "");
+                    Logging.LogWarning($"{location} is upgrade disk", "DEBUG");
+                    string upgradeDiskName = location.Replace("Upgrade Disk - ", "").Replace("'", "").Replace("&", "AND").ToUpper();
+                    Logging.LogWarning($"looking for {upgradeDiskName}", "DEBUG");
                     UpgradeDiskManager.GetUpgradeDisk(upgradeDiskName).Found = true;
                 }
                 else
