@@ -112,7 +112,7 @@ namespace BluePrinceArchipelago.Items
         /// <returns>The type of the item as a string.</returns>
         public static string GetItemType(string itemName)
         {
-            if (!_itemDict.ContainsKey(itemName))
+            if (!IsValidItemName(itemName))
             {
                 throw new KeyNotFoundException($"Could not find archipelago item {itemName}");
             }
@@ -130,6 +130,11 @@ namespace BluePrinceArchipelago.Items
                 return "Permanent";
             }
             return "Junk";
+        }
+
+        public static bool IsValidItemName(string itemName)
+        {
+            return _itemDict.ContainsKey(itemName);
         }
 
         /// <summary>

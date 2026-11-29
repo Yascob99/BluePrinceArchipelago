@@ -32,7 +32,6 @@ namespace BluePrinceArchipelago.Items
         public static PlayMakerArrayListProxy CoatCheck = new();
         public static PlayMakerArrayListProxy UsedItems = new();
         public static PlayMakerArrayListProxy InventoryItems = new();
-        public static UpgradeDisks UpgradeDisks = new UpgradeDisks();
 
 
         private GameItemManager() {}

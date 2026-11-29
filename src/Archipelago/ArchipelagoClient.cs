@@ -829,60 +829,48 @@ public class ArchipelagoQueueManager {
     /// <returns>On sucess returns true. On failure returns false.</returns>
     public bool ReceiveItem(ItemInfo item, bool ignoreState = true)
     {
-        if (ModInstance.SceneLoaded && ModInstance.HasInitializedRooms && ArchipelagoClient.Authenticated)
+        if (!ModInstance.SceneLoaded || !ModInstance.HasInitializedRooms || !ArchipelagoClient.Authenticated)
         {
-            ArchipelagoClient.ServerData.ReceivedItems.Add(item.ItemName);
-            PermanentUnlock unlock = Unlocks.GetPermanentUnlock(item.ItemName);
-            if (unlock != null)
+            return false;
+        }
+        ArchipelagoClient.ServerData.ReceivedItems.Add(item.ItemName);
+        // Checks if the item recieved is a Room
+        if (ModRoomManager.IsRoomItem(item.ItemName))
+        {
+            ReceiveRoom(item);
+            return true;
+        }
+        PermanentUnlock unlock = Unlocks.GetPermanentUnlock(item.ItemName);
+        if (unlock != null)
+        {
+
+            Logging.Log($"Attempting to receive Unlock: {item.ItemName}", "Items");
+            unlock.UnlockItem();
+            return true;
+        }
+        
+        if (item.Flags.HasFlag(ItemFlags.Trap))
+        {
+            // If a trap is received while in run receive it.
+            if (ModInstance.IsInRun)
             {
 
-                Logging.Log($"Attempting to receive Unlock: {item.ItemName}", "Items");
-                unlock.UnlockItem();
+                ReceiveLocalItem(item, ignoreState);
                 return true;
             }
-            // Checks if the item recieved is a Room
-            if (ModRoomManager.IsRoomItem(item.ItemName))
-            {
-                ReceiveRoom(item);
-                return true;
-            }
-            if (item.Flags.HasFlag(ItemFlags.Trap))
-            {
-                // If a trap is received while in run receive it.
-                if (ModInstance.IsInRun)
-                {
-                    
-                    ReceiveLocalItem(item, ignoreState);
-                    return true;
-                }
-                return false;
-            }
-            // If the item is an upgrade disk.
-            if (item.ItemName.ToUpper().Contains("UPGRADE DISK"))
-            {
-                if (ModInstance.IsInRun)
-                {
-                    // Trim the name of the item to remove the upgrade disk part.
-                    GameItemManager.UpgradeDisks.AddToWorld(item.ItemName.ToUpper().Replace("UPGRADE DISK ", ""));
-                    return true;
-                }
-                return false;
-            }
-            // if not handle it as an Item.
-            string itemType = ArchipelagoItemManager.GetItemType(item.ItemName);
-            if (itemType == null) {
-                Logging.LogWarning($"Error receiving item {item.ItemName}: Item does not exist or is not currently handled by the mod.");
-                return true;
-            }
-            else {
-
-                if (ModInstance.IsInRun)
-                {
-                    ReceiveLocalItem(item, ignoreState);
-                    return true;
-                }
-            }
-           
+            return false;
+        }
+        
+        // if not handle it as an Item.
+        if (!ArchipelagoItemManager.IsValidItemName(item.ItemName))
+        {
+            Logging.LogError($"Error receiving item {item.ItemName}: Item does not exist or is not currently handled by the mod.");
+            return false;
+        }
+        if (ModInstance.IsInRun)
+        {
+            ReceiveLocalItem(item, ignoreState);
+            return true;
         }
         return false;
     }
