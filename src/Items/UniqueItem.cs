@@ -1,18 +1,15 @@
 ﻿using BluePrinceArchipelago.Archipelago;
 using BluePrinceArchipelago.FsmMethods;
-using BluePrinceArchipelago.Events;
 using BluePrinceArchipelago.Rooms.RoomHandlers;
 using BluePrinceArchipelago.Utils;
 #if Bep
 using HutongGames.PlayMaker;
 using HutongGames.PlayMaker.Actions;
-using PathologicalGames;
 #endif
 #if ML
 using Il2Cpp;
 using Il2CppHutongGames.PlayMaker;
 using Il2CppHutongGames.PlayMaker.Actions;
-using Il2CppPathologicalGames;
 #endif
 using System;
 using System.Collections.Generic;
@@ -199,14 +196,14 @@ namespace BluePrinceArchipelago.Items
                 GameObject icon = Plugin.UniqueItemManager.GetIconGameObject(Name);
                 if (icon != null && InventoryIcons != null)
                 {
-                    ModItemManager.PickedUp.AddIfUnique(GameObj);
+                    ModItemManager.PickedUp?.AddIfUnique(GameObj);
                     InventoryIcons.Add(icon, "GameObject");
                     ModItemManager.PreSpawn.RemoveIfExists(Name);
-                    if (Name == "RUNNING SHOES")
+                    if (Name == ITEM.RUNNING_SHOES)
                     {
                         ModInstance.RunningEngine.SendEvent("Update");
                     }
-                    if (Name == "STOPWATCH") {
+                    if (Name == ITEM.STOPWATCH) {
                         GameObject.Find("__SYSTEM/STOPWATCH controller").GetComponent<PlayMakerFSM>().SendEvent("Begin");
                     }
                 }
@@ -242,12 +239,14 @@ namespace BluePrinceArchipelago.Items
             {
                 if (gameInstance == null)
                 {
-                    Logging.LogError($"Game instance is null for {Name}", "ITEM");
+                    Logging.LogError($"Game instance is null for {Name}");
+                    continue;
                 }
                 GameObject swirlyEffect = gameInstance.GetChild("AP Swirlie");
                 if (swirlyEffect == null)
                 {
-                    Logging.LogError($"Swirly effect not found for item {Name} and object {gameInstance.name}", "ITEM");
+                    Logging.LogError($"Swirly effect not found for item {Name} and object {gameInstance.name}");
+                    continue;
                 }
                 GameObject.Destroy(swirlyEffect);
             }
@@ -365,15 +364,15 @@ namespace BluePrinceArchipelago.Items
                     }
                 }
                 // Despawn Microchips if Found but not unlocked (since they don't use the spawn system).
-                if (item.HasBeenFound && item.Name == "MICROCHIP 1" && !item.IsUnlocked) { 
+                if (item.HasBeenFound && item.Name == ITEM.MICROCHIP_SMALL && !item.IsUnlocked) { 
                     GameObject.Find("TERRAIN/_GAMEPLAY (terrain)/New Clue Dig - menu/COUNTERTOP").SetActive(false);
                 }
-                else if (item.HasBeenFound && item.Name == "MICROCHIP 2" && !item.IsUnlocked)
+                else if (item.HasBeenFound && item.Name == ITEM.MICROCHIP_MIDDLE_SIZED && !item.IsUnlocked)
                 {
                     // Despawn the microchip if it has been autospawned.
                     GameObject.Find("ROOMS/Entrance Hall/_GAMEPLAY/VASES/Vase 2 BROKEN/MICRO 2 SPAWN").SetActive(false);
                 }
-                else if (item.HasBeenFound && item.Name == "MICROCHIP 3" && !item.IsUnlocked) {
+                else if (item.HasBeenFound && item.Name == ITEM.MICROCHIP_LARGE && !item.IsUnlocked) {
                     GameObject.Find("TERRAIN/EAST SECTOR/_GROTTO/_GROTTO GAMEPLAY/Microchip Pillar/Microchip 3").SetActive(false);
                 }
                 
@@ -506,7 +505,7 @@ namespace BluePrinceArchipelago.Items
                     if (transition.EventName.ToLower().Contains(name))
                     {
                         // Treasure Map requires going 1 state deeper
-                        if (name == "treasure map") {
+                        if (name == ITEM.TREASURE_MAP.ToLower()) {
                             ModInstance.GlobalManager.GetBoolVariable("Treasure Already").Value = true;
                             return ModInstance.GlobalManager.GetState("Treasure Map Pickup");
                         } 

@@ -88,6 +88,17 @@ public class Commissary : RoomHandler
         {
             Logging.LogError($"Could not reach FsmState : '{CommissaryStates[itemName.ToUpper()]}' ", COMMISSARY_LOG_TAG);
         }
+        DisableAddingItemToInventory(purchaseState);
+        RegisterNewOnBoughtMethod(item, itemName, purchaseState);
+    }
+
+    private static void DisableAddingItemToInventory(FsmState purchaseState)
+    {
+        purchaseState.DisableActionsOfType<ArrayListAdd>();
+    }
+
+    private static void RegisterNewOnBoughtMethod(UniqueItem item, string itemName, FsmState purchaseState)
+    {
         CustomFsmMethodManager.AddItemBoughtMethod(item);
         string customMethodName = CustomFsmMethodManager.GetItemBoughtMethodName(itemName);
         purchaseState.AddAction(CustomFsmMethodManager.GetCallMethod(customMethodName));
@@ -98,9 +109,7 @@ public class Commissary : RoomHandler
         if (ArchipelagoOptions.UpgradeDiskSanity)
         {
             // Changes makes it check if the location has been found instead of a different check.
-            FsmBool CanSpawnDisk = _ItemsForSaleFsm.GetBoolVariable("CanSpawnDisk");
-            CanSpawnDisk.Value = ModItemManager.UpgradeDisks.FoundLocations.Contains("COMMISSARY");
-            _ItemsForSaleFsm.GetState("State 5").GetFirstActionOfType<BoolTest>().boolVariable = CanSpawnDisk;
+            UpgradeDisks.ChangeItemDropFSM("COMMISSARY", "UPRADE CHECK", "skip", "Spawn Sanctum Key");
         }
     }
 
