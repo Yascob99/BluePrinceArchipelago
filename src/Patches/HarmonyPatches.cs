@@ -200,33 +200,7 @@ namespace BluePrinceArchipelago.Patches
                 else if (targetName == "Global Manager" && eventName.Contains("Pickup"))
                 {
                     Logging.Log(eventName, "Events");
-                    //TODO : This is stupid now
-                    GameUniqueItem item = null;
-                    if (item != null)
-                    {
-                        // Handle the rare case of the item being spawned and the unlock for that item arriving before it has been picked up.
-                        if (item.IsUnlocked)
-                        {
-                            if (item.Name == ITEM.MICROCHIP_SMALL)
-                            {
-                                FsmState state1 = ModInstance.GlobalManager.GetState("Microchip Pickup");
-                                FsmState state2 = ModInstance.GlobalManager.GetState("Microchip Pickup 4");
-                                state1.EnableActionsOfType<ArrayListAdd>();
-                                state2.EnableActionsOfType<ArrayListAdd>();
-                            }
-                            else
-                            {
-                                // Re-enable the logic that adds the item to inventory. (Will not cause issues if already enabled).
-                                FsmState state = GameItemManager.GetPickupState(item.Name);
-                                if (state != null)
-                                {
-                                    state.EnableActionsOfType<ArrayListAdd>();
-                                }
-                            }
-                        }
-                        item.HasBeenFound = true;
-                    }
-                    else if (eventName.Contains("Upgrade"))
+                    if (eventName.Contains("Upgrade"))
                     {
                         UpgradeDiskTriggers.OnUpgradeDiskPickedUp();
                     }
