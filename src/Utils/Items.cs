@@ -63,10 +63,10 @@ namespace BluePrinceArchipelago
         public const string THE_AXE = "THE AXE";
         public const string TORCH = "TORCH";
         public const string TREASURE_MAP = "TREASURE MAP";
-        public const string VAULT_KEY_149 = "VAULT KEY 149";
-        public const string VAULT_KEY_233 = "VAULT KEY 233";
-        public const string VAULT_KEY_304 = "VAULT KEY 304";
-        public const string VAULT_KEY_370 = "VAULT KEY 370";
+        public const string VAULT_KEY_149 = "Vault Key 149";
+        public const string VAULT_KEY_233 = "Vault Key 233";
+        public const string VAULT_KEY_304 = "Vault Key 304";
+        public const string VAULT_KEY_370 = "Vault Key 370";
         public const string WATERING_CAN = "WATERING CAN";
 
         public const string UPGRADE_DISK_ARCHIVES = "UPGRADE DISK ARCHIVES";
