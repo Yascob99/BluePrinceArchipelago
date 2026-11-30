@@ -3,13 +3,19 @@ using BluePrinceArchipelago.Utils;
 using System.Collections.Generic;
 using UnityEngine;
 using Archipelago.MultiClient.Net.Models;
+using BluePrinceArchipelago.Rooms;
+using System;
 #if Bep
 using PathologicalGames;
+using HutongGames.PlayMaker;
+using HutongGames.PlayMaker.Actions;
 using TMPro;
 #endif
 #if ML
 using Il2Cpp;
 using Il2CppPathologicalGames;
+using Il2CppHutongGames.PlayMaker;
+using Il2CppHutongGames.PlayMaker.Actions;
 using Il2CppTMPro;
 #endif
 
@@ -479,6 +485,78 @@ namespace BluePrinceArchipelago.Items
         public static string DiskNameToLocationName(string diskName)
         {
             return diskName.Replace("LADYSHIPS", "LADYSHIP\'s").Replace("AND ", "& ").Replace("FOUNDATION", "THE FOUNDATION");
+        }
+
+        private static GameObject GetItemDropObject(string location)
+        {
+            return location switch
+            {
+                ROOM.ARCHIVES => ModRoomManager.GetRoomInstance(ROOM.ARCHIVES).FindDescendant("_GAMEPLAY/Hero Filing Cabinet/Draw 04/Draw 04/1"),
+                ROOM.TRADING_POST => ModRoomManager.GetRoomInstance(ROOM.TRADING_POST).transform.Find("_CULLABLE/_Non Static/AFTER EXPLOSION/2").gameObject,
+                ROOM.TOMB => ModRoomManager.GetRoomInstance(ROOM.TOMB).transform.Find("_CULLABLE/_GAMEPLAY/Sliding Wall A Anchor/Gold Pay Off/3").gameObject,
+                ROOM.COMMISSARY => ModRoomManager.GetRoomInstance(ROOM.COMMISSARY).transform.Find("_GAMEPLAY/ITEMS FOR SALE").gameObject,
+                ROOM.THE_FOUNDATION => GameObject.Find("UNDERGROUND").transform.Find("Below Foundation (Cullable)").Find("Below Foundation - Prefab").Find("_GAMEPLAY").Find("5").gameObject,
+                ROOM.FREEZER => ModRoomManager.GetRoomInstance(ROOM.FREEZER).transform.Find("_GAMEPLAY/ICE DOORS/Door 20/6").gameObject,
+                ROOM.GARAGE => ModRoomManager.GetRoomInstance("Foundation").transform.Find("_GAMEPLAY/TrunkSpawn/1 Spawn/7").gameObject,
+                ROOM.LOST_AND_FOUND => ModRoomManager.GetRoomInstance(ROOM.LOST_AND_FOUND).transform.Find("_GAMEPLAY/9").gameObject,
+                ROOM.HER_LADYSHIPS_CHAMBER => ModRoomManager.GetRoomInstance(ROOM.HER_LADYSHIPS_CHAMBER).transform.Find("_GAMEPLAY/_Pickup Items/10").gameObject,
+                ROOM.MECHANARIUM => ModRoomManager.GetRoomInstance(ROOM.MECHANARIUM).transform.Find("_GAMEPLAY/11").gameObject,
+                ROOM.MORNING_ROOM => ModRoomManager.GetRoomInstance(ROOM.MORNING_ROOM).transform.Find("_GAMEPLAY/_Pickup Items/12").gameObject,
+                ROOM.OFFICE => ModRoomManager.GetRoomInstance(ROOM.OFFICE).transform.Find("_GAMEPLAY/_Pickup Items/13").gameObject,
+                ROOM.VAULT => ModRoomManager.GetRoomInstance(ROOM.VAULT).transform.Find("_GAMEPLAY/Lockers/Locker 304/304 Spwn/15").gameObject,
+                ROOM.ABANDONED_MINE => GameObjectExtensions.FindInHierarchy("UNDERGROUND/Candle Room/_CULLABLE - candle room/_GAMEPLAY/Mine Joint Pillar/16"),
+                _ => null,
+            };
+        }
+
+        /// <summary>
+        ///     Overrides the Upgrade Disk drop logic for the given location to the correct values. Some need different handling (notably
+        /// </summary>
+        /// <param name="location">The Location of the Upgrade Disk</param>
+        /// <param name="checkState">The Name of the state the check is on.</param>
+        /// <param name="transition">The name of the transition.</param>
+        /// <param name="toState">The name of the final state.</param>
+        public void ChangeItemDropFSM(string location, string checkState, string transition, string toState)
+        {
+
+            try
+            {
+                GameObject itemDropObject = GetItemDropObject(location);
+                ChangeItemDropFSM(itemDropObject, checkState, transition, toState);
+            }
+            catch (Exception)
+            {
+                Logging.LogError("Error: Unable to Get Room Instance when attempting to change upgrade disk drop logic.", "UpgradeDisks");
+            }
+        }
+
+        public void ChangeItemDropFSM(GameObject itemDropObject, string checkState, string transition, string toState)
+        {
+            try
+            {
+                PlayMakerFSM itemDropFSM = itemDropObject.GetComponent<PlayMakerFSM>();
+                FsmBool canSpawnDisk = itemDropFSM.GetBoolVariable("CanSpawnDisk");
+                canSpawnDisk.Value = _found;
+                itemDropFSM.GetState(checkState).GetFirstActionOfType<BoolTest>().boolVariable = canSpawnDisk;
+                itemDropFSM.GetState(checkState).ChangeTransition(transition, toState);
+                itemDropFSM.GetState(toState).AddAction(
+                new SetFsmBool()
+                {
+                    fsmName = "FSM",
+                    gameObject = new FsmOwnerDefault()
+                    {
+                        gameObject = itemDropObject,
+                        ownerOption = OwnerDefaultOption.SpecifyGameObject,
+                    },
+                    variableName = "CanSpawnDisk",
+                    setValue = false,
+                    everyFrame = false,
+                });
+            }
+            catch (Exception e)
+            {
+                Logging.LogError($"Error while changing upgrade disk logic: {e.Message}", "UpgradeDisks");
+            }
         }
 
         private void SetUsedVariable(bool value)

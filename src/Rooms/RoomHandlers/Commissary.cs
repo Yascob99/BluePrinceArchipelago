@@ -88,6 +88,17 @@ public class Commissary : RoomHandler
         {
             Logging.LogError($"Could not reach FsmState : '{CommissaryStates[itemName.ToUpper()]}' ", COMMISSARY_LOG_TAG);
         }
+        DisableAddingItemToInventory(purchaseState);
+        RegisterNewOnBoughtMethod(item, itemName, purchaseState);
+    }
+
+    private static void DisableAddingItemToInventory(FsmState purchaseState)
+    {
+        purchaseState.DisableActionsOfType<ArrayListAdd>();
+    }
+
+    private static void RegisterNewOnBoughtMethod(GameUniqueItem item, string itemName, FsmState purchaseState)
+    {
         CustomFsmMethodManager.AddItemBoughtMethod(item);
         string customMethodName = CustomFsmMethodManager.GetItemBoughtMethodName(itemName);
         purchaseState.AddAction(CustomFsmMethodManager.GetCallMethod(customMethodName));
@@ -98,10 +109,7 @@ public class Commissary : RoomHandler
         if (ArchipelagoOptions.UpgradeDiskSanity)
         {
             // Changes makes it check if the location has been found instead of a different check.
-            bool found = UpgradeDiskManager.GetUpgradeDisk(ITEM.UPGRADE_DISK_COMMISSARY).Found;
-            FsmBool CanSpawnDisk = _ItemsForSaleFsm.GetBoolVariable("CanSpawnDisk");
-            CanSpawnDisk.Value = found;
-            _ItemsForSaleFsm.GetState("State 5").GetFirstActionOfType<BoolTest>().boolVariable = CanSpawnDisk;
+            UpgradeDiskManager.GetUpgradeDisk(ITEM.UPGRADE_DISK_COMMISSARY).ChangeItemDropFSM(ROOM.COMMISSARY, "UPRADE CHECK", "skip", "Spawn Sanctum Key");
         }
     }
 

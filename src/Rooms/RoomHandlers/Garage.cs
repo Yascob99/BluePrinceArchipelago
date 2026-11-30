@@ -2,17 +2,13 @@
 using BluePrinceArchipelago.FsmMethods;
 using BluePrinceArchipelago.Items;
 using BluePrinceArchipelago.Utils;
+using UnityEngine;
 #if Bep
 using HutongGames.PlayMaker;
-using HutongGames.PlayMaker.Actions;
 #endif
 #if ML
 using Il2Cpp;
-using Il2CppHutongGames.PlayMaker;
-using Il2CppHutongGames.PlayMaker.Actions;
 #endif
-using UnityEngine;
-
 namespace BluePrinceArchipelago.Rooms.RoomHandlers;
 
 class Garage : RoomHandler
@@ -27,24 +23,7 @@ class Garage : RoomHandler
             PlayMakerFSM GarageCreepFSM = roomGameObject.transform.Find("_NONSTATIC/CREEP/Garage Door Button/Button").GetComponent<PlayMakerFSM>();
             GarageCreepFSM.GetState("Button Press")?.AddFirstAction(CustomFsmMethodManager.GetCallMethod("GarageOpened"));
             GaragePierceFSM.GetState("Button Press")?.AddFirstAction(CustomFsmMethodManager.GetCallMethod("GarageOpened"));
-
-            if (roomGameObject != null)
-            {
-                PlayMakerFSM ItemDropFSM = roomGameObject.transform.Find("_GAMEPLAY/TrunkSpawn/1 Spawn/7")?.GetComponent<PlayMakerFSM>();
-                if (ItemDropFSM != null)
-                {
-                    bool found = UpgradeDiskManager.GetUpgradeDisk(ITEM.UPGRADE_DISK_GARAGE).Found;
-                    FsmBool CanSpawnDisk = ItemDropFSM.GetBoolVariable("CanSpawnDisk");
-                    CanSpawnDisk.Value = found;
-                    ItemDropFSM.GetState("State 1").GetFirstActionOfType<BoolTest>().boolVariable = CanSpawnDisk;
-                    ArrayListContains CheckInInventory = ItemDropFSM.GetState("State 2").GetFirstActionOfType<ArrayListContains>();
-                    CheckInInventory.isContainedEvent = CheckInInventory.isNotContainedEvent;
-                }
-                else
-                {
-                    Logging.LogWarning("Error changing Garage Upgrade disk spawn logic.");
-                }
-            }
+            UpgradeDiskManager.GetUpgradeDisk(ITEM.UPGRADE_DISK_GARAGE).ChangeItemDropFSM(ROOM.GARAGE, "State 3", "skip", "Spawn Sanctum Key");
         }
     }
 }
