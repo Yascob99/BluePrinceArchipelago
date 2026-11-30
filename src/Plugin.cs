@@ -57,7 +57,6 @@ namespace BluePrinceArchipelago {
         public static GameObject ModObject;
 
         public static GameObject FsmMethods;
-        public static UniqueItemManager UniqueItemManager;
 #if Bep
         public static HarmonyPatch Harmony { get; } = new HarmonyPatch(PluginGUID);
 #endif
@@ -91,7 +90,6 @@ namespace BluePrinceArchipelago {
 
             // Plugin startup logic
             ArchipelagoClient = new ArchipelagoClient();
-            UniqueItemManager = new UniqueItemManager();
             _instance = this;
             ModAssetManager.LoadModAssetBundle();
             Logging.LogWarning($"Plugin {PluginGUID} is loaded!");

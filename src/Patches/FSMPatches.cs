@@ -80,7 +80,7 @@ namespace BluePrinceArchipelago.Patches
         /// <param name="GlobalFSM">The Global FSM</param>
         public static void UpgradeDiskOverride(PlayMakerFSM GlobalFSM) {
             // Disable the Global Manager FSM states to not give this item in inventory
-            FsmState state = Plugin.UniqueItemManager.GetPickupState("Upgrade Disk");
+            FsmState state = GameItemManager.GetPickupState("Upgrade Disk");
             if (state != null)
             {
                 if (GlobalFSM.GetState("State 35").Actions.Length < 3)
@@ -146,79 +146,81 @@ namespace BluePrinceArchipelago.Patches
                         everyFrame = false
                     };
 
+                    GameObject[] youFoundObjects = InitializeUpgradeDiskNotifications();
+
                     // Add the Archive pickup Check
                     ArchiveState.InsertAction(1, freeze);
-                    ArchiveState.InsertAction(2, new ActivateGameObject() { gameObject = new FsmOwnerDefault() { gameObject = UpgradeDisks.YouFoundObjects[0], ownerOption = OwnerDefaultOption.SpecifyGameObject }, activate = true, recursive = false, resetOnExit = false, everyFrame = false });
+                    ArchiveState.InsertAction(2, new ActivateGameObject() { gameObject = new FsmOwnerDefault() { gameObject = youFoundObjects[0], ownerOption = OwnerDefaultOption.SpecifyGameObject }, activate = true, recursive = false, resetOnExit = false, everyFrame = false });
                     ArchiveState.InsertAction(3, unfreeze); // Backup in case the YouFound doesn't work.
 
                     // Add the Trading Post Pickup Check
                     TradingPostState.InsertAction(1, freeze);
-                    TradingPostState.InsertAction(2, new ActivateGameObject() { gameObject = new FsmOwnerDefault() { gameObject = UpgradeDisks.YouFoundObjects[1], ownerOption = OwnerDefaultOption.SpecifyGameObject }, activate = true, recursive = false, resetOnExit = false, everyFrame = false });
+                    TradingPostState.InsertAction(2, new ActivateGameObject() { gameObject = new FsmOwnerDefault() { gameObject = youFoundObjects[1], ownerOption = OwnerDefaultOption.SpecifyGameObject }, activate = true, recursive = false, resetOnExit = false, everyFrame = false });
                     TradingPostState.InsertAction(3, unfreeze); // Backup in case the YouFound doesn't work.
 
                     // Add the Tomb Pickup Check
                     TombState.InsertAction(1, freeze);
-                    TombState.InsertAction(2, new ActivateGameObject() { gameObject = new FsmOwnerDefault() { gameObject = UpgradeDisks.YouFoundObjects[2], ownerOption = OwnerDefaultOption.SpecifyGameObject }, activate = true, recursive = false, resetOnExit = false, everyFrame = false });
+                    TombState.InsertAction(2, new ActivateGameObject() { gameObject = new FsmOwnerDefault() { gameObject = youFoundObjects[2], ownerOption = OwnerDefaultOption.SpecifyGameObject }, activate = true, recursive = false, resetOnExit = false, everyFrame = false });
                     TombState.InsertAction(3, unfreeze); // Backup in case the YouFound doesn't work.
 
                     // Add the Commissary Buy Check
                     CommissaryState.InsertAction(1, freeze);
-                    CommissaryState.InsertAction(2, new ActivateGameObject() { gameObject = new FsmOwnerDefault() { gameObject = UpgradeDisks.YouFoundObjects[3], ownerOption = OwnerDefaultOption.SpecifyGameObject }, activate = true, recursive = false, resetOnExit = false, everyFrame = false });
+                    CommissaryState.InsertAction(2, new ActivateGameObject() { gameObject = new FsmOwnerDefault() { gameObject = youFoundObjects[3], ownerOption = OwnerDefaultOption.SpecifyGameObject }, activate = true, recursive = false, resetOnExit = false, everyFrame = false });
                     CommissaryState.InsertAction(3, unfreeze); // Backup in case the YouFound doesn't work.
 
                     // Add the Foundation Pickup Check
                     FoundationState.InsertAction(1, freeze);
-                    FoundationState.InsertAction(2, new ActivateGameObject() { gameObject = new FsmOwnerDefault() { gameObject = UpgradeDisks.YouFoundObjects[4], ownerOption = OwnerDefaultOption.SpecifyGameObject }, activate = true, recursive = false, resetOnExit = false, everyFrame = false });
+                    FoundationState.InsertAction(2, new ActivateGameObject() { gameObject = new FsmOwnerDefault() { gameObject = youFoundObjects[4], ownerOption = OwnerDefaultOption.SpecifyGameObject }, activate = true, recursive = false, resetOnExit = false, everyFrame = false });
                     FoundationState.InsertAction(3, unfreeze); // Backup in case the YouFound doesn't work.
 
                     // Add the Freezer Pickup Check
                     FreezerState.InsertAction(1, freeze);
-                    FreezerState.InsertAction(2, new ActivateGameObject() { gameObject = new FsmOwnerDefault() { gameObject = UpgradeDisks.YouFoundObjects[5], ownerOption = OwnerDefaultOption.SpecifyGameObject }, activate = true, recursive = false, resetOnExit = false, everyFrame = false });
+                    FreezerState.InsertAction(2, new ActivateGameObject() { gameObject = new FsmOwnerDefault() { gameObject = youFoundObjects[5], ownerOption = OwnerDefaultOption.SpecifyGameObject }, activate = true, recursive = false, resetOnExit = false, everyFrame = false });
                     FreezerState.InsertAction(3, unfreeze); // Backup in case the YouFound doesn't work.
 
                     // Add the Garage Pickup Check
                     GarageState.InsertAction(1, freeze);
-                    GarageState.InsertAction(2, new ActivateGameObject() { gameObject = new FsmOwnerDefault() { gameObject = UpgradeDisks.YouFoundObjects[6], ownerOption = OwnerDefaultOption.SpecifyGameObject }, activate = true, recursive = false, resetOnExit = false, everyFrame = false });
+                    GarageState.InsertAction(2, new ActivateGameObject() { gameObject = new FsmOwnerDefault() { gameObject = youFoundObjects[6], ownerOption = OwnerDefaultOption.SpecifyGameObject }, activate = true, recursive = false, resetOnExit = false, everyFrame = false });
                     GarageState.InsertAction(3, unfreeze); // Backup in case the YouFound doesn't work.
 
                     // Add the Great Hall Pickup Check
                     GreatHallState.InsertAction(1, freeze);
-                    GreatHallState.InsertAction(2, new ActivateGameObject() { gameObject = new FsmOwnerDefault() { gameObject = UpgradeDisks.YouFoundObjects[7], ownerOption = OwnerDefaultOption.SpecifyGameObject }, activate = true, recursive = false, resetOnExit = false, everyFrame = false });
+                    GreatHallState.InsertAction(2, new ActivateGameObject() { gameObject = new FsmOwnerDefault() { gameObject = youFoundObjects[7], ownerOption = OwnerDefaultOption.SpecifyGameObject }, activate = true, recursive = false, resetOnExit = false, everyFrame = false });
                     GreatHallState.InsertAction(3, unfreeze); // Backup in case the YouFound doesn't work.
 
                     // Add the Lost and Found Pickup Check
                     LostAndFoundState.InsertAction(1, freeze);
-                    LostAndFoundState.InsertAction(2, new ActivateGameObject() { gameObject = new FsmOwnerDefault() { gameObject = UpgradeDisks.YouFoundObjects[8], ownerOption = OwnerDefaultOption.SpecifyGameObject }, activate = true, recursive = false, resetOnExit = false, everyFrame = false });
+                    LostAndFoundState.InsertAction(2, new ActivateGameObject() { gameObject = new FsmOwnerDefault() { gameObject = youFoundObjects[8], ownerOption = OwnerDefaultOption.SpecifyGameObject }, activate = true, recursive = false, resetOnExit = false, everyFrame = false });
                     LostAndFoundState.InsertAction(3, unfreeze); // Backup in case the YouFound doesn't work.
 
                     // Add the Her Ladyship's Chamber Pickup Check
                     HLCState.InsertAction(1, freeze);
-                    HLCState.InsertAction(2, new ActivateGameObject() { gameObject = new FsmOwnerDefault() { gameObject = UpgradeDisks.YouFoundObjects[9], ownerOption = OwnerDefaultOption.SpecifyGameObject }, activate = true, recursive = false, resetOnExit = false, everyFrame = false });
+                    HLCState.InsertAction(2, new ActivateGameObject() { gameObject = new FsmOwnerDefault() { gameObject = youFoundObjects[9], ownerOption = OwnerDefaultOption.SpecifyGameObject }, activate = true, recursive = false, resetOnExit = false, everyFrame = false });
                     HLCState.InsertAction(3, unfreeze); // Backup in case the YouFound doesn't work.
 
                     // Add the Mechanarium Pickup Check
                     MechanariumState.InsertAction(1, freeze);
-                    MechanariumState.InsertAction(2, new ActivateGameObject() { gameObject = new FsmOwnerDefault() { gameObject = UpgradeDisks.YouFoundObjects[10], ownerOption = OwnerDefaultOption.SpecifyGameObject }, activate = true, recursive = false, resetOnExit = false, everyFrame = false });
+                    MechanariumState.InsertAction(2, new ActivateGameObject() { gameObject = new FsmOwnerDefault() { gameObject = youFoundObjects[10], ownerOption = OwnerDefaultOption.SpecifyGameObject }, activate = true, recursive = false, resetOnExit = false, everyFrame = false });
                     MechanariumState.InsertAction(3, unfreeze); // Backup in case the YouFound doesn't work.
 
                     // Add the Morning Room Pickup Check
                     MorningRoomState.InsertAction(1, freeze);
-                    MorningRoomState.InsertAction(2, new ActivateGameObject() { gameObject = new FsmOwnerDefault() { gameObject = UpgradeDisks.YouFoundObjects[11], ownerOption = OwnerDefaultOption.SpecifyGameObject }, activate = true, recursive = false, resetOnExit = false, everyFrame = false });
+                    MorningRoomState.InsertAction(2, new ActivateGameObject() { gameObject = new FsmOwnerDefault() { gameObject = youFoundObjects[11], ownerOption = OwnerDefaultOption.SpecifyGameObject }, activate = true, recursive = false, resetOnExit = false, everyFrame = false });
                     MorningRoomState.InsertAction(3, unfreeze); // Backup in case the YouFound doesn't work.
 
                     // Add the Office Pickup Check
                     OfficeState.InsertAction(1, freeze);
-                    OfficeState.InsertAction(2, new ActivateGameObject() { gameObject = new FsmOwnerDefault() { gameObject = UpgradeDisks.YouFoundObjects[12], ownerOption = OwnerDefaultOption.SpecifyGameObject }, activate = true, recursive = false, resetOnExit = false, everyFrame = false });
+                    OfficeState.InsertAction(2, new ActivateGameObject() { gameObject = new FsmOwnerDefault() { gameObject = youFoundObjects[12], ownerOption = OwnerDefaultOption.SpecifyGameObject }, activate = true, recursive = false, resetOnExit = false, everyFrame = false });
                     OfficeState.InsertAction(3, unfreeze); // Backup in case the YouFound doesn't work.
 
                     // Add the Vault Pickup Check
                     VaultState.InsertAction(1, freeze);
-                    VaultState.InsertAction(2, new ActivateGameObject() { gameObject = new FsmOwnerDefault() { gameObject = UpgradeDisks.YouFoundObjects[14], ownerOption = OwnerDefaultOption.SpecifyGameObject }, activate = true, recursive = false, resetOnExit = false, everyFrame = false });
+                    VaultState.InsertAction(2, new ActivateGameObject() { gameObject = new FsmOwnerDefault() { gameObject = youFoundObjects[14], ownerOption = OwnerDefaultOption.SpecifyGameObject }, activate = true, recursive = false, resetOnExit = false, everyFrame = false });
                     VaultState.InsertAction(3, unfreeze); // Backup in case the YouFound doesn't work.
 
                     // Add the Abandoned Mine Pickup Check
                     AbandonedMineState.InsertAction(1, freeze);
-                    AbandonedMineState.InsertAction(2, new ActivateGameObject() { gameObject = new FsmOwnerDefault() { gameObject = UpgradeDisks.YouFoundObjects[15], ownerOption = OwnerDefaultOption.SpecifyGameObject }, activate = true, recursive = false, resetOnExit = false, everyFrame = false });
+                    AbandonedMineState.InsertAction(2, new ActivateGameObject() { gameObject = new FsmOwnerDefault() { gameObject = youFoundObjects[15], ownerOption = OwnerDefaultOption.SpecifyGameObject }, activate = true, recursive = false, resetOnExit = false, everyFrame = false });
                     AbandonedMineState.InsertAction(3, unfreeze); // Backup in case the YouFound doesn't work.
 
                     // Remove the original Pickup actions
@@ -264,7 +266,7 @@ namespace BluePrinceArchipelago.Patches
                 PlayMakerFSM MineUpgradeSpawn = MineUpgradeSpawnGO.GetComponent<PlayMakerFSM>();
                 if (MineUpgradeSpawn != null)
                 {
-                    bool found = ModItemManager.UpgradeDisks.FoundLocations.Contains("ABANDONED MINE");
+                    bool found = UpgradeDiskManager.GetUpgradeDisk(ITEM.UPGRADE_DISK_ABANDONED_MINE).Found;
                     FsmBool CanSpawnDisk = MineUpgradeSpawn.GetBoolVariable("CanSpawnDisk");
                     CanSpawnDisk.Value = found;
                     MineUpgradeSpawn.GetState("State 3").GetFirstActionOfType<BoolTest>().boolVariable = CanSpawnDisk;
@@ -298,6 +300,79 @@ namespace BluePrinceArchipelago.Patches
                 }
             }
         }
+
+
+        /// <summary>
+        ///     Internal. Initializes the notification UI objects for when Upgrade Disks are bought or purchased.
+        /// </summary>
+        private static GameObject[] InitializeUpgradeDiskNotifications()
+        {
+            //TODO : Move to FSM Patches (only user)
+            GameObject YouBoughtUpgradeDisk = GameObject.Find("UI OVERLAY CAM/You Found Text/You Bought Upgrade Disk").gameObject;
+            GameObject YouFoundUpgradeDisk = GameObject.Find("UI OVERLAY CAM/You Found Text/You Found Upgrade Disk").gameObject;
+            GameObject ArchivesDiskNotification = GameObject.Instantiate(YouFoundUpgradeDisk, YouFoundUpgradeDisk.transform.parent);
+            ArchivesDiskNotification.SetActive(false);
+            ArchivesDiskNotification.name = "You Found Upgrade Disk - Archives";
+
+            GameObject TradingPostDiskNotification = GameObject.Instantiate(YouFoundUpgradeDisk, YouFoundUpgradeDisk.transform.parent);
+            TradingPostDiskNotification.SetActive(false);
+            TradingPostDiskNotification.name = "You Found Upgrade Disk - Trading Post Dynamite";
+
+            GameObject TombDiskNotification = GameObject.Instantiate(YouFoundUpgradeDisk, YouFoundUpgradeDisk.transform.parent);
+            TombDiskNotification.SetActive(false);
+            TombDiskNotification.name = "You Found Upgrade Disk - Tomb";
+
+            GameObject CommissaryDiskNotification = GameObject.Instantiate(YouBoughtUpgradeDisk, YouBoughtUpgradeDisk.transform.parent);
+            CommissaryDiskNotification.SetActive(false);
+            CommissaryDiskNotification.name = "You Bought Upgrade Disk - Commissary";
+
+            GameObject FoundationDiskNotification = GameObject.Instantiate(YouFoundUpgradeDisk, YouFoundUpgradeDisk.transform.parent);
+            FoundationDiskNotification.SetActive(false);
+            FoundationDiskNotification.name = "You Found Upgrade Disk - Foundation";
+
+            GameObject FreezerDiskNotification = GameObject.Instantiate(YouFoundUpgradeDisk, YouFoundUpgradeDisk.transform.parent);
+            FreezerDiskNotification.SetActive(false);
+            FreezerDiskNotification.name = "You Found Upgrade Disk - Freezer";
+
+            GameObject GarageDiskNotification = GameObject.Instantiate(YouFoundUpgradeDisk, YouFoundUpgradeDisk.transform.parent);
+            GarageDiskNotification.SetActive(false);
+            GarageDiskNotification.name = "You Found Upgrade Disk - Garage";
+
+            GameObject GreatHallDiskNotification = GameObject.Instantiate(YouFoundUpgradeDisk, YouFoundUpgradeDisk.transform.parent);
+            GreatHallDiskNotification.SetActive(false);
+            GreatHallDiskNotification.name = "You Found Upgrade Disk - Great Hall";
+
+            GameObject LostAndFoundDiskNotification = GameObject.Instantiate(YouFoundUpgradeDisk, YouFoundUpgradeDisk.transform.parent);
+            LostAndFoundDiskNotification.SetActive(false);
+            LostAndFoundDiskNotification.name = "You Found Upgrade Disk - Lost And Found";
+
+            GameObject HLCDiskNotification = GameObject.Instantiate(YouFoundUpgradeDisk, YouFoundUpgradeDisk.transform.parent);
+            HLCDiskNotification.SetActive(false);
+            HLCDiskNotification.name = "You Found Upgrade Disk - Her Ladyships Chamber";
+
+            GameObject MechanariumDiskNotification = GameObject.Instantiate(YouFoundUpgradeDisk, YouFoundUpgradeDisk.transform.parent);
+            MechanariumDiskNotification.SetActive(false);
+            MechanariumDiskNotification.name = "You Found Upgrade Disk - Mechanarium";
+
+            GameObject MorningRoomDiskNotification = GameObject.Instantiate(YouFoundUpgradeDisk, YouFoundUpgradeDisk.transform.parent);
+            MorningRoomDiskNotification.SetActive(false);
+            MorningRoomDiskNotification.name = "You Found Upgrade Disk - Morning Room";
+
+            GameObject OfficeDiskNotification = GameObject.Instantiate(YouFoundUpgradeDisk, YouFoundUpgradeDisk.transform.parent);
+            OfficeDiskNotification.SetActive(false);
+            OfficeDiskNotification.name = "You Found Upgrade Disk - Office";
+
+            GameObject VaultDiskNotification = GameObject.Instantiate(YouFoundUpgradeDisk, YouFoundUpgradeDisk.transform.parent);
+            VaultDiskNotification.SetActive(false);
+            VaultDiskNotification.name = "You Found Upgrade Disk - Vault";
+
+            GameObject AbandonedMineDiskNotification = GameObject.Instantiate(YouFoundUpgradeDisk, YouFoundUpgradeDisk.transform.parent);
+            AbandonedMineDiskNotification.SetActive(false);
+            AbandonedMineDiskNotification.name = "You Found Upgrade Disk - Abandoned Mine";
+
+            return [ArchivesDiskNotification, TradingPostDiskNotification, TombDiskNotification, CommissaryDiskNotification, FoundationDiskNotification, FreezerDiskNotification, GarageDiskNotification, GreatHallDiskNotification, LostAndFoundDiskNotification, HLCDiskNotification, MechanariumDiskNotification, MorningRoomDiskNotification, OfficeDiskNotification, null, VaultDiskNotification, AbandonedMineDiskNotification];
+        }
+
 
         /// <summary>
         ///     Skips some of the intro cinematics because that was a big pain in testing.
@@ -575,7 +650,7 @@ namespace BluePrinceArchipelago.Patches
             PlayMakerFSM WellDoor2 = GameObjectExtensions.FindInHierarchy("UNDERGROUND/Well Joint/_GAMEPLAY/BASEMENT DOORS/Basement Door 2").GetComponent<PlayMakerFSM>();
             WellDoor2.GetState("Open Door").InsertAction(CustomFsmMethodManager.GetCallMethod("WellBasementDoorOpened"), 0);
             WellDoor2.GetState("Open Door 2").InsertAction(CustomFsmMethodManager.GetCallMethod("WellBasementDoorOpened"), 0);
-
+            
             // Tunnel
             PlayMakerFSM TunnelDoor = GameObjectExtensions.FindInHierarchy("TERRAIN/SOUTH SECTOR/_CLIFF AREA/_CLIFF TO CULL/DRIVE TUNNEL/BAKE LAYERS/L16  cast recieve/DRIVE TUNNEL 3/ROOM 1/BASEMENT FRAME_1/Basement Door 3").GetComponent<PlayMakerFSM>();
             TunnelDoor.GetState("Open Door").InsertAction(CustomFsmMethodManager.GetCallMethod("TunnelBasementDoorOpened"), 0);

@@ -38,7 +38,7 @@ namespace BluePrinceArchipelago.Archipelago.Commands
                 string subcommand = Args[0];
                 if (subcommand.ToLower() == "list")
                 {
-                    ArchipelagoConsole.LogMessage($"Item List\n{ModItemManager.ListItems(Args[1])}");
+                    ArchipelagoConsole.LogMessage($"Item List\n{GameItemManager.ListItems(Args[1])}");
                     return;
                 }
                 else if (subcommand.ToLower() == "add")
@@ -51,12 +51,12 @@ namespace BluePrinceArchipelago.Archipelago.Commands
 
                     ArchipelagoConsole.LogMessage($"Attemping to add item {itemName}");
 
-                    GameObject item = ModItemManager.GetInventoryItem(itemName);
+                    GameObject item = GameItemManager.GetInventoryItem(itemName);
 
                     //Handle items that don't start in the prespawn pool.
                     if (item == null)
                     {
-                        string iconName = Plugin.UniqueItemManager.GetIconName("UPGRADE DISK");
+                        string iconName = GameItemManager.GetIconName("UPGRADE DISK");
                         GameObject InventoryGO = GameObject.Find("UI OVERLAY CAM/MENU/Blue Print /Inventory");
                         PlayMakerFSM Inventory = InventoryGO.GetFsm("Inventory Icons");
                         PlayMakerArrayListProxy iconList = GameObject.Find("UI OVERLAY CAM/MENU/Blue Print /Inventory/InventoryIcons").GetComponent<PlayMakerArrayListProxy>();
@@ -76,7 +76,7 @@ namespace BluePrinceArchipelago.Archipelago.Commands
                         if (icon != null && InventoryIcons != null)
                         {
                             InventoryIcons.Add(icon, "GameObject");
-                            ModItemManager.PickedUp.Add(item, "GameObject");
+                            GameItemManager.PickedUp.Add(item, "GameObject");
                             //Send Event 0 to the Global Manager.
                             Inventory.SendEvent("Update");
                             return;
@@ -87,17 +87,17 @@ namespace BluePrinceArchipelago.Archipelago.Commands
                     else
                     {
                         // Check PreSpawn EstateItems, PickedUp, CoatCheck, UsedItems
-                        if (ModItemManager.IsItemSpawnable(item) || true)
+                        if (GameItemManager.IsItemSpawnable(item) || true)
                         {
                             GameObject InventoryGO = GameObject.Find("UI OVERLAY CAM/MENU/Blue Print /Inventory");
                             PlayMakerArrayListProxy InventoryIcons = InventoryGO.GetArrayListProxy("Inventory Icons");
-                            GameObject icon = Plugin.UniqueItemManager.GetIconGameObject(item.name);
+                            GameObject icon = GameItemManager.GetIconGameObject(item.name);
 
                             if (icon != null && InventoryIcons != null)
                             {
-                                ModItemManager.PickedUp.AddIfUnique(item);
+                                GameItemManager.PickedUp.AddIfUnique(item);
                                 InventoryIcons.Add(icon, "GameObject");
-                                ModItemManager.PreSpawn.RemoveIfExists(item.name);
+                                GameItemManager.PreSpawn.RemoveIfExists(item.name);
                                 if (Name == ITEM.RUNNING_SHOES)
                                 {
                                     ModInstance.RunningEngine.SendEvent("Update");
@@ -117,43 +117,38 @@ namespace BluePrinceArchipelago.Archipelago.Commands
                 }
                 else if (subcommand.ToLower() == "remove")
                 {
-                    string itemName = "";
-                    for (int i = 1; i < Args.Count; i++)
+                    string itemName = Args[1];
+                    for (int i = 2; i < Args.Count; i++)
                     {
-                        itemName += Args[i];
+                        itemName += " " + Args[i];
                     }
-                    GameObject item = ModItemManager.GetPickedUpItem(itemName);
+                    ArchipelagoConsole.LogMessage($"Attemping to remove item {itemName}");
+                    GameObject item = GameItemManager.GetPickedUpItem(itemName);
                     if (item == null)
                     {
                         ArchipelagoConsole.LogMessage($"Error Running Command {Name} {subcommand}: {itemName} is not a valid Item Name or is not in your Inventory");
                         return;
                     }
-                    string iconName = Plugin.UniqueItemManager.GetIconName(itemName);
                     GameObject InventoryGO = GameObject.Find("UI OVERLAY CAM/MENU/Blue Print /Inventory");
-                    PlayMakerFSM Inventory = InventoryGO.GetFsm("Inventory Icons");
                     PlayMakerArrayListProxy InventoryIcons = InventoryGO.GetArrayListProxy("Inventory Icons");
-                    GameObject icon = Plugin.UniqueItemManager.GetIconGameObject(iconName);
+                    GameObject icon = GameItemManager.GetIconGameObject(item.name);
 
-                    Logging.LogWarning(icon != null);
-                    Logging.LogWarning(InventoryIcons != null);
                     if (icon != null && InventoryIcons != null)
                     {
-                        if (!ModItemManager.PickedUp.Contains(Name))
+                        if (GameItemManager.PickedUp.Contains(item.name))
                         {
-                            ModItemManager.PickedUp.Add(item, "GameObject");
+                            GameItemManager.PickedUp.Remove(item, "GameObject");
                         }
-                        InventoryIcons.Add(icon, "GameObject");
+                        InventoryIcons.Remove(icon, "GameObject");
 
                         if (itemName == ITEM.RUNNING_SHOES)
                         {
                             ModInstance.RunningEngine.SendEvent("Update");
                         }
-                        //Send Event 0 to the Global Manager.
+                        return;
                     }
-
                     ArchipelagoConsole.LogMessage($"Error Running Command {Name} {subcommand}: {itemName} can't be removed from inventory.");
                     return;
-
                 }
                 ArchipelagoConsole.LogMessage($"Error Running Command {Name}: invalid subcommand {subcommand}");
                 return;

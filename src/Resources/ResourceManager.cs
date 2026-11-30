@@ -1,6 +1,11 @@
-﻿using BluePrinceArchipelago.Archipelago;
-using BluePrinceArchipelago.Items;
-using BluePrinceArchipelago.Utils;
+﻿using BluePrinceArchipelago.Utils;
+#if ML
+using Il2CppTMPro;
+#endif
+#if Bep
+using TMPro;
+#endif
+using UnityEngine;
 
 namespace BluePrinceArchipelago.Resources
 {
@@ -10,74 +15,6 @@ namespace BluePrinceArchipelago.Resources
 	/// </summary>
 	public static class ResourceManager
 	{
-
-        public static int StartingGems = 0;
-        public static int StartingKeys = 0;
-        public static int StartingDice = 0;
-        public static int StartingSteps = 0;
-        public static int StartingLuck = 0;
-
-        /// <summary>
-        ///     Recalculates the amount of starting items the player should have.
-        /// </summary>
-        public static void RecalculculateStartingItems() {
-            StartingGems = 0;
-            StartingKeys = 0;
-            StartingDice = 0;
-            StartingSteps = 0;
-            StartingLuck = 0;
-            if (ModItemManager.PermanentItemList.Count > 0)
-            {
-                foreach (PermanentItem item in ModItemManager.PermanentItemList) {
-                    item.UnlockedCount = 0;
-                }
-                foreach (string itemname in ArchipelagoClient.ServerData.ReceivedItems)
-                {
-                    if (itemname.ToLower().Contains("permanent"))
-                    {
-                        Logging.LogWarning(itemname);
-                        PermanentItem item = ModItemManager.GetPermanentItem(itemname);
-                        item.UnlockedCount++;
-                    } 
-                }
-                foreach (PermanentItem item in ModItemManager.PermanentItemList)
-                {
-                    switch (item.ItemType)
-                    {
-                        case "Gems":
-                            StartingGems += item.UnlockedCount * item.Count;
-                            break;
-                        case "Keys":
-                            StartingKeys += item.UnlockedCount * item.Count;
-                            break;
-                        case "Dice":
-                            StartingDice += item.UnlockedCount * item.Count;
-                            break;
-                        case "Steps":
-                            StartingSteps += item.UnlockedCount * item.Count;
-                            break;
-                        case "Luck":
-                            StartingLuck += item.UnlockedCount * item.Count;
-                            break;
-                    }
-
-                }
-
-            }
-        }
-
-        public static void AddStartingItems() {
-            Logging.LogWarning($"Gems: {StartingGems}");
-            AdjustGems(StartingGems);
-            Logging.LogWarning($"Keys: {StartingKeys}");
-            AdjustKeys(StartingKeys);
-            Logging.LogWarning($"Dice: {StartingDice}");
-            AdjustDice(StartingDice);
-            Logging.LogWarning($"Steps: {StartingSteps}");
-            AdjustSteps(StartingSteps);
-            Logging.LogWarning($"Luck: {StartingLuck}");
-            AdjustLuck(StartingLuck);
-        }
 
         /// <summary>
         /// Add or remove Gems from Simon's resources.

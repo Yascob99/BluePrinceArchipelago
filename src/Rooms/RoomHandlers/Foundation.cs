@@ -1,14 +1,4 @@
 ﻿using BluePrinceArchipelago.Items;
-using BluePrinceArchipelago.Utils;
-#if Bep
-using HutongGames.PlayMaker;
-using HutongGames.PlayMaker.Actions;
-#endif
-#if ML
-using Il2Cpp;
-using Il2CppHutongGames.PlayMaker;
-using Il2CppHutongGames.PlayMaker.Actions;
-#endif
 using UnityEngine;
 
 namespace BluePrinceArchipelago.Rooms.RoomHandlers
@@ -19,7 +9,7 @@ namespace BluePrinceArchipelago.Rooms.RoomHandlers
 
         public override void OnAfterRoomDrafted(GameObject roomGameObject)
         {
-            UpgradeDisks.ChangeItemDropFSM("THE FOUNDATION", "State 1", "skip", "Spawn Sanctum Key");
+            UpgradeDiskManager.GetUpgradeDisk(ITEM.UPGRADE_DISK_FOUNDATION).ChangeItemDropFSM(ROOM.THE_FOUNDATION, "State 1", "skip", "Spawn Sanctum Key");
         }
     }
 }

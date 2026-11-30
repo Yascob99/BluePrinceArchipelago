@@ -249,7 +249,7 @@ namespace BluePrinceArchipelago.Resources
         /// </summary>
         public void RunUpdateStep()
         {
-            if (ModItemManager.PickedUp.Contains("RUNNING SHOES"))
+            if (GameItemManager.PickedUp.Contains("RUNNING SHOES"))
             {
                 Event10();
             }

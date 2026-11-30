@@ -4,6 +4,7 @@ using BluePrinceArchipelago.Patches;
 using BluePrinceArchipelago.Rooms;
 using BluePrinceArchipelago.Rooms.Pickers;
 using BluePrinceArchipelago.Utils;
+using BluePrinceArchipelago.Resources;
 using UnityEngine;
 
 namespace BluePrinceArchipelago.Triggers
@@ -20,8 +21,6 @@ namespace BluePrinceArchipelago.Triggers
         public static void OnDayStart(int dayNum)
         {
             ModInstance.IsInRun = true;
-            TrapManager.EODTrapToday = false;
-            TrapManager.FrozenToday = false;
             DeathLinkHandler.processingDeathLink = false;
             ModInstance.GemManager.SendEvent("Update");
             ModInstance.KeyManager.SendEvent("Update");
@@ -30,7 +29,7 @@ namespace BluePrinceArchipelago.Triggers
             ModInstance.GoldManager.SendEvent("Update");
 
             // Reload the inventories on day start (in case a scene transition happened).
-            ModItemManager.LoadInventories();
+            GameItemManager.LoadInventories();
 
             // Reset room in-house counts and reload arrays — game resets pools at the start of each day
             //ModRoomManager.ResetRoomInHouseCounts();
@@ -40,11 +39,11 @@ namespace BluePrinceArchipelago.Triggers
             //ModRoomManager.SyncRoomPoolsWithArchipelago();
             if (ModInstance.FirstLoad)
             {
-                ModItemManager.RegisterItems();
+                ArchipelagoItemManager.RegisterItems();
             }
             else
             {
-                ModItemManager.ReloadGameObjects();
+                GameItemManager.GetInstance().ReloadGameObjects();
             }
 
             // Initialize the Star HUD so it can be properly updated when needed.
@@ -72,16 +71,16 @@ namespace BluePrinceArchipelago.Triggers
                 ModRoomManager.SyncRoomPoolsWithArchipelago();
 
                 // Handle Start of day code for Permanent items (and maybe curses later).
-                ModItemManager.StartOfDay();
-                ModItemManager.ReplaceItemsWithAP();
-                FSMPatches.RoomForcer();
-                FSMPatches.StaticLocationHooks();
-                FSMPatches.ZeroStepEndingHook();
-                FSMPatches.TradingPostOverrides();
                 if (ArchipelagoOptions.UpgradeDiskSanity)
                 {
                     FSMPatches.UpgradeDiskOverride(ModInstance.GlobalManager);
                 }
+                GameItemManager.GetInstance().StartOfDay();
+                GameItemManager.GetInstance().ReplaceItemsWithAP();
+                FSMPatches.RoomForcer();
+                FSMPatches.StaticLocationHooks();
+                FSMPatches.ZeroStepEndingHook();
+                FSMPatches.TradingPostOverrides();
                 if (ArchipelagoOptions.RoomDraftSanity)
                 {
                     FSMPatches.PickerOverrides();
@@ -91,11 +90,10 @@ namespace BluePrinceArchipelago.Triggers
                 Unlocks.AppleOrchard.PreventDefault();
                 Unlocks.WestGatePath.PreventDefault();
                 Unlocks.SatelliteDish.PreventDefault();
-                Plugin.UniqueItemManager.StartOfDay();
+                GameItemManager.GetInstance().StartOfDay();
                 ModRoomManager.StartOfDay();
                 
                 Plugin.ArchipelagoClient.DeathLinkHandler.KillPlayer(); // If we have any queued death links, kill the player at the start of the day.
-                TrapManager.DequeueTraps();
                 GameObject AllowanceEnvelope = GameObject.Find("ROOMS/Entrance Hall/_GAMEPLAY/Allowance Envelope");
                 AllowanceEnvelope.SetActive(true);
             }
@@ -110,7 +108,7 @@ namespace BluePrinceArchipelago.Triggers
             ModInstance.IsInRun = false;
             State.UpdateItems(ArchipelagoClient.ServerData.ReceivedItems); // Update Items once a day so it can automatically add any items that should have been added by the crash.
             Plugin.ArchipelagoClient?.DeathLinkHandler?.SendEndOfDayDeathLink();
-            Plugin.UniqueItemManager.EndOfDay();
+            GameItemManager.GetInstance().EndOfDay();
         }
     }
 }

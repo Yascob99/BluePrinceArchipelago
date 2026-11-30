@@ -69,6 +69,23 @@ namespace BluePrinceArchipelago
         public const string VAULT_KEY_370 = "VAULT KEY 370";
         public const string WATERING_CAN = "WATERING CAN";
 
+        public const string UPGRADE_DISK_ARCHIVES = "UPGRADE DISK ARCHIVES";
+		public const string UPGRADE_DISK_TRADING_POST_DYNAMITE = "UPGRADE DISK TRADING POST DYNAMITE";
+		public const string UPGRADE_DISK_TOMB = "UPGRADE DISK TOMB";
+		public const string UPGRADE_DISK_COMMISSARY = "UPGRADE DISK COMMISSARY";
+		public const string UPGRADE_DISK_FOUNDATION = "UPGRADE DISK FOUNDATION";
+		public const string UPGRADE_DISK_FREEZER = "UPGRADE DISK FREEZER";
+		public const string UPGRADE_DISK_GARAGE = "UPGRADE DISK GARAGE";
+		public const string UPGRADE_DISK_GREAT_HALL = "UPGRADE DISK GREAT HALL";
+		public const string UPGRADE_DISK_LOST_AND_FOUND = "UPGRADE DISK LOST AND FOUND";
+		public const string UPGRADE_DISK_HER_LADYSHIPS_CHAMBER = "UPGRADE DISK HER LADYSHIPS CHAMBER";
+		public const string UPGRADE_DISK_MECHANARIUM = "UPGRADE DISK MECHANARIUM";
+		public const string UPGRADE_DISK_MORNING_ROOM = "UPGRADE DISK MORNING ROOM";
+		public const string UPGRADE_DISK_OFFICE = "UPGRADE DISK OFFICE";
+		public const string UPGRADE_DISK_TRADING_POST_TRADE = "UPGRADE DISK TRADING POST TRADE";
+		public const string UPGRADE_DISK_VAULT = "UPGRADE DISK VAULT";
+		public const string UPGRADE_DISK_ABANDONED_MINE = "UPGRADE DISK ABANDONED MINE";
+
         /// <summary>
         ///     Names of the models in the "you found" notifications.
         ///     You may want to use GetItemModelInNotificationName() to access these.

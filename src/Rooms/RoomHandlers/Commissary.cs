@@ -75,7 +75,7 @@ public class Commissary : RoomHandler
         ReplaceModelsWithAP();
     }
 
-    private static void SetupBuyingHook(UniqueItem item)
+    private static void SetupBuyingHook(GameUniqueItem item)
     {
         string itemName = item.Name;
         PlayMakerFSM commissaryMenuFsm = GameObjectExtensions.FindInHierarchy("UI OVERLAY CAM/Commissary Menu")?.GetComponent<PlayMakerFSM>();
@@ -97,7 +97,7 @@ public class Commissary : RoomHandler
         purchaseState.DisableActionsOfType<ArrayListAdd>();
     }
 
-    private static void RegisterNewOnBoughtMethod(UniqueItem item, string itemName, FsmState purchaseState)
+    private static void RegisterNewOnBoughtMethod(GameUniqueItem item, string itemName, FsmState purchaseState)
     {
         CustomFsmMethodManager.AddItemBoughtMethod(item);
         string customMethodName = CustomFsmMethodManager.GetItemBoughtMethodName(itemName);
@@ -109,7 +109,7 @@ public class Commissary : RoomHandler
         if (ArchipelagoOptions.UpgradeDiskSanity)
         {
             // Changes makes it check if the location has been found instead of a different check.
-            UpgradeDisks.ChangeItemDropFSM("COMMISSARY", "UPRADE CHECK", "skip", "Spawn Sanctum Key");
+            UpgradeDiskManager.GetUpgradeDisk(ITEM.UPGRADE_DISK_COMMISSARY).ChangeItemDropFSM(ROOM.COMMISSARY, "UPRADE CHECK", "skip", "Spawn Sanctum Key");
         }
     }
 
@@ -131,7 +131,7 @@ public class Commissary : RoomHandler
             {
                 GameObject model = itemType.GetChild(j).gameObject;
                 string itemName = GetItemNameFromCommissaryModelName(model.name);
-                UniqueItem item = ModItemManager.GetUniqueItem(itemName);
+                GameUniqueItem item = GameItemManager.GetInstance().GetGameUniqueItem(itemName);
                 if (item == null)
                 {
                     Logging.LogError($"Error Getting item {itemName}. No such Unique Item", COMMISSARY_LOG_TAG);
@@ -139,7 +139,7 @@ public class Commissary : RoomHandler
                 }
                 if (!item.HasBeenFound)
                 {
-                    ModItemManager.AddSwirly(item, model);
+                    item.AddSwirly(model);
                 }
             }
         }
@@ -189,7 +189,7 @@ public class Commissary : RoomHandler
             {
                 continue;
             }
-            UniqueItem item = ModItemManager.GetUniqueItem(itemName);
+            GameUniqueItem item = GameItemManager.GetInstance().GetGameUniqueItem(itemName);
             if (item == null)
             {
                 Logging.LogError($"Error Getting item {itemName}. No such Unique Item", COMMISSARY_LOG_TAG);
@@ -211,14 +211,14 @@ public class Commissary : RoomHandler
         }
     }
 
-    private static bool RequiresShopTitleUpdate(UniqueItem item, string itemName)
+    private static bool RequiresShopTitleUpdate(GameUniqueItem item, string itemName)
     {
         return (!item.HasBeenFound) || (IsCommissaryUpgradeDisk(itemName) && !CommissaryUpgradeDiskHasBeenFound());
     }
 
     private static bool CommissaryUpgradeDiskHasBeenFound()
     {
-        return ModItemManager.UpgradeDisks.FoundLocations.Contains("COMMISSARY");
+        return UpgradeDiskManager.GetUpgradeDisk(ITEM.UPGRADE_DISK_COMMISSARY).Found;
     }
 
     private static bool IsCommissaryUpgradeDisk(string itemName)

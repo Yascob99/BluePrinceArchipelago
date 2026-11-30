@@ -11,14 +11,10 @@ namespace BluePrinceArchipelago.FsmMethods.CustomMethods
     {
         public new string Name { get; set; } = CustomFsmMethodManager.GetItemBoughtMethodName(itemName);
 
-        public UniqueItem Item { get; set; }
+        public GameUniqueItem Item { get; set; }
 
         private string ItemName { get; set; } = itemName;
 
-        public override void OnRegister()
-        {
-            Item = ModItemManager.GetUniqueItem(ItemName);
-        }
         public override void OnCalled()
         {
             if (Item != null)
@@ -31,7 +27,7 @@ namespace BluePrinceArchipelago.FsmMethods.CustomMethods
         }
         public override void Update()
         {
-            Item = ModItemManager.GetUniqueItem(ItemName);
+            Item = GameItemManager.GetInstance().GetGameUniqueItem(ItemName);
         }
     }
 }

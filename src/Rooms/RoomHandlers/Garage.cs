@@ -2,17 +2,13 @@
 using BluePrinceArchipelago.FsmMethods;
 using BluePrinceArchipelago.Items;
 using BluePrinceArchipelago.Utils;
+using UnityEngine;
 #if Bep
 using HutongGames.PlayMaker;
-using HutongGames.PlayMaker.Actions;
 #endif
 #if ML
 using Il2Cpp;
-using Il2CppHutongGames.PlayMaker;
-using Il2CppHutongGames.PlayMaker.Actions;
 #endif
-using UnityEngine;
-
 namespace BluePrinceArchipelago.Rooms.RoomHandlers;
 
 class Garage : RoomHandler
@@ -27,7 +23,7 @@ class Garage : RoomHandler
             PlayMakerFSM GarageCreepFSM = roomGameObject.transform.Find("_NONSTATIC/CREEP/Garage Door Button/Button").GetComponent<PlayMakerFSM>();
             GarageCreepFSM.GetState("Button Press")?.AddFirstAction(CustomFsmMethodManager.GetCallMethod("GarageOpened"));
             GaragePierceFSM.GetState("Button Press")?.AddFirstAction(CustomFsmMethodManager.GetCallMethod("GarageOpened"));
-            UpgradeDisks.ChangeItemDropFSM("GARAGE", "State 3", "skip", "Spawn Sanctum Key");
+            UpgradeDiskManager.GetUpgradeDisk(ITEM.UPGRADE_DISK_GARAGE).ChangeItemDropFSM(ROOM.GARAGE, "State 3", "skip", "Spawn Sanctum Key");
         }
     }
 }

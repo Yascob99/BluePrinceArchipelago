@@ -1,14 +1,4 @@
 ﻿using BluePrinceArchipelago.Items;
-#if Bep
-using HutongGames.PlayMaker;
-using HutongGames.PlayMaker.Actions;
-#endif
-#if ML
-using Il2Cpp;
-using Il2CppHutongGames.PlayMaker;
-using Il2CppHutongGames.PlayMaker.Actions;
-#endif
-using BluePrinceArchipelago.Utils;
 using UnityEngine;
 using BluePrinceArchipelago.Archipelago;
 
@@ -20,7 +10,7 @@ class MorningRoom : RoomHandler
     {
         if (ArchipelagoOptions.UpgradeDiskSanity)
         {
-            UpgradeDisks.ChangeItemDropFSM("MORNING ROOM", "State 3", "skip", "Spawn Sanctum Key");
+            UpgradeDiskManager.GetUpgradeDisk(ITEM.UPGRADE_DISK_MORNING_ROOM).ChangeItemDropFSM(ROOM.MORNING_ROOM, "State 3", "skip", "Spawn Sanctum Key");
         }
     }
 }

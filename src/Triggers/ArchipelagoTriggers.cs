@@ -41,11 +41,11 @@ namespace BluePrinceArchipelago.Triggers
             }
             if (ModInstance.IsInRun && !ModInstance.RanStartOfDay)
             {
-                ModItemManager.LoadInventories();
+                GameItemManager.LoadInventories();
                 GameObject.Find("__SYSTEM/HUD/Stars").SetActiveRecursively(true);
                 // Handle Start of day code for Permanent items (and maybe curses later).
-                ModItemManager.StartOfDay();
-                ModItemManager.ReplaceItemsWithAP();
+                GameItemManager.GetInstance().StartOfDay();
+                GameItemManager.GetInstance().ReplaceItemsWithAP();
                 FSMPatches.RoomForcer();
                 FSMPatches.TradingPostOverrides();
                 FSMPatches.StaticLocationHooks();
@@ -67,10 +67,9 @@ namespace BluePrinceArchipelago.Triggers
                 Unlocks.AppleOrchard.PreventDefault();
                 Unlocks.WestGatePath.PreventDefault();
                 Unlocks.SatelliteDish.PreventDefault();
-                Plugin.UniqueItemManager.StartOfDay();
+                GameItemManager.GetInstance().StartOfDay();
                 ModRoomManager.StartOfDay();
                 Plugin.ArchipelagoClient.DeathLinkHandler.KillPlayer();
-                TrapManager.DequeueTraps();
             }
         }
     }

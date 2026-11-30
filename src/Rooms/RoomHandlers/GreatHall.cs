@@ -1,15 +1,6 @@
 ﻿using BluePrinceArchipelago.Archipelago;
 using BluePrinceArchipelago.Items;
 using BluePrinceArchipelago.Utils;
-#if Bep
-using HutongGames.PlayMaker;
-using HutongGames.PlayMaker.Actions;
-#endif
-#if ML
-using Il2Cpp;
-using Il2CppHutongGames.PlayMaker;
-using Il2CppHutongGames.PlayMaker.Actions;
-#endif
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -24,13 +15,13 @@ class GreatHall : RoomHandler
             roomGameObject = ModRoomManager.GetRoomInstance("Great Hall");
             if (roomGameObject != null)
             {
-                List<GameObject> itemDropGOs = GetItemDropObjects(roomGameObject);
-                foreach (GameObject itemDropGO in itemDropGOs)
+                List<GameObject> itemDropGameObjects = GetItemDropObjects(roomGameObject);
+                foreach (GameObject itemDropGameObject in itemDropGameObjects)
                 {
 
-                    if (itemDropGO != null)
+                    if (itemDropGameObject != null)
                     {
-                        UpgradeDisks.ChangeItemDropFSM("GREAT HALL", itemDropGO, "State 3", "skip", "Spawn Sanctum Key");
+                        UpgradeDiskManager.GetUpgradeDisk(ITEM.UPGRADE_DISK_GREAT_HALL).ChangeItemDropFSM(itemDropGameObject, "State 3", "skip", "Spawn Sanctum Key");
                     }
                     else
                     {

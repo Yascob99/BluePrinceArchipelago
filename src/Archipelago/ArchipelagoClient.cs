@@ -402,7 +402,7 @@ public class ArchipelagoClient
                 string location = ServerData.LocationDict[locationid];
                 if (location.StartsWith("First Pickup - "))
                 {
-                    UniqueItem item = ModItemManager.GetUniqueItem(location.Replace("First Pickup - ", ""));
+                    GameUniqueItem item = GameItemManager.GetInstance().GetGameUniqueItem(location.Replace("First Pickup - ", ""));
                     item.HasBeenFound = true;
                 }
                 else if (location.StartsWith("First Draft - "))
@@ -411,14 +411,19 @@ public class ArchipelagoClient
                     room.IsUnlocked = true;
                 }
                 // Try Upgrade Disks. If that fails, try Permanent Unlocks.
-                else if (!ModItemManager.UpgradeDisks.UnlockLocationIfExists(location))
+                else if (location.StartsWith("Upgrade Disk - "))
+                {
+                    string upgradeDiskName = UpgradeDisk.LocationNameToDiskName(location);
+                    UpgradeDiskManager.GetUpgradeDisk(upgradeDiskName).Found = true;
+                }
+                else
                 {
                     PermanentUnlock permSolved = Unlocks.GetPermanentSolveByLocation(location);
                     if (permSolved != null)
                     {
                         permSolved.Solved = true;
                     }
-                }
+                } 
             }
             catch
             {
@@ -428,22 +433,15 @@ public class ArchipelagoClient
         }
         foreach (ItemInfo item in session.Items.AllItemsReceived)
         {
-            if (item.ItemName.ToUpper().Contains("UPGRADE DISK")) {
-                string location = item.ItemName.ToUpper().Replace("UPGRADE DISK ", "");
-                if (!ModItemManager.UpgradeDisks.RecievedItems.Contains(location))
-                {
-                    ModItemManager.UpgradeDisks.RecievedItems.Add(location);
-                }
-            }
-            UniqueItem uniqueItem = ModItemManager.GetUniqueItem(item.ItemName);
-            PermanentItem permanentItem = ModItemManager.GetPermanentItem(item.ItemName);
+            ArchipelagoUniqueItem uniqueItem = ArchipelagoItemManager.GetUniqueItem(item.ItemName);
+            ArchipelagoItem permanentItem = ArchipelagoItemManager.GetPermanentItem(item.ItemName);
             if (uniqueItem != null)
             {
                 uniqueItem.IsUnlocked = true;
             }
             else if (permanentItem != null) { 
                 permanentItem.IsUnlocked = true;
-                permanentItem.UnlockedCount++;
+                permanentItem.StackItem();
             }
             else
             {
@@ -829,59 +827,48 @@ public class ArchipelagoQueueManager {
     /// <returns>On sucess returns true. On failure returns false.</returns>
     public bool ReceiveItem(ItemInfo item, bool ignoreState = true)
     {
-        if (ModInstance.SceneLoaded && ModInstance.HasInitializedRooms && ArchipelagoClient.Authenticated)
+        if (!ModInstance.SceneLoaded || !ModInstance.HasInitializedRooms || !ArchipelagoClient.Authenticated)
         {
-            ArchipelagoClient.ServerData.ReceivedItems.Add(item.ItemName);
-            PermanentUnlock unlock = Unlocks.GetPermanentUnlock(item.ItemName);
-            if (unlock != null)
+            return false;
+        }
+        ArchipelagoClient.ServerData.ReceivedItems.Add(item.ItemName);
+        // Checks if the item recieved is a Room
+        if (ModRoomManager.IsRoomItem(item.ItemName))
+        {
+            ReceiveRoom(item);
+            return true;
+        }
+        PermanentUnlock unlock = Unlocks.GetPermanentUnlock(item.ItemName);
+        if (unlock != null)
+        {
+
+            Logging.Log($"Attempting to receive Unlock: {item.ItemName}", "Items");
+            unlock.UnlockItem();
+            return true;
+        }
+        
+        if (item.Flags.HasFlag(ItemFlags.Trap))
+        {
+            // If a trap is received while in run receive it.
+            if (ModInstance.IsInRun)
             {
 
-                Logging.Log($"Attempting to receive Unlock: {item.ItemName}", "Items");
-                unlock.UnlockItem();
+                ReceiveLocalItem(item, ignoreState);
                 return true;
             }
-            // Checks if the item recieved is a Room
-            if (ModRoomManager.IsRoomItem(item.ItemName))
-            {
-                ReceiveRoom(item);
-                return true;
-            }
-            if (item.Flags.HasFlag(ItemFlags.Trap))
-            {
-                // If a trap is received while in run receive it.
-                if (ModInstance.IsInRun)
-                {
-                    
-                    return ReceiveTrap(item, ignoreState);
-                }
-                return false;
-            }
-            // If the item is an upgrade disk.
-            if (item.ItemName.ToUpper().Contains("UPGRADE DISK"))
-            {
-                if (ModInstance.IsInRun)
-                {
-                    // Trim the name of the item to remove the upgrade disk part.
-                    ModItemManager.UpgradeDisks.AddItemToInventory(item.ItemName.ToUpper().Replace("UPGRADE DISK ", ""));
-                    return true;
-                }
-                return false;
-            }
-            // if not handle it as an Item.
-            string itemType = ModItemManager.GetItemType(item.ItemName);
-            if (itemType == null) {
-                Logging.LogWarning($"Error receiving item {item.ItemName}: Item does not exist or is not currently handled by the mod.");
-                return true;
-            }
-            else {
-
-                if (ModInstance.IsInRun)
-                {
-                    ReceiveLocalItem(item, ignoreState);
-                    return true;
-                }
-            }
-           
+            return false;
+        }
+        
+        // if not handle it as an Item.
+        if (!ArchipelagoItemManager.IsValidItemName(item.ItemName))
+        {
+            Logging.LogError($"Error receiving item {item.ItemName}: Item does not exist or is not currently handled by the mod.");
+            return false;
+        }
+        if (ModInstance.IsInRun)
+        {
+            ReceiveLocalItem(item, ignoreState);
+            return true;
         }
         return false;
     }
@@ -917,24 +904,13 @@ public class ArchipelagoQueueManager {
                 // If a trap is received while in run receive it.
                 if (ModInstance.IsInRun)
                 {
-                    return ReceiveTrap(item, ignoreState);
-                }
-                return false;
-            }
-            // If the item is an upgrade disk.
-            if (item.ItemName.ToUpper().Contains("UPGRADE DISK")) {
-                
-                // Trim the name of the item to remove the upgrade disk part.
-                string location = item.ItemName.ToUpper().Replace("UPGRADE DISK ", "");
-                if (!ModItemManager.UpgradeDisks.RecievedItems.Contains(location))
-                {
-                    ModItemManager.UpgradeDisks.RecievedItems.Add(location);
+                    ReceiveLocalItem(item, ignoreState);
                     return true;
                 }
                 return false;
             }
-            // if not handle it as an Item.
-            string itemType = ModItemManager.GetItemType(item.ItemName);
+            // Handle it as an Item.
+            string itemType = ArchipelagoItemManager.GetItemType(item.ItemName);
             if (itemType == null)
             {
                 Logging.LogWarning($"Error receiving item {item.ItemName}: Item does not exist or is not currently handled by the mod.");
@@ -947,7 +923,7 @@ public class ArchipelagoQueueManager {
             }
             else if (itemType == "Unique") {
                
-                UniqueItem uItem = ModItemManager.GetUniqueItem(item.ItemName);
+                ArchipelagoUniqueItem uItem = ArchipelagoItemManager.GetUniqueItem(item.ItemName);
                 if (uItem != null)
                 {
                     uItem.IsUnlocked = true;
@@ -1050,55 +1026,14 @@ public class ArchipelagoQueueManager {
         room.Handler?.OnRoomUnlocked(room);
         Logging.Log($"Room '{room.Name}' unlocked and added to pool.");
     }
-    /// <summary>
-    ///     Handles receiving a trap. (Doesn't check if it was successfully received).  
-    /// </summary>
-    /// <param name="item">The ItemInfo of the received trap.</param>
-    /// <param name="ignoreState">Whether the State should be ignored on receiving the trap.</param>
-    public bool ReceiveTrap(ItemInfo item, bool ignoreState = false) {
-        Trap trap = ModItemManager.GetTrap(item.ItemName);
-        if (TrapManager.QueueTrap(trap.Name, trap.TrapType))
-        {
-            // Only Requeue if traps have been cleared.
-            if (trapAttempts == 0){
-                RequeueTraps();
-            }
-        }
-        return false;
-    }
-    private static int trapAttempts = 0;
-    private static Action RequeueTrapsEverySecond = new Action(() => RequeueTraps());
-    /// <summary>
-    ///     A helper function for requeueing traps up to 5 times.
-    /// </summary>
-    private static void RequeueTraps()
-    {
-        if (trapAttempts < 5)
-        {
-            if (ModInstance.IsInRun){
-                if (!TrapManager.DequeueTraps())
-                {
-                    trapAttempts += 1;
-                    GeneralUtils.RunAfterDelay(1f, RequeueTrapsEverySecond);
-                }
-                trapAttempts = 0;
-                return;
-            }
-        }
-        else
-        {
-            Logging.LogWarning("Failed to Dequeue Traps after 5 attempts");
-            trapAttempts = 0;
-        }
-    }
-
+    
     /// <summary>
     ///     Handles receiving a local item. (Doesn't check if it was successfully received).
     /// </summary>
     /// <param name="item">The ItemInfo of the received trap.</param>
     /// <param name="ignoreState">Whether the State should be ignored on receiving the trap.</param>
     public void ReceiveLocalItem(ItemInfo item, bool ignoreState = false) {
-        ModItemManager.OnItemCheckRecieved(item);
+        ArchipelagoItemManager.OnItemCheckReceived(item);
         //This may need to be moved to a better place once the item code is better implemented.
     }
     /// <summary>
