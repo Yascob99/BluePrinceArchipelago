@@ -491,13 +491,13 @@ namespace BluePrinceArchipelago.Items
         {
             return location switch
             {
-                ROOM.ARCHIVES => ModRoomManager.GetRoomInstance(ROOM.ARCHIVES).FindDescendant("_GAMEPLAY/Hero Filing Cabinet/Draw 04/Draw 04/1"),
+                ROOM.ARCHIVES => ModRoomManager.GetRoomInstance(ROOM.ARCHIVES).transform.Find("_GAMEPLAY/Hero Filing Cabinet/Draw 04/Draw 04/1").gameObject,
                 ROOM.TRADING_POST => ModRoomManager.GetRoomInstance(ROOM.TRADING_POST).transform.Find("_CULLABLE/_Non Static/AFTER EXPLOSION/2").gameObject,
                 ROOM.TOMB => ModRoomManager.GetRoomInstance(ROOM.TOMB).transform.Find("_CULLABLE/_GAMEPLAY/Sliding Wall A Anchor/Gold Pay Off/3").gameObject,
                 ROOM.COMMISSARY => ModRoomManager.GetRoomInstance(ROOM.COMMISSARY).transform.Find("_GAMEPLAY/ITEMS FOR SALE").gameObject,
                 ROOM.THE_FOUNDATION => GameObject.Find("UNDERGROUND").transform.Find("Below Foundation (Cullable)").Find("Below Foundation - Prefab").Find("_GAMEPLAY").Find("5").gameObject,
                 ROOM.FREEZER => ModRoomManager.GetRoomInstance(ROOM.FREEZER).transform.Find("_GAMEPLAY/ICE DOORS/Door 20/6").gameObject,
-                ROOM.GARAGE => ModRoomManager.GetRoomInstance("Foundation").transform.Find("_GAMEPLAY/TrunkSpawn/1 Spawn/7").gameObject,
+                ROOM.GARAGE => ModRoomManager.GetRoomInstance(ROOM.GARAGE).transform.Find("_GAMEPLAY/TrunkSpawn/1 Spawn/7").gameObject,
                 ROOM.LOST_AND_FOUND => ModRoomManager.GetRoomInstance(ROOM.LOST_AND_FOUND).transform.Find("_GAMEPLAY/9").gameObject,
                 ROOM.HER_LADYSHIPS_CHAMBER => ModRoomManager.GetRoomInstance(ROOM.HER_LADYSHIPS_CHAMBER).transform.Find("_GAMEPLAY/_Pickup Items/10").gameObject,
                 ROOM.MECHANARIUM => ModRoomManager.GetRoomInstance(ROOM.MECHANARIUM).transform.Find("_GAMEPLAY/11").gameObject,
