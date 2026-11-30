@@ -73,7 +73,7 @@ namespace BluePrinceArchipelago.Items
         public override void AddToWorld()
         {
             //Sets the Zero Step Ending to on, regardless of steps. Seems to be the easiest Ending to trigger. May add a custom ending later.
-            ResourceManager.AdjustSteps(-1000000, true);
+            ResourceManager.AdjustSteps(-1000000);
         }
     }
 
