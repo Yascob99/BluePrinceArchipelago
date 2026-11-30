@@ -397,39 +397,89 @@ public class ArchipelagoClient
         long[] locationids = session.Locations.AllLocationsChecked.ToArray();
         for (int i = 0; i < locationids.Length; i++) {
             long locationid = locationids[i];
+            string location;
             try
             {
-                string location = ServerData.LocationDict[locationid];
-                if (location.StartsWith("First Pickup - "))
-                {
-                    GameUniqueItem item = GameItemManager.GetInstance().GetGameUniqueItem(location.Replace("First Pickup - ", ""));
-                    item.HasBeenFound = true;
-                }
-                else if (location.StartsWith("First Draft - "))
-                {
-                    ModRoom room = ModRoomManager.GetRoomByName(location.Replace("First Draft - ", ""));
-                    room.IsUnlocked = true;
-                }
-                // Try Upgrade Disks. If that fails, try Permanent Unlocks.
-                else if (location.StartsWith("Upgrade Disk - "))
-                {
-                    string upgradeDiskName = UpgradeDisk.LocationNameToDiskName(location);
-                    UpgradeDiskManager.GetUpgradeDisk(upgradeDiskName).Found = true;
-                }
-                else
-                {
-                    PermanentUnlock permSolved = Unlocks.GetPermanentSolveByLocation(location);
-                    if (permSolved != null)
-                    {
-                        permSolved.Solved = true;
-                    }
-                } 
+                location = ServerData.LocationDict[locationid];
             }
             catch
             {
-                Logging.LogWarning($"Unable to find location name for location with id {locationids[i]}");
+                Logging.LogError($"Unable to find location name for location with id {locationids[i]}");
+                continue;
             }
-            
+            if (location.StartsWith("First Pickup - "))
+            {
+                try 
+                {
+                    string itemName = location.Replace("First Pickup - ", "");
+                    if (itemName.StartsWith("Vault Key"))
+                    {
+                        itemName = itemName.ToUpper();
+                    }
+                    else if (itemName == "File Cabinet Key - Patio")
+                    {
+                        itemName = ITEM.CABINET_KEY_PATIO;
+                    }
+                    else if (itemName == "File Cabinet Key - Laundry Room")
+                    {
+                        itemName = ITEM.CABINET_KEY_LAUNDRY;
+                    }
+                    else if (itemName.StartsWith("File Cabinet Key - Tunnel"))
+                    {
+                        itemName = ITEM.CABINET_KEY_TUNNEL;
+                    }
+                    GameUniqueItem item = GameItemManager.GetInstance().GetGameUniqueItem(itemName);
+                    item.HasBeenFound = true;
+                }
+                catch (Exception error)
+                {
+                    string errorMessage = $"Game item not found for location: {location} with ID {locationid}\n{error}";
+                    Logging.LogError(errorMessage);
+                    continue;
+                }
+            }
+            else if (location.StartsWith("First Draft - "))
+            {
+                string roomName = location.Replace("First Draft - ", "");
+                if (roomName.StartsWith("Classroom"))
+                {
+                    roomName = ROOM.CLASSROOM;
+                }
+                if (roomName == "Bunk Room 2")
+                {
+                    roomName = ROOM.BUNK_ROOM;
+                }
+                ModRoom room = ModRoomManager.GetRoomByName(roomName);
+                if (room == null)
+                {
+                    Logging.LogError($"Room not found for location: {location} with ID {locationid}");
+                    continue;
+                }
+                room.IsUnlocked = true;
+            }
+            // Try Upgrade Disks. If that fails, try Permanent Unlocks.
+            else if (location.StartsWith("Upgrade Disk - "))
+            {
+                string upgradeDiskName = UpgradeDisk.LocationNameToDiskName(location);
+                try
+                {
+                    UpgradeDiskManager.GetUpgradeDisk(upgradeDiskName).Found = true;
+                }
+                catch (Exception error)
+                {
+                    string errorMessage = $"Upgrade Disk not found for location: {location} with ID {locationid}\n{error}";
+                    Logging.LogError(errorMessage);
+                    continue;
+                }
+            }
+            else
+            {
+                PermanentUnlock permSolved = Unlocks.GetPermanentSolveByLocation(location);
+                if (permSolved != null)
+                {
+                    permSolved.Solved = true;
+                }
+            }
         }
         foreach (ItemInfo item in session.Items.AllItemsReceived)
         {
