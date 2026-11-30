@@ -150,34 +150,22 @@ namespace BluePrinceArchipelago.Items
         /// <returns>The name of the icon</returns>
         public static string GetIconName(string name) {
             name = name.ToTitleCase();
-            switch (name){
-                case "Cabinet Key 1":
-                    return "Cabinet Key Icon";
-                case "Cabinet Key 2":
-                    return "Cabinet Key Icon";
-                case "Cabinet Key 3":
-                    return "Cabinet Key Icon";
-                case "Prism Key_0":
-                    return "Prism Key";
-                case "Electromagnet":
-                    return "Powered Electro Magnet Icon";
-                case "Key 8":
-                    return "Key 8";
-                case "Lucky Rabbit's Foot":
-                    return "Lucky rabbit's foot Icon";
-                case "Salt Shaker":
-                    return "Salt Icon";
-                case "Vault Key 149":
-                    return "Vault Key 149 icon";
-                case "Vault Key 233":
-                    return "Vault Key 233 icon";
-                case "Vault Key 304":
-                    return "Vault Key 304 icon";
-                case "Vault Key 370":
-                    return "Vault Key 370 icon";
-                default:
-                    return name + " Icon";
-            }
+            return name switch
+            {
+                ITEM.CABINET_KEY_PATIO => "Cabinet Key Icon",
+                ITEM.CABINET_KEY_LAUNDRY => "Cabinet Key Icon",
+                ITEM.CABINET_KEY_TUNNEL => "Cabinet Key Icon",
+                ITEM.PRISM_KEY => "Prism Key",
+                ITEM.ELECTROMAGNET => "Powered Electro Magnet Icon",
+                ITEM.KEY_8 => "Key 8",
+                ITEM.LUCKY_RABBITS_FOOT => "Lucky rabbit's foot Icon",
+                ITEM.SALT_SHAKER => "Salt Icon",
+                ITEM.VAULT_KEY_149 => "Vault Key 149 icon",
+                ITEM.VAULT_KEY_233 => "Vault Key 233 icon",
+                ITEM.VAULT_KEY_304 => "Vault Key 304 icon",
+                ITEM.VAULT_KEY_370 => "Vault Key 370 icon",
+                _ => name + " Icon",
+            };
         }
 
         /// <summary>
