@@ -41,12 +41,6 @@ namespace BluePrinceArchipelago.Items
             get { return _roomName; }
         }
 
-        public bool Used
-        {
-            get { return _used; }
-            set { UpgradeDiskUsed(); }
-        }
-
         public bool Found
         {
             get { return _found; }

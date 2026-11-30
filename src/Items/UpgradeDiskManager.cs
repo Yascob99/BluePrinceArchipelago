@@ -59,32 +59,6 @@ namespace BluePrinceArchipelago.Items
             return null;
         }
 
-        public static List<string> GetUpgradeDisksFound()
-        {
-            List<string> upgradeDiskFoundNames = [];
-            foreach (KeyValuePair<string, UpgradeDisk> item in _upgradeDisks)
-            {
-                if (item.Value.Found)
-                {
-                    upgradeDiskFoundNames.Add(item.Key);
-                }
-            }
-            return upgradeDiskFoundNames;
-        }
-
-        public static List<string> GetUpgradeDisksUsed()
-        {
-            List<string> upgradeDiskUsedNames = [];
-            foreach (KeyValuePair<string, UpgradeDisk> item in _upgradeDisks)
-            {
-                if (item.Value.Used)
-                {
-                    upgradeDiskUsedNames.Add(item.Key);
-                }
-            }
-            return upgradeDiskUsedNames;
-        }
-
         public static void UpdateUpgradeDisksFound(List<string> upgradeDiskNames)
         {
             Logging.Log($"Updating {upgradeDiskNames.Count} upgrade disk(s) to found");
