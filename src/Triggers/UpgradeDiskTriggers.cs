@@ -1,11 +1,13 @@
-﻿using BluePrinceArchipelago.Items;
-using BluePrinceArchipelago.Utils;
-#if Bep
+﻿#if Bep
 using TMPro;
 #endif
 #if ML
 using Il2CppTMPro;
 #endif
+using BluePrinceArchipelago.Items;
+using UnityEngine;
+
+
 namespace BluePrinceArchipelago.Triggers
 {
     public static class UpgradeDiskTriggers
@@ -30,16 +32,7 @@ namespace BluePrinceArchipelago.Triggers
         ///     Triggers on an Upgrade Disk being picked up.
         /// </summary>
         public static void OnUpgradeDiskPickedUp() {
-            string roomName = ModInstance.RoomText.GetComponent<TextMeshPro>()?.text ?? ""; ;
-            // TP Dynamite, and Abandoned Mine Name fix;
-            roomName = roomName.ToUpper().Replace("POST", "POST DYNAMITE").Replace("UNDERGROUND", "ABANDONED MINE");
-            // Below the Foundation sets the RoomText to "", set it to default to foundation.
-            if (roomName == "")
-            {
-                roomName = "THE FOUNDATION";
-            }
-
-            Logging.LogWarning(roomName);
+            string roomName = GameObject.Find("__SYSTEM/HUD/Room Text").GetComponent<TextMeshPro>().text;
             UpgradeDiskManager.GetUpgradeDiskByRoomName(roomName).OnFind();
         }
     }
