@@ -17,7 +17,7 @@ namespace BluePrinceArchipelago.Items
     /// </summary>
     /// <param name="name">The name of the trap</param>
     /// <param name="count">An amount the trap changes something by.</param>
-    public abstract class Trap(string name, int count = 0) : ArchipelagoItem(name, false, count)
+    public abstract class Trap(string name, int count = 0) : ArchipelagoItem(name, count)
     {
         public override bool IsTrap()
         {
@@ -83,7 +83,7 @@ namespace BluePrinceArchipelago.Items
     /// <param name="name">The name of the trap</param>
     /// <param name="resourceType">The type of the trap.</param>
     /// <param name="resourceAmount">The count to set the player's resource to.</param>
-    public class SetTrap(string name, string resourceType, int resourceAmount = 0) : ArchipelagoItem(name, false, resourceAmount)
+    public class SetTrap(string name, string resourceType, int resourceAmount = 0) : ArchipelagoItem(name, resourceAmount)
     {
         private readonly string _resourceType = resourceType;
         private readonly int _resourceAmount = resourceAmount;
