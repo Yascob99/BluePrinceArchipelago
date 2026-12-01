@@ -150,7 +150,7 @@ namespace BluePrinceArchipelago.Items
             }
             ArchipelagoItem archipelagoItem = _itemDict[itemInfo.ItemName];
             archipelagoItem.IsUnlocked = true;
-            if (!archipelagoItem.IsUnique())
+            if (archipelagoItem.IsPermanent())
             {
                 archipelagoItem.StackItem();
             }
