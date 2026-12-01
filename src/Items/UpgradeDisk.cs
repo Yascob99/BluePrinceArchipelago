@@ -27,7 +27,7 @@ namespace BluePrinceArchipelago.Items
     public class UpgradeDisk : GameItem
     {
         private static readonly List<string> _itemNames = ["ARCHIVES", "TRADING POST DYNAMITE", "TOMB", "COMMISSARY", "FOUNDATION", "FREEZER", "GARAGE", "GREAT HALL", "LOST AND FOUND", "HER LADYSHIPS CHAMBER", "MECHANARIUM", "MORNING ROOM", "OFFICE", "TRADING POST TRADE", "VAULT", "ABANDONED MINE"];
-        private static readonly List<string> _roomNames = ["ARCHIVES", "TRADING POST TRADE", "TOMB", "COMMISSARY", "THE FOUNDATION", "FREEZER", "GARAGE", "GREAT HALL", "LOST & FOUND", "HER LADYSHIP'S CHAMBER", "MECHANARIUM", "MORNING ROOM", "OFFICE", "TRADING POST TRADE", "VAULT", "ABANDONED MINE"];
+        private static readonly List<string> _roomNames = [ROOM.ARCHIVES, ROOM.TRADING_POST, ROOM.TOMB, ROOM.COMMISSARY, ROOM.THE_FOUNDATION, ROOM.FREEZER, ROOM.GARAGE, ROOM.GREAT_HALL, ROOM.LOST_AND_FOUND, ROOM.HER_LADYSHIPS_CHAMBER, ROOM.MECHANARIUM, ROOM.MORNING_ROOM, ROOM.OFFICE, ROOM.TRADING_POST, ROOM.VAULT, ROOM.ABANDONED_MINE];
         private static readonly List<string> _usedVariables = ["Upgrade Disc - Archives", "Upgrade Disc - Bootleg", "Upgrade Disc - Cloister", "Upgrade Disc - Commissary", "Upgrade Disc - Foundation", "Upgrade Disc - Freezer", "Upgrade Disc - Garage", "Upgrade Disc - Great Hall", "Upgrade Disc - LostFound", "Upgrade Disc - Master Bedroom", "Upgrade Disc - Mechanarium", "Upgrade Disc - Morning Room", "Upgrade Disc - Office", "Upgrade Disc - Shop", "Upgrade Disc - Tomb", "Upgrade Disc - Torch Room"];
 
         private readonly int _index;
