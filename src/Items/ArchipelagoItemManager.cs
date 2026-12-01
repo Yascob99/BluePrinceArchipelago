@@ -154,7 +154,7 @@ namespace BluePrinceArchipelago.Items
             {
                 archipelagoItem.StackItem();
             }
-            if (!archipelagoItem.IsPermanent())
+            else
             {
                 archipelagoItem.AddToWorld();
             }
