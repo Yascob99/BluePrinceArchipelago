@@ -161,7 +161,7 @@ public class ArchipelagoClient
             //}
             // Check if the Seed and options match the expected Seed and Options
             if (ServerData.Seed == "" || ServerData.Seed == session.RoomState.Seed) {
-                //If the Seed data was already stored this is a recconnect.
+                //If the Seed data was already stored this is a reconnect.
                 if (ServerData.Seed == session.RoomState.Seed) {
                     Reconnected = true;
                 }
@@ -201,7 +201,7 @@ public class ArchipelagoClient
             {
                 if (Disconnected)
                 {
-                    // Regular Recconnect;
+                    // Regular Reconnect;
                     ServerData.Options = session.DataStorage.GetSlotData<SlotData>();
                     ModInstance.TrunkManager.TrunkChance = ArchipelagoOptions.ExtraTrunkChance;
                     ArchipelagoOptions.LoadFromSlotData(ServerData.Options);
@@ -219,7 +219,7 @@ public class ArchipelagoClient
                     DeathLinkHandler = new(session.CreateDeathLinkService(), ServerData.SlotName);
                     GameRestart();
                 }
-                ArchipelagoConsole.LogMessage($"Successfully Recconnected to {ServerData.Uri} as {ServerData.SlotName}!");
+                ArchipelagoConsole.LogMessage($"Successfully Reconnected to {ServerData.Uri} as {ServerData.SlotName}!");
             }
             // Handles a new connection to the Server.
             else
@@ -375,7 +375,7 @@ public class ArchipelagoClient
     }
 
     /// <summary>
-    ///     Handles all reconnection steps that should occur on recconnecting after a game crash or shut down. (game/modstate needs to be rebuilt).
+    ///     Handles all reconnection steps that should occur on reconnecting after a game crash or shut down. (game/modstate needs to be rebuilt).
     /// </summary>
     private void GameRestart() {
         ArchipelagoConsole.LogMessage("Attemping to reconnect after game restart...");
