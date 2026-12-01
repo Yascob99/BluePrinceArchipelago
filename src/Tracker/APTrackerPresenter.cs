@@ -83,11 +83,11 @@ namespace BluePrinceArchipelago.Tracker
         private static readonly List<string> STUDIO_ADDITIONS_LOCATIONS_NAME =
         [
             ROOM.DOVECOTE,
-            ROOM.THE_KENNEL, //TODO : Report Mismatch for kennel and cabinet keys
+            ROOM.THE_KENNEL,
             ROOM.CLOCK_TOWER,
             ROOM.CLASSROOM,
             ROOM.SOLARIUM,
-            ROOM.DOVECOTE,
+            ROOM.DORMITORY,
             ROOM.VESTIBULE,
             ROOM.CASINO,
         ];
