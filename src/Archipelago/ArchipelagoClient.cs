@@ -887,6 +887,7 @@ public class ArchipelagoQueueManager {
             if (unlock != null)
             {
                 unlock.UnlockItem();
+                return true;
             }
         }
 
