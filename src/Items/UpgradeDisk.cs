@@ -181,15 +181,15 @@ namespace BluePrinceArchipelago.Items
         {
             if (spawnedObj == null)
             {
-                Logging.LogWarning($"Unable to despawn Upgrade Disk in {_roomName}, spawnedObj does not exist.");
+                Logging.LogError($"Unable to despawn Upgrade Disk in {_roomName}, spawnedObj does not exist.");
                 return;
             }
             if (ArchipelagoOptions.UpgradeDiskSanity && _found)
             {
                 GameObject.Destroy(spawnedObj);
                 Logging.LogWarning($"Despawned Upgrade Disk in {_roomName}, since it has been found before.");
+                return;
             }
-            Logging.LogWarning($"Unable to despawn Upgrade Disk in {_roomName}, location is not a valid location.");
         }
 
         /// <summary>
