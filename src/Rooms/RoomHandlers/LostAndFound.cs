@@ -32,7 +32,7 @@ class LostAndFound : RoomHandler
             roomGameObject = ModRoomManager.GetRoomInstance("Lost & Found");
             if (roomGameObject != null)
             {
-                PlayMakerFSM ItemDropFSM = roomGameObject.transform.Find("_GAMEPLAY").transform.Find("9").GetComponent<PlayMakerFSM>();
+                PlayMakerFSM ItemDropFSM = roomGameObject.transform.Find("_GAMEPLAY").transform.Find("9").gameObject.GetFsm("Go Items Random");
 
                 if (ItemDropFSM != null)
                 {
@@ -56,10 +56,8 @@ class LostAndFound : RoomHandler
                     //    ItemDropFSM.GetState("State 2").ReplaceAction(CheckFound, 4);
                     //    return;
                     //}
-                    Logging.LogWarning("Error changing Lost and Found Upgrade disk spawn logic.");
-                    return;
                 }
-                Logging.LogWarning("Error changing Lost and Found Upgrade disk spawn logic. Couldn't get Item Drop FSM.S");
+                Logging.LogWarning("Error changing Lost and Found Upgrade disk spawn logic. Couldn't get Item Drop FSM.");
                 return;
             }
             Logging.LogWarning("Error changing Lost and Found Upgrade disk spawn logic. Couldn't Find Room Instance.");

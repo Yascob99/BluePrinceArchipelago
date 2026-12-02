@@ -1,9 +1,6 @@
 using UnityEngine;
 using BluePrinceArchipelago.Utils;
 using System.Collections.Generic;
-using static BluePrinceArchipelago.UI.UIManager;
-using UnityEngine.UI;
-using UnityEngine.SceneManagement;
 using Il2CppInterop.Runtime.InteropTypes.Arrays;
 #if Bep
 using TMPro;
