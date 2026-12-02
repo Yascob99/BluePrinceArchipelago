@@ -150,7 +150,6 @@ namespace BluePrinceArchipelago.Items
         public override void AddToWorld()
         {
             Logging.LogWarning(_name);
-            ArchipelagoUnlocked();
             if (_inventoryGameObject == null && _isPrespawn)
             {
                 _inventoryGameObject = GameItemManager.GetInventoryItem(_name);

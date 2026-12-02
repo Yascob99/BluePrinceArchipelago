@@ -51,8 +51,10 @@ namespace BluePrinceArchipelago.Archipelago.Commands
 
                     ArchipelagoConsole.LogMessage($"Attemping to add item {itemName}");
 
-                    GameObject item = GameItemManager.GetInventoryItem(itemName);
+                    GameUniqueItem item = GameItemManager.GetInstance().GetGameUniqueItem(itemName);
+                    item.AddToWorld();
 
+                    /*
                     //Handle items that don't start in the prespawn pool.
                     if (item == null)
                     {
@@ -113,6 +115,7 @@ namespace BluePrinceArchipelago.Archipelago.Commands
                         }
                     }
                     ArchipelagoConsole.LogMessage($"Error Running Command {Name} {subcommand}: {itemName} Can't be added to inventory.");
+                    */
                     return;
                 }
                 else if (subcommand.ToLower() == "remove")
