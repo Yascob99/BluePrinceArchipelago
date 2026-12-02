@@ -32,7 +32,7 @@ class LostAndFound : RoomHandler
             roomGameObject = ModRoomManager.GetRoomInstance("Lost & Found");
             if (roomGameObject != null)
             {
-                PlayMakerFSM ItemDropFSM = roomGameObject.transform.Find("_GAMEPLAY/9")?.gameObject?.GetFsm("Go Items Random");
+                PlayMakerFSM ItemDropFSM = roomGameObject.transform.Find("_GAMEPLAY").transform.Find("9").GetComponent<PlayMakerFSM>();
 
                 if (ItemDropFSM != null)
                 {
