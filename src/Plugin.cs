@@ -4,6 +4,7 @@ using BepInEx.Logging;
 using BepInEx.Unity.IL2CPP;
 using Il2CppInterop.Runtime.Injection;
 using BluePrince.Inputs;
+using BepInEx.Configuration;
 #endif
 #if ML
 using MelonLoader;
