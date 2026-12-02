@@ -4,13 +4,12 @@
     ///     A class template for handling the item in a mod context.
     /// </summary>
     /// <param name="name">The Name of the item</param>
-    /// <param name="isUnlocked">If the item is Unlocked.</param>
     /// <param name="count">The number of the item in the pool.</param>
-    public abstract class ArchipelagoItem(string name, bool isUnlocked, int count = 0) : IObtainable
+    public abstract class ArchipelagoItem(string name, int count = 0) : IObtainable
     {
         private readonly string _name = name;
         public string Name { get { return _name; } }
-        protected bool _isUnlocked = isUnlocked;
+        protected bool _isUnlocked = false;
         public bool IsUnlocked 
         { 
             get { return _isUnlocked; }
