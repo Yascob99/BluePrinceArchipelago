@@ -252,8 +252,8 @@ public class DeathLinkHandler
     }
     
     private static readonly string[] _bedroomStrings = ["Nurse's Station", "Nursery", "Dormitory", "Quest Bedroom", "Bedroom", "Aquarium", "Boudoir", "Bunk Room", "Master Bedroom", "Hovel", "Maid's Chamber", "Spare Bedroom",
-                                                        "Spare Master Bedroom", "Starfish Aquarium", "Servant's Spare Quarters", "Servant's Quarters", "Campsite", "Geist Bedroom", "Goldfish Aquarium", "Guess Bedroom", "Guest Bedroom",
-                                                        "Her Ladyship's Chamber", "Her Ladyship's Spare Room", "Break Room"]; //TODO potentially convert rooms to strings from Rooms.cs/have lists in Rooms.cs for different groups
+                                                        "Spare Master Bedroom", "Starfish Aquarium", "Electric Eel Aquarium", "Goldfish Aquarium", "Servant's Spare Quarters", "Servant's Quarters", "Campsite", "Geist Bedroom",
+                                                        "Guess Bedroom", "Guest Bedroom", "Her Ladyship's Chamber", "Her Ladyship's Spare Room", "Break Room"];
 
     /// <summary>
     ///     Called to send a DeathLink to the multiworld
