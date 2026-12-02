@@ -490,7 +490,7 @@ namespace BluePrinceArchipelago.Items
         {
             return location switch
             {
-                ROOM.ARCHIVES => ModRoomManager.GetRoomInstance(ROOM.ARCHIVES).transform.Find("_GAMEPLAY/Hero Filing Cabinet/Draw 04/Draw 04/1").gameObject,
+                ROOM.ARCHIVES => ModRoomManager.GetRoomInstance(ROOM.ARCHIVES).transform.Find("_GAMEPLAY").Find("Hero Filing Cabinet").Find("Draw 04").Find("Draw 04").Find("1").gameObject,
                 ROOM.TRADING_POST => ModRoomManager.GetRoomInstance(ROOM.TRADING_POST).transform.Find("_CULLABLE/_Non Static/AFTER EXPLOSION/2").gameObject,
                 ROOM.TOMB => ModRoomManager.GetRoomInstance(ROOM.TOMB).transform.Find("_CULLABLE/_GAMEPLAY/Sliding Wall A Anchor/Gold Pay Off/3").gameObject,
                 ROOM.COMMISSARY => ModRoomManager.GetRoomInstance(ROOM.COMMISSARY).transform.Find("_GAMEPLAY/ITEMS FOR SALE").gameObject,
@@ -502,7 +502,7 @@ namespace BluePrinceArchipelago.Items
                 ROOM.MECHANARIUM => ModRoomManager.GetRoomInstance(ROOM.MECHANARIUM).transform.Find("_GAMEPLAY/11").gameObject,
                 ROOM.MORNING_ROOM => ModRoomManager.GetRoomInstance(ROOM.MORNING_ROOM).transform.Find("_GAMEPLAY/_Pickup Items/12").gameObject,
                 ROOM.OFFICE => ModRoomManager.GetRoomInstance(ROOM.OFFICE).transform.Find("_GAMEPLAY/_Pickup Items/13").gameObject,
-                ROOM.VAULT => ModRoomManager.GetRoomInstance(ROOM.VAULT).transform.Find("_GAMEPLAY/Lockers/Locker 304/304 Spwn/15").gameObject,
+                ROOM.VAULT => ModRoomManager.GetRoomInstance(ROOM.VAULT).transform.Find("_GAMEPLAY").Find("/Lockers/").Find("Locker 304").Find("304 Spwn").Find("15").gameObject,
                 ROOM.ABANDONED_MINE => GameObjectExtensions.FindInHierarchy("UNDERGROUND/Candle Room/_CULLABLE - candle room/_GAMEPLAY/Mine Joint Pillar/16"),
                 _ => null,
             };
