@@ -132,7 +132,7 @@ namespace BluePrinceArchipelago.Items
         {
             foreach (GameUniqueItem item in _gameUniqueItemList)
             {
-                string name = ITEM.GetGameObjectName(item.Name);
+                string name = item.Name;
                 GameObject gameObj = GetInventoryItem(name);
                 if (gameObj == null)
                 {
@@ -149,9 +149,9 @@ namespace BluePrinceArchipelago.Items
         /// <param name="name">The name of the item.</param>
         /// <returns>The name of the icon</returns>
         public static string GetIconName(string name) {
-            name = name.ToTitleCase();
             return name switch
             {
+                ITEM.CAR_KEYS => "Car Key Icon",
                 ITEM.CABINET_KEY_PATIO => "Cabinet Key Icon",
                 ITEM.CABINET_KEY_LAUNDRY => "Cabinet Key Icon",
                 ITEM.CABINET_KEY_TUNNEL => "Cabinet Key Icon",
@@ -164,7 +164,7 @@ namespace BluePrinceArchipelago.Items
                 ITEM.VAULT_KEY_233 => "Vault Key 233 icon",
                 ITEM.VAULT_KEY_304 => "Vault Key 304 icon",
                 ITEM.VAULT_KEY_370 => "Vault Key 370 icon",
-                _ => name + " Icon",
+                _ => name.ToTitleCase() + " Icon",
             };
         }
 
@@ -418,12 +418,13 @@ namespace BluePrinceArchipelago.Items
         /// <returns>The GameObject of the item.</returns>
         public static GameObject GetInventoryItem(string itemName)
         {
+            string objectName = ITEM.GetInventoryGameObjectName(itemName);
             for (int i = 0; i < InventoryItems.GetCount(); i++)
             {
                 GameObject invItem = InventoryItems.arrayList[i].TryCast<GameObject>();
                 if (invItem != null)
                 {
-                    if (invItem.name.Trim().ToLower() == itemName.ToLower().Trim())
+                    if (invItem.name.Trim().ToLower() == objectName.ToLower().Trim())
                     {
                         return invItem;
                     }

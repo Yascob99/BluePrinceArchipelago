@@ -111,7 +111,7 @@ namespace BluePrinceArchipelago
         ///     Names of the game objects associated to an item.
         ///     You may want to use GetGameObjectName() to access these.
         /// </summary>
-        private class GAME_OBJECT_NAME
+        private class INVENTORY_GAME_OBJECT_NAME
         {
             public const string CABINET_KEY_TUNNEL = "CABINET KEY 2";
             public const string ELECTROMAGNET = "POWERED ELECTROMAGNET";
@@ -188,13 +188,13 @@ namespace BluePrinceArchipelago
         /// </summary>
         /// <param name="name">The name of the item.</param>
         /// <returns></returns>
-        public static string GetGameObjectName(string name)
+        public static string GetInventoryGameObjectName(string name)
         {
             return name switch
             {
-                CABINET_KEY_TUNNEL => GAME_OBJECT_NAME.CABINET_KEY_TUNNEL,
-                ELECTROMAGNET => GAME_OBJECT_NAME.ELECTROMAGNET,
-                PRISM_KEY => GAME_OBJECT_NAME.PRISM_KEY,
+                CABINET_KEY_TUNNEL => INVENTORY_GAME_OBJECT_NAME.CABINET_KEY_TUNNEL,
+                ELECTROMAGNET => INVENTORY_GAME_OBJECT_NAME.ELECTROMAGNET,
+                PRISM_KEY => INVENTORY_GAME_OBJECT_NAME.PRISM_KEY,
                 _ => name,
             };
         }

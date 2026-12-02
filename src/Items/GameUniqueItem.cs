@@ -150,7 +150,6 @@ namespace BluePrinceArchipelago.Items
         public override void AddToWorld()
         {
             Logging.LogWarning(_name);
-            ArchipelagoUnlocked();
             if (_inventoryGameObject == null && _isPrespawn)
             {
                 _inventoryGameObject = GameItemManager.GetInventoryItem(_name);
@@ -185,7 +184,12 @@ namespace BluePrinceArchipelago.Items
                 {
                     GameObject.Find("__SYSTEM/STOPWATCH controller").GetComponent<PlayMakerFSM>().SendEvent("Begin");
                 }
+                return;
             }
+            Logging.LogError($"Error finding a game object while giving item {_name}.\n" +
+                $"Inventory game object is null: {InventoryGO == null}.\n" +
+                $"Inventory icons us null: {InventoryIcons == null}.\n" +
+                $"Icon is null: {icon == null}.");
         }
 
         public void RegisterModel(GameObject gameInstance)

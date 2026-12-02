@@ -202,10 +202,6 @@ namespace BluePrinceArchipelago.Items
             {
                 return;
             }
-            if (!_archipelagoUnlocked)
-            {
-                ArchipelagoUnlocked();
-            }
             Logging.LogWarning("Attempting To Add Upgrade Disk to Inventory.");
             GameObject inventoryGameObject = GameObject.Find("UI OVERLAY CAM/MENU/Blue Print /Inventory");
             //PlayMakerFSM inventory = inventoryGameObject.GetFsm("Inventory Icons");

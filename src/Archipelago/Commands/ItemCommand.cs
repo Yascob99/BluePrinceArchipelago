@@ -48,71 +48,33 @@ namespace BluePrinceArchipelago.Archipelago.Commands
                     {
                         itemName += " " + Args[i];
                     }
-
                     ArchipelagoConsole.LogMessage($"Attemping to add item {itemName}");
-
-                    GameObject item = GameItemManager.GetInventoryItem(itemName);
-
-                    //Handle items that don't start in the prespawn pool.
-                    if (item == null)
+                    if (itemName.ToUpper().StartsWith("UPGRADE DISK"))
                     {
-                        string iconName = GameItemManager.GetIconName("UPGRADE DISK");
-                        GameObject InventoryGO = GameObject.Find("UI OVERLAY CAM/MENU/Blue Print /Inventory");
-                        PlayMakerFSM Inventory = InventoryGO.GetFsm("Inventory Icons");
-                        PlayMakerArrayListProxy iconList = GameObject.Find("UI OVERLAY CAM/MENU/Blue Print /Inventory/InventoryIcons").GetComponent<PlayMakerArrayListProxy>();
-                        PlayMakerArrayListProxy InventoryIcons = InventoryGO.GetArrayListProxy("Inventory Icons");
-                        GameObject icon = null;
-                        foreach (var invIcon in iconList.arrayList)
+                        try
                         {
-                            GameObject iconGo = invIcon.TryCast<GameObject>();
-                            if (iconGo != null)
-                            {
-                                if (iconGo.name.Contains(iconName))
-                                {
-                                    icon = iconGo;
-                                }
-                            }
+                            UpgradeDisk item = UpgradeDiskManager.GetUpgradeDisk(itemName.ToUpper());
+                            item.AddToWorld();
                         }
-                        if (icon != null && InventoryIcons != null)
+                        catch (Exception e)
                         {
-                            InventoryIcons.Add(icon, "GameObject");
-                            GameItemManager.PickedUp.Add(item, "GameObject");
-                            //Send Event 0 to the Global Manager.
-                            Inventory.SendEvent("Update");
-                            return;
+                            Logging.LogError($"Error receiving upgrade disk: {itemName}.\n{e}");
                         }
-                        ArchipelagoConsole.LogMessage($"Error Running Command {Name} {subcommand}: {itemName} is not a valid Item Name");
                         return;
                     }
-                    else
+                    if (itemName.ToUpper() == "PRISM KEY")
                     {
-                        // Check PreSpawn EstateItems, PickedUp, CoatCheck, UsedItems
-                        if (GameItemManager.IsItemSpawnable(item) || true)
-                        {
-                            GameObject InventoryGO = GameObject.Find("UI OVERLAY CAM/MENU/Blue Print /Inventory");
-                            PlayMakerArrayListProxy InventoryIcons = InventoryGO.GetArrayListProxy("Inventory Icons");
-                            GameObject icon = GameItemManager.GetIconGameObject(item.name);
-
-                            if (icon != null && InventoryIcons != null)
-                            {
-                                GameItemManager.PickedUp.AddIfUnique(item);
-                                InventoryIcons.Add(icon, "GameObject");
-                                GameItemManager.PreSpawn.RemoveIfExists(item.name);
-                                if (Name == ITEM.RUNNING_SHOES)
-                                {
-                                    ModInstance.RunningEngine.SendEvent("Update");
-                                }
-                                if (Name == ITEM.STOPWATCH)
-                                {
-                                    GameObject.Find("__SYSTEM/STOPWATCH controller").GetComponent<PlayMakerFSM>().SendEvent("Begin");
-                                }
-                                return;
-                            }
-                            ArchipelagoConsole.LogMessage($"Error Running Command {Name} {subcommand}: {itemName} is not a valid Item Name");
-                            return;
-                        }
+                        itemName = ITEM.PRISM_KEY;
                     }
-                    ArchipelagoConsole.LogMessage($"Error Running Command {Name} {subcommand}: {itemName} Can't be added to inventory.");
+                    try
+                    {
+                        GameUniqueItem item = GameItemManager.GetInstance().GetGameUniqueItem(itemName.ToUpper());
+                        item.AddToWorld();
+                    }
+                    catch (Exception e)
+                    {
+                        Logging.LogError($"Error receiving {itemName}.\n{e}");
+                    }
                     return;
                 }
                 else if (subcommand.ToLower() == "remove")
