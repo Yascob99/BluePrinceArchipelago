@@ -9,7 +9,7 @@ namespace BluePrinceArchipelago.Tracker
     ///     Handles the content of the in game AP Tracker 
     /// </summary>
 	public static class APTrackerPresenter {
-		private const int MAX_TRUNK = 10;
+		private const int MAX_TRUNK = 100;
         private const string LINE_BREAK = "<br>";
         private const string INDIVIDUAL_LOCATIONS_SEPARATOR = ", ";
         private const string SEPARATOR_BETWEEN_CATEGORY_AND_LOCATIONS = " : ";
