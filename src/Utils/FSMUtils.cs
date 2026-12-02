@@ -171,10 +171,13 @@ namespace BluePrinceArchipelago.Utils
             for (int i = 0; i < list.arrayList.Count; i++)
             {
                 GameObject item = list?.arrayList[i]?.TryCast<GameObject>();
-                if (item.name != objName)
+                if (item != null)
                 {
-                    list.RemoveAt(i);
-                    return true;
+                    if (item.name != objName)
+                    {
+                        list.RemoveAt(i);
+                        return true;
+                    }
                 }
             }
             return false;
