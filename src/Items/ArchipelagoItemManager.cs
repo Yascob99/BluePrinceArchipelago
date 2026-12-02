@@ -150,11 +150,11 @@ namespace BluePrinceArchipelago.Items
             }
             ArchipelagoItem archipelagoItem = _itemDict[itemInfo.ItemName];
             archipelagoItem.IsUnlocked = true;
-            if (!archipelagoItem.IsUnique())
+            if (archipelagoItem.IsPermanent())
             {
                 archipelagoItem.StackItem();
             }
-            if (!archipelagoItem.IsPermanent())
+            else
             {
                 archipelagoItem.AddToWorld();
             }
@@ -257,48 +257,48 @@ namespace BluePrinceArchipelago.Items
             //TODO : Sanctum Keys
 
             // Permanent Items
-            AddItem(new ResourceItem("1 Permanent Dice", false, "Dice", 1, true));
-            AddItem(new ResourceItem("2 Permanent Dice", false, "Dice", 2, true));
-            AddItem(new ResourceItem("1 Permanent Keys", false, "Keys", 1, true));
-            AddItem(new ResourceItem("2 Permanent Keys", false, "Keys", 2, true));
-            AddItem(new ResourceItem("1 Permanent Steps", false, "Steps", 1, true));
-            AddItem(new ResourceItem("2 Permanent Steps", false, "Steps", 2, true));
-            AddItem(new ResourceItem("5 Permanent Steps", false, "Steps", 5, true));
-            AddItem(new ResourceItem("10 Permanent Steps", false, "Steps", 10, true));
-            AddItem(new ResourceItem("1 Permanent Gems", false, "Gems", 1, true));
-            AddItem(new ResourceItem("2 Permanent Gems", false, "Gems", 2, true));
-            AddItem(new ResourceItem("1 Permanent Luck", false, "Luck", 1, true));
-            AddItem(new ResourceItem("2 Permanent Luck", false, "Luck", 2, true));
+            AddItem(new ResourceItem("1 Permanent Dice", "Dice", 1, true));
+            AddItem(new ResourceItem("2 Permanent Dice", "Dice", 2, true));
+            AddItem(new ResourceItem("1 Permanent Keys", "Keys", 1, true));
+            AddItem(new ResourceItem("2 Permanent Keys", "Keys", 2, true));
+            AddItem(new ResourceItem("1 Permanent Steps", "Steps", 1, true));
+            AddItem(new ResourceItem("2 Permanent Steps", "Steps", 2, true));
+            AddItem(new ResourceItem("5 Permanent Steps", "Steps", 5, true));
+            AddItem(new ResourceItem("10 Permanent Steps", "Steps", 10, true));
+            AddItem(new ResourceItem("1 Permanent Gems", "Gems", 1, true));
+            AddItem(new ResourceItem("2 Permanent Gems", "Gems", 2, true));
+            AddItem(new ResourceItem("1 Permanent Luck", "Luck", 1, true));
+            AddItem(new ResourceItem("2 Permanent Luck", "Luck", 2, true));
 
             // Junk Items
-            AddItem(new ResourceItem("1 Allowance", false, "Allowance", 1));
-            AddItem(new ResourceItem("2 Allowance", false, "Allowance", 2));
-            AddItem(new ResourceItem("1 Stars", false, "Stars", 1));
-            AddItem(new ResourceItem("2 Stars", false, "Stars", 2));
-            AddItem(new ResourceItem("5 Stars", false, "Stars", 5));
-            AddItem(new ResourceItem("Dug Up Nothing", true, "Nothing", 1));
-            AddItem(new ResourceItem("1 Gold", true, "Gold", 1));
-            AddItem(new ResourceItem("2 Gold", true, "Gold", 2));
-            AddItem(new ResourceItem("5 Gold", true, "Gold", 5));
-            AddItem(new ResourceItem("1 Dice", true, "Dice", 1));
-            AddItem(new ResourceItem("2 Dice", true, "Dice", 2));
-            AddItem(new ResourceItem("4 Dice", true, "Dice", 4));
-            AddItem(new ResourceItem("1 Gems", true, "Gems", 1));
-            AddItem(new ResourceItem("2 Gems", true, "Gems", 2));
-            AddItem(new ResourceItem("1 Keys", true, "Keys", 1));
-            AddItem(new ResourceItem("2 Keys", true, "Keys", 2));
-            AddItem(new ResourceItem("3 Keys", true, "Keys", 3));
-            AddItem(new ResourceItem("1 Steps", true, "Steps", 1));
-            AddItem(new ResourceItem("2 Steps", true, "Steps", 2));
-            AddItem(new ResourceItem("5 Steps", true, "Steps", 5));
+            AddItem(new ResourceItem("1 Allowance", "Allowance", 1));
+            AddItem(new ResourceItem("2 Allowance", "Allowance", 2));
+            AddItem(new ResourceItem("1 Stars", "Stars", 1));
+            AddItem(new ResourceItem("2 Stars", "Stars", 2));
+            AddItem(new ResourceItem("5 Stars", "Stars", 5));
+            AddItem(new ResourceItem("Dug Up Nothing", "Nothing", 1));
+            AddItem(new ResourceItem("1 Gold", "Gold", 1));
+            AddItem(new ResourceItem("2 Gold", "Gold", 2));
+            AddItem(new ResourceItem("5 Gold", "Gold", 5));
+            AddItem(new ResourceItem("1 Dice", "Dice", 1));
+            AddItem(new ResourceItem("2 Dice", "Dice", 2));
+            AddItem(new ResourceItem("4 Dice", "Dice", 4));
+            AddItem(new ResourceItem("1 Gems", "Gems", 1));
+            AddItem(new ResourceItem("2 Gems", "Gems", 2));
+            AddItem(new ResourceItem("1 Keys", "Keys", 1));
+            AddItem(new ResourceItem("2 Keys", "Keys", 2));
+            AddItem(new ResourceItem("3 Keys", "Keys", 3));
+            AddItem(new ResourceItem("1 Steps", "Steps", 1));
+            AddItem(new ResourceItem("2 Steps", "Steps", 2));
+            AddItem(new ResourceItem("5 Steps", "Steps", 5));
 
             // Traps
-            AddItem(new ResourceItem("Trap Take Steps 1", false, "Steps", -1));
-            AddItem(new ResourceItem("Trap Take Steps 2", false, "Steps", -2));
-            AddItem(new ResourceItem("Trap Take Steps 5", false, "Steps", -5));
-            AddItem(new ResourceItem("Trap Take Stars 1", false, "Stars", -1));
-            AddItem(new ResourceItem("Trap Take Stars 2", false, "Stars", -2));
-            AddItem(new ResourceItem("Trap Take Stars 5", false, "Stars", -5));
+            AddItem(new ResourceItem("Trap Take Steps 1", "Steps", -1));
+            AddItem(new ResourceItem("Trap Take Steps 2", "Steps", -2));
+            AddItem(new ResourceItem("Trap Take Steps 5", "Steps", -5));
+            AddItem(new ResourceItem("Trap Take Stars 1", "Stars", -1));
+            AddItem(new ResourceItem("Trap Take Stars 2", "Stars", -2));
+            AddItem(new ResourceItem("Trap Take Stars 5", "Stars", -5));
             AddItem(new SetTrap("Trap Set Steps 1", "Steps", 1));
             AddItem(new SetTrap("Trap Set Steps 10", "Steps", 10));
             AddItem(new EndOfDayTrap("Trap End Day"));

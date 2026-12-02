@@ -202,7 +202,6 @@ namespace BluePrinceArchipelago.Items
             {
                 return;
             }
-            Logging.LogWarning($"Adding {_name} to inventory.\nReceived : {_archipelagoUnlocked}\nFound : {_found}\nUsed : {_used}", "Debug");
             if (!_archipelagoUnlocked)
             {
                 ArchipelagoUnlocked();

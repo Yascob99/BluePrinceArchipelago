@@ -161,7 +161,7 @@ public class ArchipelagoClient
             //}
             // Check if the Seed and options match the expected Seed and Options
             if (ServerData.Seed == "" || ServerData.Seed == session.RoomState.Seed) {
-                //If the Seed data was already stored this is a recconnect.
+                //If the Seed data was already stored this is a reconnect.
                 if (ServerData.Seed == session.RoomState.Seed) {
                     Reconnected = true;
                 }
@@ -201,7 +201,7 @@ public class ArchipelagoClient
             {
                 if (Disconnected)
                 {
-                    // Regular Recconnect;
+                    // Regular Reconnect;
                     ServerData.Options = session.DataStorage.GetSlotData<SlotData>();
                     ModInstance.TrunkManager.TrunkChance = ArchipelagoOptions.ExtraTrunkChance;
                     ArchipelagoOptions.LoadFromSlotData(ServerData.Options);
@@ -219,7 +219,7 @@ public class ArchipelagoClient
                     DeathLinkHandler = new(session.CreateDeathLinkService(), ServerData.SlotName);
                     GameRestart();
                 }
-                ArchipelagoConsole.LogMessage($"Successfully Recconnected to {ServerData.Uri} as {ServerData.SlotName}!");
+                ArchipelagoConsole.LogMessage($"Successfully Reconnected to {ServerData.Uri} as {ServerData.SlotName}!");
             }
             // Handles a new connection to the Server.
             else
@@ -375,7 +375,7 @@ public class ArchipelagoClient
     }
 
     /// <summary>
-    ///     Handles all reconnection steps that should occur on recconnecting after a game crash or shut down. (game/modstate needs to be rebuilt).
+    ///     Handles all reconnection steps that should occur on reconnecting after a game crash or shut down. (game/modstate needs to be rebuilt).
     /// </summary>
     private void GameRestart() {
         ArchipelagoConsole.LogMessage("Attemping to reconnect after game restart...");
@@ -397,39 +397,89 @@ public class ArchipelagoClient
         long[] locationids = session.Locations.AllLocationsChecked.ToArray();
         for (int i = 0; i < locationids.Length; i++) {
             long locationid = locationids[i];
+            string location;
             try
             {
-                string location = ServerData.LocationDict[locationid];
-                if (location.StartsWith("First Pickup - "))
-                {
-                    GameUniqueItem item = GameItemManager.GetInstance().GetGameUniqueItem(location.Replace("First Pickup - ", ""));
-                    item.HasBeenFound = true;
-                }
-                else if (location.StartsWith("First Draft - "))
-                {
-                    ModRoom room = ModRoomManager.GetRoomByName(location.Replace("First Draft - ", ""));
-                    room.IsUnlocked = true;
-                }
-                // Try Upgrade Disks. If that fails, try Permanent Unlocks.
-                else if (location.StartsWith("Upgrade Disk - "))
-                {
-                    string upgradeDiskName = UpgradeDisk.LocationNameToDiskName(location);
-                    UpgradeDiskManager.GetUpgradeDisk(upgradeDiskName).Found = true;
-                }
-                else
-                {
-                    PermanentUnlock permSolved = Unlocks.GetPermanentSolveByLocation(location);
-                    if (permSolved != null)
-                    {
-                        permSolved.Solved = true;
-                    }
-                } 
+                location = ServerData.LocationDict[locationid];
             }
             catch
             {
-                Logging.LogWarning($"Unable to find location name for location with id {locationids[i]}");
+                Logging.LogError($"Unable to find location name for location with id {locationids[i]}");
+                continue;
             }
-            
+            if (location.StartsWith("First Pickup - "))
+            {
+                try 
+                {
+                    string itemName = location.Replace("First Pickup - ", "");
+                    if (itemName.StartsWith("Vault Key"))
+                    {
+                        itemName = itemName.ToUpper();
+                    }
+                    else if (itemName == "File Cabinet Key - Patio")
+                    {
+                        itemName = ITEM.CABINET_KEY_PATIO;
+                    }
+                    else if (itemName == "File Cabinet Key - Laundry Room")
+                    {
+                        itemName = ITEM.CABINET_KEY_LAUNDRY;
+                    }
+                    else if (itemName.StartsWith("File Cabinet Key - Tunnel"))
+                    {
+                        itemName = ITEM.CABINET_KEY_TUNNEL;
+                    }
+                    GameUniqueItem item = GameItemManager.GetInstance().GetGameUniqueItem(itemName);
+                    item.HasBeenFound = true;
+                }
+                catch (Exception error)
+                {
+                    string errorMessage = $"Game item not found for location: {location} with ID {locationid}\n{error}";
+                    Logging.LogError(errorMessage);
+                    continue;
+                }
+            }
+            else if (location.StartsWith("First Draft - "))
+            {
+                string roomName = location.Replace("First Draft - ", "");
+                if (roomName.StartsWith("Classroom"))
+                {
+                    roomName = ROOM.CLASSROOM;
+                }
+                if (roomName == "Bunk Room 2")
+                {
+                    roomName = ROOM.BUNK_ROOM;
+                }
+                ModRoom room = ModRoomManager.GetRoomByName(roomName);
+                if (room == null)
+                {
+                    Logging.LogError($"Room not found for location: {location} with ID {locationid}");
+                    continue;
+                }
+                room.IsUnlocked = true;
+            }
+            // Try Upgrade Disks. If that fails, try Permanent Unlocks.
+            else if (location.StartsWith("Upgrade Disk - "))
+            {
+                string upgradeDiskName = UpgradeDisk.LocationNameToDiskName(location);
+                try
+                {
+                    UpgradeDiskManager.GetUpgradeDisk(upgradeDiskName).Found = true;
+                }
+                catch (Exception error)
+                {
+                    string errorMessage = $"Upgrade Disk not found for location: {location} with ID {locationid}\n{error}";
+                    Logging.LogError(errorMessage);
+                    continue;
+                }
+            }
+            else
+            {
+                PermanentUnlock permSolved = Unlocks.GetPermanentSolveByLocation(location);
+                if (permSolved != null)
+                {
+                    permSolved.Solved = true;
+                }
+            }
         }
         foreach (ItemInfo item in session.Items.AllItemsReceived)
         {
@@ -887,6 +937,7 @@ public class ArchipelagoQueueManager {
             if (unlock != null)
             {
                 unlock.UnlockItem();
+                return true;
             }
         }
 
@@ -910,10 +961,14 @@ public class ArchipelagoQueueManager {
                 return false;
             }
             // Handle it as an Item.
-            string itemType = ArchipelagoItemManager.GetItemType(item.ItemName);
-            if (itemType == null)
+            string itemType;
+            try
             {
-                Logging.LogWarning($"Error receiving item {item.ItemName}: Item does not exist or is not currently handled by the mod.");
+                itemType = ArchipelagoItemManager.GetItemType(item.ItemName);
+            }
+            catch (Exception e)
+            {
+                Logging.LogError($"Error receiving item {item.ItemName}: Item does not exist or is not currently handled by the mod.\n{e}");
                 return true;
             }
             if (itemType == "Permanent")
