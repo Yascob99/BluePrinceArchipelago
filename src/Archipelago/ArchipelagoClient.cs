@@ -937,6 +937,7 @@ public class ArchipelagoQueueManager {
             if (unlock != null)
             {
                 unlock.UnlockItem();
+                return true;
             }
         }
 
@@ -960,10 +961,14 @@ public class ArchipelagoQueueManager {
                 return false;
             }
             // Handle it as an Item.
-            string itemType = ArchipelagoItemManager.GetItemType(item.ItemName);
-            if (itemType == null)
+            string itemType;
+            try
             {
-                Logging.LogWarning($"Error receiving item {item.ItemName}: Item does not exist or is not currently handled by the mod.");
+                itemType = ArchipelagoItemManager.GetItemType(item.ItemName);
+            }
+            catch (Exception e)
+            {
+                Logging.LogError($"Error receiving item {item.ItemName}: Item does not exist or is not currently handled by the mod.\n{e}");
                 return true;
             }
             if (itemType == "Permanent")
