@@ -16,7 +16,7 @@ using BluePrinceArchipelago.Resources;
 namespace BluePrinceArchipelago.Archipelago;
 
 /// <summary>
-///     The handler for Deathlinks and related settings.
+///     The handler for DeathLinks and related settings.
 /// </summary>
 public class DeathLinkHandler
 {
@@ -55,10 +55,10 @@ public class DeathLinkHandler
     public static int MaxQueuedDeathLinks = 0;
 
     /// <summary>
-    ///     Instantiates our death link handler, sets up the hook for receiving death links, and enables death link if needed
+    ///     Instantiates our DeathLink handler, sets up the hook for receiving DeathLinks, and enables DeathLink if needed
     /// </summary>
     /// <param name="deathLinkService">The new DeathLinkService that our handler will use to send and
-    /// receive death links.</param>
+    /// receive DeathLinks.</param>
     /// <param name="name">The Slot name of the player.</param>
     public DeathLinkHandler(DeathLinkService deathLinkService, string name)
     {
@@ -98,17 +98,18 @@ public class DeathLinkHandler
     }
 
     /// <summary>
-    ///     What happens when we receive a deathLink
+    ///     What happens when we receive a DeathLink
     /// </summary>
-    /// <param name="deathLink">Received Death Link object to handle</param>
+    /// <param name="deathLink">Received DeathLink object to handle</param>
     private void DeathLinkReceived(DeathLink deathLink)
     {
         Logging.Log(string.IsNullOrWhiteSpace(deathLink.Cause)
-            ? $"Received Death Link from: {deathLink.Source}"
+            ? $"Received DeathLink from: {deathLink.Source}"
             : deathLink.Cause, "DeathLink");
         if (MaxQueuedDeathLinks > 0 && deathLinks.Count >= MaxQueuedDeathLinks) 
         {
-            Logging.Log("Skipping Deathlink due to exceeding Maximum number of Queued deathlinks.");
+            Logging.Log("Skipping DeathLink due to exceeding the maximum number of queued DeathLinks.", "Deathlink");
+            return;
         }
         deathLinks.Enqueue(deathLink);
 
@@ -117,7 +118,7 @@ public class DeathLinkHandler
 
     /// <summary>
     ///     Can be called when in a valid state to kill the player, dequeueing and immediately killing the player with a
-    ///     message if we have a death link in the queue
+    ///     message if we have a DeathLink in the queue
     /// </summary>
     public void KillPlayer()
     {
@@ -133,7 +134,7 @@ public class DeathLinkHandler
             {
                 BlockedDeathLinks++;
                 State.UpdateDeathLinkData();
-                ArchipelagoConsole.LogMessage($"{cause}. Blocked by protection. Blocks remaining until next: {ArchipelagoOptions.DeathLinkProtection - BlockedDeathLinks}", "DeathLink");
+                ArchipelagoConsole.LogMessage($"{cause}. DeathLink protection is active. Deaths until next DeathLink will be received: {ArchipelagoOptions.DeathLinkProtection - BlockedDeathLinks}", "DeathLink");
                 return;
             }
             else
@@ -150,7 +151,7 @@ public class DeathLinkHandler
     }
 
     /// <summary>
-    ///     Forcibly kills the player regaurdless of all other settings.
+    ///     Forcibly kills the player regardless of all other settings.
     /// </summary>
     /// <param name="cause">The cause of the player death.</param>
     public static void ForceKillPlayer(string cause)
@@ -165,10 +166,8 @@ public class DeathLinkHandler
         }
     }
 
-
-
     /// <summary>
-    ///     Prevents entering room46 for the first time from killing the player since this automatically ends the current day.
+    ///     Prevents entering Room 46 for the first time from killing the player since this automatically ends the current day.
     /// </summary>
     public static void OnRoom46FirstEntered()
     {
@@ -176,10 +175,10 @@ public class DeathLinkHandler
     }
 
     /// <summary>
-    ///     An enumerator for processing a received deathlink.
+    ///     An enumerator for processing a received DeathLink.
     /// </summary>
     /// <param name="cause">The cause of the death.</param>
-    /// <param name="deathLink">The received deathlink. Defaults to null.</param>
+    /// <param name="deathLink">The received DeathLink. Defaults to null.</param>
     /// <returns></returns>
     private static System.Collections.IEnumerator KillPlayer(string cause, DeathLink deathLink = null)
     {
@@ -194,161 +193,100 @@ public class DeathLinkHandler
     }
 
     /// <summary>
-    ///     Returns message for the player to see when a death link is received without a cause
+    ///     Returns message for the player to see when a DeathLink is received without a cause
     /// </summary>
-    /// <param name="deathLink">death link object to get relevant info from</param>
-    /// <returns>The deathlink cause as a string.</returns>
+    /// <param name="deathLink">DeathLink object to get relevant info from</param>
+    /// <returns>The DeathLink cause as a string.</returns>
     private string GetDeathLinkCause(DeathLink deathLink)
     {
         return $"Received death from {deathLink.Source}";
     }
 
-    private bool _bedroom = false;
-    private static readonly string[] _bedroomStrings = ["Nurse's Station", "Nursery", "Dormitory", "Quest Bedroom", "Bedroom", "Aquarium", "Boudoir", "Bunk Room", "Master Bedroom", "Hovel", "Maid's Chamber", "Spare Bedroom",
-                                                        "Spare Master Bedroom", "Starfish Aquarium", "Spare Servant's Quarters", "Servant's Quarters", "Campsite", "Geist Bedroom", "Goldfish Aquarium", "Guess Bedroom", "Guest Bedroom",
-                                                        "Her Ladyship's Chamber", "Her Ladyship's Spare Room", "Break Room"];
-
     /// <summary>
-    ///     Attempts to send a death link from running out of steps.
+    ///     Attempts to send a DeathLink from running out of steps.
     /// </summary>
     public void SendStepsDeathLink()
     {
-        // If the deathlink is not based on steps, prevent it.
+        // if the DeathLink is not based on steps, prevent it.
         if (deathLinkType != DeathLinkType.option_steps) return;
 
+        // if the DeathLink would be caused by entering Room 46 for the first time, prevent it.
         if (room46Entered) {
-            Logging.Log($"Steps deathlink prevented due to room46 being entered.", "DeathLink");
+            Logging.Log($"Steps DeathLink prevented due to Room 46 being entered.", "DeathLink");
             room46Entered = false;
             return;
         }
 
-        // if there is already a death link in progress, prevent it.
+        // if there is already a DeathLink in progress, prevent it.
         if (processingDeathLink)
         {
-            Logging.Log($"Steps deathlink prevented due to local death in progress.", "DeathLink");
+            Logging.Log($"Steps DeathLink prevented due to local death in progress.", "DeathLink");
             return;
         }
 
-        // if death link is not enabled, prevent it.
+        // if DeathLink is not enabled, prevent it.
         if (!deathLinkEnabled) return;
-        
-        GameObject roomTextObj = GameObject.Find("__SYSTEM/HUD/Room Text");
-        if (roomTextObj == null)
-        {
-            Logging.LogWarning("Could not find RoomText object for death link end of day message. Attempting to find parent and search again.", "DeathLink");
-            GameObject parent = GameObject.Find("__SYSTEM/HUD");
-            if (parent != null)
-            {
-                roomTextObj = parent.transform.Find("Room Text")?.gameObject;
-            }
-            else
-            {
-                Logging.LogWarning("Could not find HUD object for death link end of day message. Attempting to find parent and search again.", "DeathLink");
-                parent = GameObject.Find("__SYSTEM/");
-                if (parent != null)
-                {
-                    roomTextObj = parent.transform.Find("HUD/Room Text")?.gameObject;
-                }
-                else
-                {
-                    Logging.LogError("Could not find parent objects for death link end of day message. Room information will not be included in death link messages.", "DeathLink");
-                }
-            }
-        }
 
-        string currentRoom = roomTextObj?.GetComponent<TextMeshPro>()?.text ?? "";
-
-        string deathLinkMsg = GetDeathLinkCauseMsg(currentRoom);
-
-        SendDeathLink(deathLinkMsg);
+        SendDeathLink();
     }
 
     /// <summary>
-    ///     Sends a deathlink resulting from ending the day.
+    ///     Sends a DeathLink resulting from ending the day.
     /// </summary>
     public void SendEndOfDayDeathLink()
     {
         if (deathLinkType == DeathLinkType.option_steps) return;
 
-        Logging.Log("End of Day, checking for deathlink send", "DeathLink");
-        // if there is already a death link in progress, prevent a sending a deathlink.
+        Logging.Log("End of Day: Checking for DeathLink send.", "DeathLink");
+
+        // if there is already a DeathLink in progress, prevent a sending a DeathLink.
         if (processingDeathLink)
         {
-            Logging.Log($"End of Day deathlink prevented due to local death in progress.", "DeathLink");
+            Logging.Log($"End of Day: DeathLink prevented due to local death in progress.", "DeathLink");
             return;
         }
-        Logging.Log($"Deathlink Enabled: {deathLinkEnabled}");
+        Logging.Log($"DeathLink Enabled: {deathLinkEnabled}");
         if (!deathLinkEnabled) return;
-        // Check Current Room
-        GameObject roomTextObj = GameObject.Find("__SYSTEM/HUD/Room Text");
 
-        if (roomTextObj == null)
-        {
-            Logging.LogWarning("Could not find RoomText object for death link end of day message. Attempting to find parent and search again.", "DeathLink");
-            GameObject parent = GameObject.Find("__SYSTEM/HUD");
-            if (parent != null)
-            {
-                roomTextObj = parent.transform.Find("Room Text")?.gameObject;
-            }
-            else
-            {
-                Logging.LogWarning("Could not find HUD object for death link end of day message. Attempting to find parent and search again.", "DeathLink");
-                parent = GameObject.Find("__SYSTEM/");
-                if (parent != null)
-                {
-                    roomTextObj = parent.transform.Find("HUD/Room Text")?.gameObject;
-                }
-                else
-                {
-                    Logging.LogError("Could not find parent objects for death link end of day message. Room information will not be included in death link messages.", "DeathLink");
-                }
-            }
-        }
-
-        string currentRoom = roomTextObj?.GetComponent<TextMeshPro>()?.text ?? "";
-        if (_bedroomStrings.Contains(currentRoom) && deathLinkType == DeathLinkType.option_bedroom)
-        {
-            _bedroom = true;
-        }
-
-        string deathLinkMsg = GetDeathLinkCauseMsg(currentRoom);
-
-        if (deathLinkType != DeathLinkType.option_steps) SendDeathLink(deathLinkMsg);
+        if (deathLinkType != DeathLinkType.option_steps) SendDeathLink();
     }
+    
+    private static readonly string[] _bedroomStrings = ["Nurse's Station", "Nursery", "Dormitory", "Quest Bedroom", "Bedroom", "Aquarium", "Boudoir", "Bunk Room", "Master Bedroom", "Hovel", "Maid's Chamber", "Spare Bedroom",
+                                                        "Spare Master Bedroom", "Starfish Aquarium", "Electric Eel Aquarium", "Goldfish Aquarium", "Servant's Spare Quarters", "Servant's Quarters", "Campsite", "Geist Bedroom",
+                                                        "Guess Bedroom", "Guest Bedroom", "Her Ladyship's Chamber", "Her Ladyship's Spare Room", "Break Room"];
 
     /// <summary>
-    ///     Called to send a death link to the multiworld
+    ///     Called to send a DeathLink to the multiworld
     /// </summary>
-    /// <param name="cause">The cause of the death link.</param>
-    public void SendDeathLink(string cause = null)
+    public void SendDeathLink()
     {
         try
         {
             if (!deathLinkEnabled) return;
 
-            if (_bedroom)
+            string currentRoom = CurrentRoom();
+            if (_bedroomStrings.Contains(currentRoom) && deathLinkType == DeathLinkType.option_bedroom)
             {
-                Logging.Log($"End of Day deathlink prevented by sleeping in a bedroom (or at the Campsite).", "DeathLink");
-                _bedroom = false;
+                Logging.Log($"DeathLink was prevented by sleeping in a bedroom or at the Campsite.", "DeathLink");
                 return;
             }
 
             if (ArchipelagoOptions.DeathLinkMonkException && ModInstance.GlobalPersistentManager.GetStringVariable("Blessing").Value == "Monk")
             {
-                ArchipelagoConsole.LogMessage("Death Link prevented due to Monk blessing.", "DeathLink");
+                ArchipelagoConsole.LogMessage("DeathLink was prevented by having the Blessing of the Monk.", "DeathLink");
                 return;
             }
 
             if (ArchipelagoOptions.DeathLinkGrace > DeathLinkCount)
             {
                 DeathLinkCount++;
-                ArchipelagoConsole.LogMessage($"Death Link grace active. Deaths until next deathlink can be sent: {ArchipelagoOptions.DeathLinkGrace - DeathLinkCount}", "DeathLink");
+                ArchipelagoConsole.LogMessage($"DeathLink grace is active. Deaths until next DeathLink will be sent: {ArchipelagoOptions.DeathLinkGrace - DeathLinkCount}", "DeathLink");
                 return;
             }
 
+            string cause = GetDeathLinkSendMsg();
             ArchipelagoConsole.LogMessage($"{cause}", "DeathLink");
 
-            // add the cause here
             var linkToSend = new DeathLink(slotName, cause);
 
             service.SendDeathLink(linkToSend);
@@ -362,23 +300,143 @@ public class DeathLinkHandler
         }
     }
 
-    private string GetDeathLinkCauseMsg(string currentRoom)
+    /// <summary>
+    ///     Returns the current room the player is in, or an empty string if it cannot be found.
+    /// </summary>
+    private string CurrentRoom()
     {
-        string deathLinkMsg = $"[DeathLink] {slotName} ended the day in {currentRoom}";
-        if (string.IsNullOrWhiteSpace(currentRoom))
-        {
-            return $"[DeathLink] {slotName} ended the day.";
-        }
+        Transform fallItADay = GameObject.Find("UI OVERLAY CAM")?.transform.Find("ZERO STEP ENDING/FADE IN Text/fall text");
+        if (fallItADay != null && fallItADay.gameObject.activeInHierarchy) return "Fall It A Day";
+        
+        GameObject roomTextObj = GameObject.Find("__SYSTEM/HUD/Room Text");
+        if (roomTextObj?.GetComponent<TextMeshPro>()?.text == "") return "Entrance Hall"; //Assumes that the only case where this would be empty (not null) is upon first start while in the Entrance Hall
+        return roomTextObj?.GetComponent<TextMeshPro>()?.text ?? "";
+    }
+
+    /// <summary>
+    ///     Returns the DeathLink send message for the current room if available, otherwise returns a default message.
+    /// </summary>
+    private string GetDeathLinkSendMsg()
+    {
+        string currentRoom = CurrentRoom();
+        
+        if (string.IsNullOrWhiteSpace(currentRoom)) return $"[DeathLink] {slotName} ended the day.";
+
         if (DeathLinkMessages.DeathLinkMsgDict.ContainsKey(currentRoom)){
             string[] messages = DeathLinkMessages.DeathLinkMsgDict[currentRoom];
-            if (messages.Length > 1)
-            {
-                return string.Format("[DeathLink] " + messages[System.Random.Shared.Next(messages.Length)], slotName);
-            }
-            return string.Format(messages[0], slotName);
+            return string.Format("[DeathLink] " + messages[System.Random.Shared.Next(messages.Length)], slotName, GetAdditionalDeathLinkMsgArg());
         }
-        return deathLinkMsg;
+
+        return $"[DeathLink] {slotName} ended the day in {currentRoom}";
     }
+
+    /// <summary>
+    ///     Returns the DeathLink receive message for the current room if available, otherwise returns a default message.
+    /// </summary>
+    public (string, string) GetDeathLinkReceiveMsg()
+    {
+        string currentRoom = CurrentRoom();
+        
+        if (string.IsNullOrWhiteSpace(currentRoom)) return ("You were forced to", "CALL IT A DAY");
+        
+        if (DeathLinkMessages._DeathLinkReceivedMessageDict.ContainsKey(currentRoom)){
+            (string, string)[] messages = DeathLinkMessages._DeathLinkReceivedMessageDict[currentRoom];
+            return messages[System.Random.Shared.Next(messages.Length)];
+        }
+
+        return ($"From {currentRoom} you must now", "CALL IT A DAY");
+    }
+
+    /// <summary>
+    ///     Returns a custom argument for specific rooms if available, otherwise returns an empty string.
+    /// </summary>
+    public string GetAdditionalDeathLinkMsgArg()
+    {
+        string currentRoom = CurrentRoom();
+        
+        if (string.IsNullOrWhiteSpace(currentRoom)) return "";
+        
+        if (currentRoom == "Classroom")
+        {
+            int gradeNum = 5; //sets a default grade number
+
+            Transform simonCam = GameObject.Find("__SYSTEM")?.transform.Find("FPS Home/FPSController - Prince");
+            if (simonCam != null)
+            {
+                Vector3 simonPos = simonCam.position;
+                for (int grade = 1; grade < 10; grade++)
+                {
+                    Transform classroomNum = GameObject.Find("__SYSTEM")?.transform.Find($"Room Spawn Pools/Classroom(Clone)00{grade}");
+                    if (classroomNum != null)
+                    {
+                        Vector3 classroomPos = classroomNum.position;
+                        if (Math.Abs(simonPos.x - classroomPos.x)<= 5 && Math.Abs(simonPos.z - classroomPos.z)<= 5)
+                        {
+                            gradeNum = grade;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            return (gradeNum) switch {1 => $" 1st grader", 2 => $" 2nd grader", 3 => $" 3rd grader", 8 => $"n 8th grader", 9 => $" Final Exam acer", _ => $" {gradeNum}th grader"};
+        }
+
+        if (currentRoom == "The Precipice")
+        {
+            var roomList = GetSpawnedRooms();
+            
+            List<string> missingPieces = [];
+            if (!_pawnStrings.Intersect(roomList).Any()) missingPieces.Add("Pawn");
+            if (!_knightStrings.Intersect(roomList).Any()) missingPieces.Add("Knight");
+            if (!_bishopStrings.Intersect(roomList).Any()) missingPieces.Add("Bishop");
+            if (!_rookStrings.Intersect(roomList).Any()) missingPieces.Add("Rook");
+            if (!_queenStrings.Intersect(roomList).Any()) missingPieces.Add("Queen");
+            if (!_kingStrings.Intersect(roomList).Any()) missingPieces.Add("King");
+
+            return missingPieces.Count switch
+            {
+                0 => "how to play chess",
+                1 => $"a {missingPieces[0]}",
+                2 => $"a {missingPieces[0]} and {missingPieces[1]}",
+                _ => $"a {string.Join(", ", missingPieces.SkipLast(1))}, and {missingPieces[^1]}"
+            };
+        }
+
+        return "";
+    }
+
+    /// <summary>
+    ///     Returns a list of spawned rooms on the estate.
+    /// </summary>
+    List<string> GetSpawnedRooms()
+    {
+        List<string> rooms = [];
+
+        Transform spawnedRooms = GameObject.Find("__SYSTEM")?.transform.Find("Room Spawn Pools");
+        if (spawnedRooms != null)
+        {
+            for (int room = 0; room < spawnedRooms.childCount; room++)
+            {
+                Transform child = spawnedRooms.GetChild(room);
+                rooms.Add(child.name.Split("(Clone)")[0]);
+            }
+        }
+
+        return rooms;
+    }
+
+    private static readonly string[] _pawnStrings = ["Storeroom", "Den", "Drawing Room", "Dining Room", "Bedroom", "Guest Bedroom", "Nursery", "Freezer", "Parlor", "Walk-In Closet", "Drafting Studio", "Bunk Room", 
+                                                        "Secret Passage", "Solarium", "Dormitory", "Lost & Found", "Nurses Station", "Indoor Nursery", "Guess Bedroom", "Quest Bedroom", "Geist Bedroom", "Funeral Parlor"];
+
+    private static readonly string[] _knightStrings = ["Security", "Observatory", "The Armory", "Treasure Trove"];
+
+    private static readonly string[] _bishopStrings = ["Attic", "Chapel", "Rumpus Room", "Bookshop"];
+
+    private static readonly string[] _rookStrings = ["Nook", "Vault", "Clock Tower", "Conservatory", "Breakfast Nook", "Reading Nook"];
+
+    private static readonly string[] _queenStrings = ["Her Ladyships Chamber", "Study"];
+
+    private static readonly string[] _kingStrings = ["Office", "Throne Room", "Throne of the Blue Prince"];
+
 }
-
-
