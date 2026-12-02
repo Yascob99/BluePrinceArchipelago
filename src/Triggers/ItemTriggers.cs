@@ -11,7 +11,6 @@ using Il2CppHutongGames.PlayMaker;
 using Il2CppHutongGames.PlayMaker.Actions;
 #endif
 using System;
-using System.Linq;
 using UnityEngine;
 
 namespace BluePrinceArchipelago.Triggers
@@ -21,6 +20,9 @@ namespace BluePrinceArchipelago.Triggers
     /// </summary>
     public static class ItemTriggers
     {
+        private const string MECHANARIUM_UPGRADE_DISK_TRANSFORM_NAME = "UPGRADE SPWN";
+        private const string LOST_AND_FOUND_UPGRADE_DISK_TRANSFORM_NAME = "UPGRADE DISK SPWN";
+
         /// <summary>
         ///     Triggered by a Unique item being spawned.
         /// </summary>
@@ -72,9 +74,25 @@ namespace BluePrinceArchipelago.Triggers
             }
             if (obj.name.ToUpper().Trim().Contains("UPGRADE DISK"))
             {
-                string CurrentRoom = GameObject.Find("__SYSTEM/HUD/Room Text").GetComponent<PlayMakerFSM>().GetStringVariable("Current Room").Value;
-                CurrentRoom = CurrentRoom.ToUpper().Replace("'", "").Replace("POST", "POST DYNAMITE"); // HLC, TP Dynamite
-                UpgradeDiskManager.GetUpgradeDiskByRoomName(CurrentRoom).OnSpawn(spawnedObj);
+                if (transformObj.name == LOST_AND_FOUND_UPGRADE_DISK_TRANSFORM_NAME)
+                {
+                    UpgradeDiskManager.GetUpgradeDisk(ITEM.UPGRADE_DISK_LOST_AND_FOUND).OnSpawn(spawnedObj);
+                    return;
+                }
+                if (transformObj.name == MECHANARIUM_UPGRADE_DISK_TRANSFORM_NAME)
+                {
+                    UpgradeDiskManager.GetUpgradeDisk(ITEM.UPGRADE_DISK_MECHANARIUM).OnSpawn(spawnedObj);
+                    return;
+                }
+                try
+                {    
+                    int upgradeDiskId = Int32.Parse(transformObj.name);
+                    UpgradeDiskManager.GetUpgradeDisk(upgradeDiskId).OnSpawn(spawnedObj);
+                }
+                catch
+                {
+                    Logging.LogError($"Could not parse the string: '{transformObj.name}' into an upgrade disk ID");
+                }
             }
             // Check for trunk spawn, and track it.
             if (obj.name.ToLower().Trim().Contains("trunk") && ModInstance.TrunkManager.CheckingForTrunkSpawn && !ModInstance.TrunkManager.TrunkSpawned)
