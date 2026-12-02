@@ -77,7 +77,7 @@ namespace BluePrinceArchipelago.Items
         {
             foreach (GameUniqueItem uniqueItem in _gameUniqueItemList)
             {
-                if (uniqueItem.Name == itemName)
+                if (uniqueItem.Name.ToUpper() == itemName.ToUpper())
                 {
                     return uniqueItem;
                 }
