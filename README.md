@@ -162,9 +162,8 @@ If your preferred platform/modloader/storefront combination is not listed, it ha
 
 If you prefer a simpler install we do have a [Thunderstore version]([https://thunderstore.io/c/blue-prince/p/BluePrinceArchipelago/BluePrinceArchipelago/](https://thunderstore.io/c/blue-prince/p/BluePrinceArchipelago/BluePrinceArchipelagoBepInEx/)).
 
-1. Install [Bepinex 6](https://docs.bepinex.dev/master/articles/user_guide/installation/index.html)
-* Specifically you will want to get build #755's [BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.755+3fab71a.zip](https://builds.bepinex.dev/projects/bepinex_be/755/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.755%2B3fab71a.zip) from the page [here](https://builds.bepinex.dev/projects/bepinex_be)
-* Extract the files inside the  Blue Prince folder (Steam default of `C:\Program Files (x86)\Steam\steamapps\common\Blue Prince` )
+1. Install [Bepinex 6 version 755 x64]([BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.755+3fab71a.zip](https://builds.bepinex.dev/projects/bepinex_be/755/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.755%2B3fab71a.zip)
+Extract the files inside the  Blue Prince folder (Steam default of `C:\Program Files (x86)\Steam\steamapps\common\Blue Prince` )
 
 2. After installing Bepinex, start the game once from Steam. Wait for the game to start as normal then quit out. This will take some extra time only on the first time you do this on a fresh patch.
 
@@ -215,9 +214,7 @@ If you prefer a simpler install we do have a [Thunderstore version](https://thun
 
 #### Windows BepInEx Xbox GamePass Setup
 
-1. Install [Bepinex 6](https://docs.bepinex.dev/master/articles/user_guide/installation/index.html)
-* Specifically you will want to get build #788's [BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.788+5b766a3.zip](https://builds.bepinex.dev/projects/bepinex_be/788/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.788%2B5b766a3.zip) from the page [here](https://builds.bepinex.dev/projects/bepinex_be)
-* Extract the files inside the  Blue Prince Installation folder. Xbox Gamepass defaults to  `C:\XboxGames` or `C:\Program Files\WindowsApps`. The folder might not be Named Blue Prince, but instead a meaningless string of numbers and letters.
+1. Install [Bepinex 6 version 755 x64]([BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.755+3fab71a.zip](https://builds.bepinex.dev/projects/bepinex_be/755/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.755%2B3fab71a.zip). Extract the files inside the  Blue Prince Installation folder. Xbox Gamepass defaults to  `C:\XboxGames` or `C:\Program Files\WindowsApps`. The folder might not be Named Blue Prince, but instead a meaningless string of numbers and letters.
 
 2. After installing Bepinex, start the game once from Steam. Wait for the game to start as normal then quit out. This will take some extra time only on the first time you do this on a fresh patch.
 	- If you are on linux you will need to add the following to your steam launch options `WINEDLLOVERRIDES="winhttp=n,b" %command%`. You can find them by clicking the gear icon on the right side of the game and click properties.

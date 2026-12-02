@@ -494,7 +494,7 @@ namespace BluePrinceArchipelago.Items
                 ROOM.FREEZER => roomInstance.transform.Find("_GAMEPLAY/ICE DOORS/Door 20/6").gameObject,
                 ROOM.GARAGE => roomInstance.transform.Find("_GAMEPLAY/TrunkSpawn/1 Spawn/7").gameObject,
                 ROOM.LOST_AND_FOUND => roomInstance.transform.Find("_GAMEPLAY/9").gameObject,
-                ROOM.HER_LADYSHIPS_CHAMBER => roomInstance.transform.Find("_GAMEPLAY/_Pickup Items/10").gameObject,
+                ROOM.HER_LADYSHIPS_CHAMBER => roomInstance.transform.Find("_GAMEPLAY").Find("_Pickup Items").Find("10").gameObject,
                 ROOM.MECHANARIUM => roomInstance.transform.Find("_GAMEPLAY/11").gameObject,
                 ROOM.MORNING_ROOM => roomInstance.transform.Find("_GAMEPLAY/_Pickup Items/12").gameObject,
                 ROOM.OFFICE => roomInstance.transform.Find("_GAMEPLAY/_Pickup Items/13").gameObject,
@@ -521,8 +521,10 @@ namespace BluePrinceArchipelago.Items
                 if (location != ROOM.FOUNDATION && location != ROOM.ABANDONED_MINE)
                 {
                     roomInstance = ModRoomManager.GetRoomInstance(location);
+                    Logging.LogWarning(roomInstance == null);
                 }
                 itemDropObject = GetItemDropObject(location, roomInstance);
+                Logging.LogWarning(itemDropObject == null);
                 ChangeItemDropFSM(itemDropObject, checkState, transition, toState);
 
             }
