@@ -56,7 +56,7 @@ namespace BluePrinceArchipelago.Items
                     return disk;
                 }
             }
-            return null;
+            throw new KeyNotFoundException($"No upgrade disk with room : {roomName} found.");
         }
 
         public static void UpdateUpgradeDisksFound(List<string> upgradeDiskNames)
@@ -79,7 +79,6 @@ namespace BluePrinceArchipelago.Items
 
         public static void StartOfDay()
         {
-            Logging.LogWarning("Disks - Start of Day");
             foreach (UpgradeDisk disk in _upgradeDisks.Values)
             {
                 disk.StartOfDay();

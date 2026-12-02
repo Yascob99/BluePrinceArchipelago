@@ -20,6 +20,9 @@ namespace BluePrinceArchipelago.Triggers
     /// </summary>
     public static class ItemTriggers
     {
+        private const string MECHANARIUM_UPGRADE_DISK_TRANSFORM_NAME = "UPGRADE SPWN";
+        private const string LOST_AND_FOUND_UPGRADE_DISK_TRANSFORM_NAME = "UPGRADE DISK SPWN";
+
         /// <summary>
         ///     Triggered by a Unique item being spawned.
         /// </summary>
@@ -71,10 +74,19 @@ namespace BluePrinceArchipelago.Triggers
             }
             if (obj.name.ToUpper().Trim().Contains("UPGRADE DISK"))
             {
-                try
+                if (transformObj.name == LOST_AND_FOUND_UPGRADE_DISK_TRANSFORM_NAME)
                 {
+                    UpgradeDiskManager.GetUpgradeDisk(ITEM.UPGRADE_DISK_LOST_AND_FOUND).OnSpawn(spawnedObj);
+                    return;
+                }
+                if (transformObj.name == MECHANARIUM_UPGRADE_DISK_TRANSFORM_NAME)
+                {
+                    UpgradeDiskManager.GetUpgradeDisk(ITEM.UPGRADE_DISK_MECHANARIUM).OnSpawn(spawnedObj);
+                    return;
+                }
+                try
+                {    
                     int upgradeDiskId = Int32.Parse(transformObj.name);
-                    Logging.LogWarning($"tranform name: {transformObj.name}; transform int: {upgradeDiskId}", "debug");
                     UpgradeDiskManager.GetUpgradeDisk(upgradeDiskId).OnSpawn(spawnedObj);
                 }
                 catch
