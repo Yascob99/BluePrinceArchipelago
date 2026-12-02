@@ -49,12 +49,32 @@ namespace BluePrinceArchipelago.Archipelago.Commands
                         itemName += " " + Args[i];
                     }
                     ArchipelagoConsole.LogMessage($"Attemping to add item {itemName}");
+                    if (itemName.ToUpper().StartsWith("UPGRADE DISK"))
+                    {
+                        try
+                        {
+                            UpgradeDisk item = UpgradeDiskManager.GetUpgradeDisk(itemName.ToUpper());
+                            item.AddToWorld();
+                        }
+                        catch (Exception e)
+                        {
+                            Logging.LogError($"Error receiving upgrade disk: {itemName}.\n{e}");
+                        }
+                        return;
+                    }
                     if (itemName.ToUpper() == "PRISM KEY")
                     {
                         itemName = ITEM.PRISM_KEY;
                     }
-                    GameUniqueItem item = GameItemManager.GetInstance().GetGameUniqueItem(itemName.ToUpper());
-                    item.AddToWorld();
+                    try
+                    {
+                        GameUniqueItem item = GameItemManager.GetInstance().GetGameUniqueItem(itemName.ToUpper());
+                        item.AddToWorld();
+                    }
+                    catch (Exception e)
+                    {
+                        Logging.LogError($"Error receiving {itemName}.\n{e}");
+                    }
                     return;
                 }
                 else if (subcommand.ToLower() == "remove")
