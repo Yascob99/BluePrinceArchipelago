@@ -151,6 +151,7 @@ namespace BluePrinceArchipelago.Items
         public static string GetIconName(string name) {
             return name switch
             {
+                ITEM.CAR_KEYS => "Car Key Icon",
                 ITEM.CABINET_KEY_PATIO => "Cabinet Key Icon",
                 ITEM.CABINET_KEY_LAUNDRY => "Cabinet Key Icon",
                 ITEM.CABINET_KEY_TUNNEL => "Cabinet Key Icon",
