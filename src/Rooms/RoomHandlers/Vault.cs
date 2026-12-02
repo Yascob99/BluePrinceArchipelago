@@ -12,7 +12,7 @@ class Vault : RoomHandler
         {
             if (ArchipelagoOptions.UpgradeDiskSanity)
             {
-                UpgradeDiskManager.GetUpgradeDisk(ITEM.UPGRADE_DISK_VAULT).ChangeItemDropFSM(ROOM.VAULT, "State 3", "skip", "Spawn Sanctum Key 2");
+                UpgradeDiskManager.GetUpgradeDisk(ITEM.UPGRADE_DISK_VAULT).ChangeItemDropFSM(ROOM.VAULT, "State 3", "skip", "Spawn Sanctum Key");
             }
         }
     }

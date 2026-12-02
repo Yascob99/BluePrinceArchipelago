@@ -486,23 +486,23 @@ namespace BluePrinceArchipelago.Items
             return diskName.Replace("LADYSHIPS", "LADYSHIP\'s").Replace("AND ", "& ").Replace("FOUNDATION", "THE FOUNDATION");
         }
 
-        private static GameObject GetItemDropObject(string location)
+        private static GameObject GetItemDropObject(string location, GameObject roomInstance)
         {
             return location switch
             {
-                ROOM.ARCHIVES => ModRoomManager.GetRoomInstance(ROOM.ARCHIVES).transform.Find("_GAMEPLAY").Find("Hero Filing Cabinet").Find("Draw 04").Find("Draw 04").Find("1").gameObject,
-                ROOM.TRADING_POST => ModRoomManager.GetRoomInstance(ROOM.TRADING_POST).transform.Find("_CULLABLE/_Non Static/AFTER EXPLOSION/2").gameObject,
-                ROOM.TOMB => ModRoomManager.GetRoomInstance(ROOM.TOMB).transform.Find("_CULLABLE/_GAMEPLAY/Sliding Wall A Anchor/Gold Pay Off/3").gameObject,
-                ROOM.COMMISSARY => ModRoomManager.GetRoomInstance(ROOM.COMMISSARY).transform.Find("_GAMEPLAY/ITEMS FOR SALE").gameObject,
+                ROOM.ARCHIVES => roomInstance.transform.Find("_GAMEPLAY/Hero Filing Cabinet/Draw 04/INTERIOR 4/1").gameObject,
+                ROOM.TRADING_POST => roomInstance.transform.Find("_CULLABLE/_Non Static/AFTER EXPLOSION/2").gameObject,
+                ROOM.TOMB => roomInstance.transform.Find("_CULLABLE/_GAMEPLAY/Sliding Wall A Anchor/Gold Pay Off/3").gameObject,
+                ROOM.COMMISSARY => roomInstance.transform.Find("_GAMEPLAY/ITEMS FOR SALE").gameObject,
                 ROOM.THE_FOUNDATION => GameObject.Find("UNDERGROUND").transform.Find("Below Foundation (Cullable)").Find("Below Foundation - Prefab").Find("_GAMEPLAY").Find("5").gameObject,
-                ROOM.FREEZER => ModRoomManager.GetRoomInstance(ROOM.FREEZER).transform.Find("_GAMEPLAY/ICE DOORS/Door 20/6").gameObject,
-                ROOM.GARAGE => ModRoomManager.GetRoomInstance(ROOM.GARAGE).transform.Find("_GAMEPLAY/TrunkSpawn/1 Spawn/7").gameObject,
-                ROOM.LOST_AND_FOUND => ModRoomManager.GetRoomInstance(ROOM.LOST_AND_FOUND).transform.Find("_GAMEPLAY/9").gameObject,
-                ROOM.HER_LADYSHIPS_CHAMBER => ModRoomManager.GetRoomInstance(ROOM.HER_LADYSHIPS_CHAMBER).transform.Find("_GAMEPLAY/_Pickup Items/10").gameObject,
-                ROOM.MECHANARIUM => ModRoomManager.GetRoomInstance(ROOM.MECHANARIUM).transform.Find("_GAMEPLAY/11").gameObject,
-                ROOM.MORNING_ROOM => ModRoomManager.GetRoomInstance(ROOM.MORNING_ROOM).transform.Find("_GAMEPLAY/_Pickup Items/12").gameObject,
-                ROOM.OFFICE => ModRoomManager.GetRoomInstance(ROOM.OFFICE).transform.Find("_GAMEPLAY/_Pickup Items/13").gameObject,
-                ROOM.VAULT => ModRoomManager.GetRoomInstance(ROOM.VAULT).transform.Find("_GAMEPLAY").Find("/Lockers/").Find("Locker 304").Find("304 Spwn").Find("15").gameObject,
+                ROOM.FREEZER => roomInstance.transform.Find("_GAMEPLAY/ICE DOORS/Door 20/6").gameObject,
+                ROOM.GARAGE => roomInstance.transform.Find("_GAMEPLAY/TrunkSpawn/1 Spawn/7").gameObject,
+                ROOM.LOST_AND_FOUND => roomInstance.transform.Find("_GAMEPLAY/9").gameObject,
+                ROOM.HER_LADYSHIPS_CHAMBER => roomInstance.transform.Find("_GAMEPLAY/_Pickup Items/10").gameObject,
+                ROOM.MECHANARIUM => roomInstance.transform.Find("_GAMEPLAY/11").gameObject,
+                ROOM.MORNING_ROOM => roomInstance.transform.Find("_GAMEPLAY/_Pickup Items/12").gameObject,
+                ROOM.OFFICE => roomInstance.transform.Find("_GAMEPLAY/_Pickup Items/13").gameObject,
+                ROOM.VAULT => roomInstance.transform.Find("_GAMEPLAY").Find("Lockers").Find("Locker 304").Find("304 Spwn").Find("15").gameObject,
                 ROOM.ABANDONED_MINE => GameObjectExtensions.FindInHierarchy("UNDERGROUND/Candle Room/_CULLABLE - candle room/_GAMEPLAY/Mine Joint Pillar/16"),
                 _ => null,
             };
@@ -517,16 +517,24 @@ namespace BluePrinceArchipelago.Items
         /// <param name="toState">The name of the final state.</param>
         public void ChangeItemDropFSM(string location, string checkState, string transition, string toState)
         {
-
+            GameObject itemDropObject = null;
+            GameObject roomInstance = null;
             try
             {
-                GameObject itemDropObject = GetItemDropObject(location);
+               
+                if (location != ROOM.FOUNDATION && location != ROOM.ABANDONED_MINE)
+                {
+                    roomInstance = ModRoomManager.GetRoomInstance(location);
+                }
+                itemDropObject = GetItemDropObject(location, roomInstance);
                 ChangeItemDropFSM(itemDropObject, checkState, transition, toState);
+
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                Logging.LogError("Error: Unable to Get Room Instance when attempting to change upgrade disk drop logic.", "UpgradeDisks");
+                Logging.LogError($"Error: Unable get Upgrade Disk Drop object or failure changing FSM.\n{ex.Message}", "UpgradeDisks");
             }
+            
         }
 
         public void ChangeItemDropFSM(GameObject itemDropObject, string checkState, string transition, string toState)
