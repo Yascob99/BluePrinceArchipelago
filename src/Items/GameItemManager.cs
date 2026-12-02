@@ -132,8 +132,7 @@ namespace BluePrinceArchipelago.Items
         {
             foreach (GameUniqueItem item in _gameUniqueItemList)
             {
-                string name = ITEM.GetGameObjectName(item.Name);
-                GameObject gameObj = GetInventoryItem(name);
+                GameObject gameObj = GetInventoryItem(item.Name);
                 if (gameObj == null)
                 {
                     gameObj = GameObjectExtensions.FindGameObject(name);
@@ -418,12 +417,13 @@ namespace BluePrinceArchipelago.Items
         /// <returns>The GameObject of the item.</returns>
         public static GameObject GetInventoryItem(string itemName)
         {
+            string objectName = ITEM.GetInventoryGameObjectName(itemName);
             for (int i = 0; i < InventoryItems.GetCount(); i++)
             {
                 GameObject invItem = InventoryItems.arrayList[i].TryCast<GameObject>();
                 if (invItem != null)
                 {
-                    if (invItem.name.Trim().ToLower() == itemName.ToLower().Trim())
+                    if (invItem.name.Trim().ToLower() == objectName.ToLower().Trim())
                     {
                         return invItem;
                     }
