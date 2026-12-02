@@ -521,10 +521,8 @@ namespace BluePrinceArchipelago.Items
                 if (location != ROOM.FOUNDATION && location != ROOM.ABANDONED_MINE)
                 {
                     roomInstance = ModRoomManager.GetRoomInstance(location);
-                    Logging.LogWarning(roomInstance == null);
                 }
                 itemDropObject = GetItemDropObject(location, roomInstance);
-                Logging.LogWarning(itemDropObject == null);
                 ChangeItemDropFSM(itemDropObject, checkState, transition, toState);
 
             }
