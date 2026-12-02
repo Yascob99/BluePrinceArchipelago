@@ -11,7 +11,7 @@ namespace BluePrinceArchipelago.Tracker
 	public static class APTrackerPresenter {
 		private const int MAX_TRUNK = 100;
         private const string LINE_BREAK = "<br>";
-        private const string INDIVIDUAL_LOCATIONS_SEPARATOR = ",     ";
+        private const string INDIVIDUAL_LOCATIONS_SEPARATOR = ", ";
         private const string SEPARATOR_BETWEEN_CATEGORY_AND_LOCATIONS = " : ";
         private const string COLOR_YELLOW = "yellow";
         private const string COLOR_RED = "red";
