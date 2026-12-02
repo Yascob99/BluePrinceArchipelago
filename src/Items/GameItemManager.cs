@@ -148,7 +148,6 @@ namespace BluePrinceArchipelago.Items
         /// <param name="name">The name of the item.</param>
         /// <returns>The name of the icon</returns>
         public static string GetIconName(string name) {
-            name = name.ToTitleCase();
             return name switch
             {
                 ITEM.CABINET_KEY_PATIO => "Cabinet Key Icon",
