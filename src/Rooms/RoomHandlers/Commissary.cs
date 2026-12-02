@@ -131,15 +131,18 @@ public class Commissary : RoomHandler
             {
                 GameObject model = itemType.GetChild(j).gameObject;
                 string itemName = GetItemNameFromCommissaryModelName(model.name);
-                GameUniqueItem item = GameItemManager.GetInstance().GetGameUniqueItem(itemName);
-                if (item == null)
+                try
+                {
+                    GameUniqueItem item = GameItemManager.GetInstance().GetGameUniqueItem(itemName);
+                    if (!item.HasBeenFound)
+                    {
+                        item.AddSwirly(model);
+                    }
+                }
+                catch
                 {
                     Logging.LogError($"Error Getting item {itemName}. No such Unique Item", COMMISSARY_LOG_TAG);
                     continue;
-                }
-                if (!item.HasBeenFound)
-                {
-                    item.AddSwirly(model);
                 }
             }
         }
