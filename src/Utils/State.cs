@@ -198,7 +198,7 @@ namespace BluePrinceArchipelago.Utils
                 {
                     UpgradeDiskData data = JsonConvert.DeserializeObject<UpgradeDiskData>(jsonData);
                     disksFound = data.FoundUpgrades;
-                    disksUsed = data.FoundUpgrades;
+                    disksUsed = data.UsedUpgrades;
                 }
                 catch (Exception ex)
                 {

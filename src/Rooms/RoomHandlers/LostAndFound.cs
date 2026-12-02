@@ -37,7 +37,6 @@ class LostAndFound : RoomHandler
                 if (ItemDropFSM != null)
                 {
                     bool found = UpgradeDiskManager.GetUpgradeDisk(ITEM.UPGRADE_DISK_LOST_AND_FOUND).Found;
-                    Logging.LogWarning(found);
                     FsmBool CanSpawnDisk = ItemDropFSM.GetBoolVariable("CanSpawnDisk");
                     CanSpawnDisk.Value = found;
                     ItemDropFSM.GetState("UPGRADE CHECK").GetFirstActionOfType<BoolTest>().boolVariable = CanSpawnDisk;
@@ -56,6 +55,7 @@ class LostAndFound : RoomHandler
                     //    ItemDropFSM.GetState("State 2").ReplaceAction(CheckFound, 4);
                     //    return;
                     //}
+                    return;
                 }
                 Logging.LogWarning("Error changing Lost and Found Upgrade disk spawn logic. Couldn't get Item Drop FSM.");
                 return;

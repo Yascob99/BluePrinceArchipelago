@@ -11,6 +11,7 @@ using Il2Cpp;
 using Il2CppHutongGames.PlayMaker;
 using Il2CppHutongGames.PlayMaker.Actions;
 using BluePrinceArchipelago.Items;
+using BluePrinceArchipelago.Rooms.RoomHandlers;
 #endif
 
 namespace BluePrinceArchipelago.Triggers
@@ -89,7 +90,15 @@ namespace BluePrinceArchipelago.Triggers
 
         private static void AddItemCodeCompleteHook(ModRoom room) {
             GameObject roomGameObject = ModRoomManager.GetRoomInstance(room.Name.ToTitleCase());
-            List<GameObject> ItemDropGOs = roomGameObject.FindChildGameObjectsRecursive("_Pickup Items", true);
+            List<GameObject> ItemDropGOs = [];
+            if (room.Name.ToTitleCase() == "Mechanarium")
+            {
+                ItemDropGOs = roomGameObject.FindChildGameObjectsRecursive("Pickup Items", true);
+            }
+            else
+            {
+                ItemDropGOs = roomGameObject.FindChildGameObjectsRecursive("_Pickup Items", true);
+            }
             bool success = false;
             foreach (GameObject go in ItemDropGOs) {
                 PlayMakerFSM FSM;

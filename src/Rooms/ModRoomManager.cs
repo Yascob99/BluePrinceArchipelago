@@ -1059,10 +1059,10 @@ namespace BluePrinceArchipelago.Rooms
         /// <param name="roomInstanceName">The Name of the Room Instance to get.</param>
         /// <returns>The GameObject of the found room instance. Null if not found.</returns>
         public static GameObject GetRoomInstance(string roomInstanceName) {
-            if (roomInstanceName.Contains("MAID")) {
+            if (roomInstanceName.Contains("Maid")) {
                 roomInstanceName = "Maids Chamber";
             }
-            if (roomInstanceName.Contains("LADYSHIP"))
+            if (roomInstanceName.Contains("Ladyship"))
             {
                 roomInstanceName = "Her Ladyships Chamber";
             }
