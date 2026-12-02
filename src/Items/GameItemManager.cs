@@ -132,7 +132,8 @@ namespace BluePrinceArchipelago.Items
         {
             foreach (GameUniqueItem item in _gameUniqueItemList)
             {
-                GameObject gameObj = GetInventoryItem(item.Name);
+                string name = item.Name;
+                GameObject gameObj = GetInventoryItem(name);
                 if (gameObj == null)
                 {
                     gameObj = GameObjectExtensions.FindGameObject(name);
@@ -162,7 +163,7 @@ namespace BluePrinceArchipelago.Items
                 ITEM.VAULT_KEY_233 => "Vault Key 233 icon",
                 ITEM.VAULT_KEY_304 => "Vault Key 304 icon",
                 ITEM.VAULT_KEY_370 => "Vault Key 370 icon",
-                _ => name + " Icon",
+                _ => name.ToTitleCase() + " Icon",
             };
         }
 
