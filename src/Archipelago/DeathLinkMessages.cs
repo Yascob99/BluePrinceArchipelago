@@ -30,7 +30,7 @@ namespace BluePrinceArchipelago.Archipelago
             {"Catacombs", ["{0} fell into an open coffin.", "What did {0} expect in the Catacombs?"]},
             {"Chamber of Mirrors", ["{0} trapped themself in the Chamber of Mirrors.", "{0} did not break the glass in case of emergency."]},
             {"Chapel", ["{0} couldn't afford to pay their tithes.", "{0} was caught taking from the alms."]},
-            {"Classroom", ["{0} wisely chose death over the Final Exam."]}, //TODO Potentially add grade detection for: "{0} is not smarter than a __th grader."
+            {"Classroom", ["{0} wisely chose death over the Final Exam.", "{0} is not smarter than a{1}."]},
             {"Clock Tower", ["{0} took a shortcut down the spiral staircase."]},
             {"Cloister", ["{0} shut themselves away in the Cloister.", "{0} is the new statue of the Cloister."]},
             {"Cloister of Dauja", ["In the sky, you see {0}'s dying light."]},
@@ -89,7 +89,7 @@ namespace BluePrinceArchipelago.Archipelago
             {"Laboratory", ["{0} experimented with ending the day in the Laboratory.", "Each time {0} receives a deathlink, they must call it a day.", "{0} Iodine Tin Oxygen Nobelium Phosphorus Erbium Astatine Iodine Oxygen Nitrogen Aluminum."]},
             {"Laundry Room", ["{0} swapped ALL of their steps with ALL of their IQ.", "{0} lost a sock in the washing machine."]},
             {"Lavatory", ["{0} spent the entire day searching for the Secret of the Lavatory.", "{0} went to the wrong throne."]},
-            {"Library", ["{0} was removed from the estate for talking in the Library.", "{0} forgot to pay their overdue fees."]},
+            {"Library", ["{0} was removed from the estate for talking in the Library.", "{0} forgot to pay their overdue fees.", "{0} tended a rose vine."]},
             {"Locker Room", ["{0} was stuffed in a locker.", "{0} lost the key to their locker."]},
             {"Locksmith", ["{0} got locked in the Locksmith.", "{0} couldn't find the key to their heart."]},
             {"Lost & Found", ["{0} was lost but not found.", "{0} needed an investor."]},
@@ -134,7 +134,7 @@ namespace BluePrinceArchipelago.Archipelago
             {"Servant's Spare Quarters", ["{0} found out all the spare keys were unlabelled."]},
             {"Shelter", ["{0} is hiding out in the Shelter.", "{0} mistakenly thought they would be sheltered from death."]},
             {"Showroom", ["{0} didn't get their inheritance in time.", "{0} went bankrupt attempting to purchase the Trophy of Wealth."]},
-            {"Shrine", ["{0} completed their pilgrimage.", "{0} did not have Blessing of the High Roller.", "{0} thought Blessing of the General was useful."]},
+            {"Shrine", ["{0} didn't think twice before proceeding...", "{0} did not have Blessing of the High Roller.", "{0} thought Blessing of the General was useful."]},
             {"Solarium", ["{0} got sunburned in the Solarium."]},
             {"Spare Bedroom", ["{0} forgot that the Spare Bedroom doesn't give any steps."]},
             {"Spare Foyer", ["{0} forgot that the Spare Foyer doesn't have any busts."]},
@@ -187,14 +187,12 @@ namespace BluePrinceArchipelago.Archipelago
             {"Boudoir", ["{0} went to bed early for Christmas."]},
             {"Clock Tower", ["At the Sacred Hour, the bells tolled for {0}.", "{0} is still waiting for the Sacred Hour."]},
             {"Inner Sanctum", ["{0} failed under a Rogue Moon."]},
-            {"Library", ["{0} tended a rose vine."]},
             {"Mechanarium", ["{0} has opened their last door of eight."]},
             {"Observatory", ["{0} tried to add another word to the Spiral of Stars."]},
             {"Room 46", ["{0} fell down and broke their crown."]},
             {"Room 8", ["{0} failed to properly ruminate in Room 8."]},
-            {"Shrine", ["{0} didn't think twice before proceeding..."]},
             {"Study", ["Queen to D8. Checkmate, {0}."]},
-            {"The Precipice", ["{0} got checkmated in The Precipice."]}, //TODO get Chess type: "{0} forgot they needed a [knight/bishop/rook]."
+            {"The Precipice", ["{0} got checkmated in The Precipice.", "{0} forgot {1}."]},
         };
         public static Dictionary<string, string[]> DeathLinkMsgDict { get; private set; } = new Dictionary<string, string[]>();
 
