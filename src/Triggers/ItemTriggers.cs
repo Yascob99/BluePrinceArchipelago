@@ -11,7 +11,6 @@ using Il2CppHutongGames.PlayMaker;
 using Il2CppHutongGames.PlayMaker.Actions;
 #endif
 using System;
-using System.Linq;
 using UnityEngine;
 
 namespace BluePrinceArchipelago.Triggers
@@ -72,9 +71,16 @@ namespace BluePrinceArchipelago.Triggers
             }
             if (obj.name.ToUpper().Trim().Contains("UPGRADE DISK"))
             {
-                string CurrentRoom = GameObject.Find("__SYSTEM/HUD/Room Text").GetComponent<PlayMakerFSM>().GetStringVariable("Current Room").Value;
-                CurrentRoom = CurrentRoom.ToUpper().Replace("'", "").Replace("POST", "POST DYNAMITE"); // HLC, TP Dynamite
-                UpgradeDiskManager.GetUpgradeDiskByRoomName(CurrentRoom).OnSpawn(spawnedObj);
+                try
+                {
+                    int upgradeDiskId = Int32.Parse(transformObj.name);
+                    Logging.LogWarning($"tranform name: {transformObj.name}; transform int: {upgradeDiskId}", "debug");
+                    UpgradeDiskManager.GetUpgradeDisk(upgradeDiskId).OnSpawn(spawnedObj);
+                }
+                catch
+                {
+                    Logging.LogError($"Could not parse the string: '{transformObj.name}' into an upgrade disk ID");
+                }
             }
             // Check for trunk spawn, and track it.
             if (obj.name.ToLower().Trim().Contains("trunk") && ModInstance.TrunkManager.CheckingForTrunkSpawn && !ModInstance.TrunkManager.TrunkSpawned)
