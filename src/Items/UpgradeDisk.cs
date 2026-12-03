@@ -583,6 +583,11 @@ namespace BluePrinceArchipelago.Items
             UpdateUpgradeDiskSaveData(false);
             if (sendLocation) 
             { 
+                if (_roomName == ROOM.TRADING_POST)
+                {
+                    ModInstance.ModEventHandler.OnUgradeDiskFound(_upgradeDiskName);
+                    return;
+                }
                 ModInstance.ModEventHandler.OnUgradeDiskFound(_roomName);
             }
         }
