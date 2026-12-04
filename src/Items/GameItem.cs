@@ -46,8 +46,7 @@ namespace BluePrinceArchipelago.Items
         /// </summary>
         internal void NotInMultiworld()
         {
-            _archipelagoUnlocked = true;
-            _hasBeenFound = true;
+            ArchipelagoUnlocked();
         }
     }
 }

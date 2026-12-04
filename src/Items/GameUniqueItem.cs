@@ -130,7 +130,7 @@ namespace BluePrinceArchipelago.Items
             }
 
             // If item has been found and is not unlocked, remove it from the pool. Otherwise Vanilla behavior.
-            if (HasBeenFound && !_archipelagoUnlocked)
+            if (_hasBeenFound && !_archipelagoUnlocked)
             {
                 //TODO Duplication
                 if (GameItemManager.PreSpawn.Contains(_inventoryGameObject))
@@ -288,38 +288,59 @@ namespace BluePrinceArchipelago.Items
 
         public void ReplaceUniqueItemWithArchipelagoItem()
         {
-            // If the item has not been found yet.
-            if (!_hasBeenFound && !_archipelagoUnlocked)
+            ChangePickUpAction();
+            if (!_hasBeenFound)
             {
-                if (_name == ITEM.MICROCHIP_SMALL)
-                {
-                    FsmState state1 = ModInstance.GlobalManager.GetState("Microchip Pickup");
-                    FsmState state2 = ModInstance.GlobalManager.GetState("Microchip Pickup 4");
-                    state1.DisableActionsOfType<ArrayListAdd>();
-                    state1.AddAction(CustomFsmMethodManager.GetCallMethod(CustomFsmMethodManager.GetItemPickedUpMethodName(_name)));
-                    state2.DisableActionsOfType<ArrayListAdd>();
-                    state2.AddAction(CustomFsmMethodManager.GetCallMethod(CustomFsmMethodManager.GetItemPickedUpMethodName(_name)));
-                }
-                else
-                {
-                    FsmState state = GameItemManager.GetPickupState(_name);
-                    if (state != null)
-                    {
-                        state.DisableActionsOfType<ArrayListAdd>();
-                        state.AddAction(CustomFsmMethodManager.GetCallMethod(CustomFsmMethodManager.GetItemPickedUpMethodName(_name)));
-                    }
-                }
-                GameObject spawnObj = FindSpawnObject() ?? _inventoryGameObject;
-                AddSwirly(spawnObj);
+                AddSwirlyOnSpawnedItem();
+                return;
             }
-            else
+            if (_isPersistent)
             {
-                if (_isPersistent)
-                {
-                    RemoveUniqueItemAPSwirly();
-                }
+                RemoveUniqueItemAPSwirly();
             }
         }
+
+        private void AddSwirlyOnSpawnedItem()
+        {
+            GameObject spawnObj = FindSpawnObject() ?? _inventoryGameObject;
+            AddSwirly(spawnObj);
+        }
+
+        private void ChangePickUpAction()
+        {
+            if (_archipelagoUnlocked && _hasBeenFound)
+            {
+                return; //Vanilla behavior
+            }
+            if (_name == ITEM.MICROCHIP_SMALL)
+            {
+                FsmState state1 = ModInstance.GlobalManager.GetState("Microchip Pickup");
+                FsmState state2 = ModInstance.GlobalManager.GetState("Microchip Pickup 4");
+                AlterPickUpBehavior(state1);
+                AlterPickUpBehavior(state2);
+                return;
+            }
+            FsmState state = GameItemManager.GetPickupState(_name);
+            AlterPickUpBehavior(state);
+        }
+
+        private void AlterPickUpBehavior(FsmState pickUpState)
+        {
+            if (pickUpState == null)
+            {
+                Logging.LogError($"Pick up state is null for unique item {_name}");
+                return;
+            }
+            if (!_archipelagoUnlocked)
+            {
+                pickUpState.DisableActionsOfType<ArrayListAdd>();
+            }
+            if (!_hasBeenFound)
+            {
+                pickUpState.AddAction(CustomFsmMethodManager.GetCallMethod(CustomFsmMethodManager.GetItemPickedUpMethodName(_name)));
+            }
+        }
+
 
         /// <summary>
         ///     Replaces an AP Item's notification with the appropriate item data and the UI model with the AP model.
@@ -633,7 +654,7 @@ namespace BluePrinceArchipelago.Items
         /// <summary>
         ///     Removes the AP Swirlies from Unique items, for use when the swirlies need to be removed mid-day.
         /// </summary>
-        public void RemoveUniqueItemAPSwirly()
+        private void RemoveUniqueItemAPSwirly()
         {
             GameObject spawnObj = FindSpawnObject();
             if (spawnObj == null)
@@ -678,5 +699,71 @@ namespace BluePrinceArchipelago.Items
         {
             _inventoryGameObject = newGameObject;
         }
+
+        private void SendLocation()
+        {
+            if (_name == ITEM.CABINET_KEY_PATIO)
+            {
+                ModInstance.QueueManager.AddLocationToQueue("First Pickup - File Cabinet Key - Patio");
+            }
+            else if (_name == ITEM.CABINET_KEY_LAUNDRY)
+            {
+                ModInstance.QueueManager.AddLocationToQueue("First Pickup - File Cabinet Key - Laundry Room");
+            }
+            else if (_name == ITEM.CABINET_KEY_TUNNEL)
+            {
+                ModInstance.QueueManager.AddLocationToQueue("First Pickup - File Cabinet Key - Tunnel Area Past Crates");
+            }
+            else
+            {
+                ModInstance.QueueManager.AddLocationToQueue($"First Pickup - {_name.ToTitleCase()}");
+            }
+        }
+
+        public void OnFirstFind()
+        {
+            if (_hasBeenFound)
+            {
+                Logging.LogWarning($"{_name} has already been found. Cancelling first pick up actions.");
+                return;
+            }
+            _hasBeenFound = true;
+            RemoveUniqueItemAPSwirly();
+            DeleteAllSwirlies();
+            SendLocation();
+        }
+
+        public void OnSpawn(GameObject spawnedObj)
+        {
+            Logging.Log($"Item Spawned: {_name}.", "Items");
+            // If the item is not already in the inventory
+            if (_archipelagoUnlocked)
+            {
+                FsmState state = GameItemManager.GetPickupState(_name);
+                if (state == null)
+                {
+                    Logging.LogError($"Could not find unique item pickup state for {_name}");
+                    return;
+                }
+                if (_name == ITEM.MICROCHIP_SMALL)
+                {
+                    FsmState state1 = ModInstance.GlobalManager.GetState("Microchip Pickup");
+                    FsmState state2 = ModInstance.GlobalManager.GetState("Microchip Pickup 4");
+                    state1.EnableActionsOfType<ArrayListAdd>();
+                    state2.EnableActionsOfType<ArrayListAdd>();
+                }
+                else
+                {
+                    state.EnableActionsOfType<ArrayListAdd>();
+                }
+            }
+            else if (_hasBeenFound)
+            {
+                // If the item has been found before but isn't unlocked, destroy the spawned object.
+                Logging.LogWarning("Despawning Item.");
+                GameObject.Destroy(spawnedObj);
+            }
+        }
+
     } 
 }

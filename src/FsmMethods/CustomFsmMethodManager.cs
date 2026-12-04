@@ -164,7 +164,7 @@ namespace BluePrinceArchipelago.FsmMethods
                 FsmObject modInstance = new FsmObject() { value = CustomFsmMethods.Instance };
                 return new CallMethod() { behaviour = modInstance, methodName = "RunCustomMethod", parameters = new Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppReferenceArray<FsmVar>([method]), everyFrame = false };
             }
-            Logging.Log($"Failed to find {methodname}", "CustomFsmMethods");
+            Logging.LogError($"Failed to find {methodname}", "CustomFsmMethods");
             return null;
         }
     }
