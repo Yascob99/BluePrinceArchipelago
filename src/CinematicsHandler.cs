@@ -9,13 +9,13 @@ using UnityEngine;
 
 public static class CinematicsHandler
 {
-    public static void SendCinematic(string eventName)
+    public static void SendCinematic(string clipNum)
     {
         var cinematicCam = GameObject.Find("VIDEO CAM");
+        string[] alzaraClips = ["First Fortune", "2nd Fortune", "Third Fortune", "Fourth Fortune", "Fifth Fortune", "Sixth Fortune"];
         if (cinematicCam != null) 
         {
-            cinematicCam.SetActive(true);
-            cinematicCam.GetComponent<PlayMakerFSM>()?.SendEvent(eventName); //Events 21-26 are Alzara 1-6, but the UI and Player are not locked
+            cinematicCam.GetComponent<PlayMakerFSM>().Fsm.SetState(alzaraClips[int.Parse(clipNum)-1]); //Plays Alzara 1-6, but the UI and Player are not locked
         }
     }
 }
