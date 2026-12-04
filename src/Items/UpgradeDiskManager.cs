@@ -49,6 +49,10 @@ namespace BluePrinceArchipelago.Items
 
         public static UpgradeDisk GetUpgradeDiskByRoomName(string roomName)
         {
+            if (roomName == ROOM.BASEMENT)
+            {
+                return GetUpgradeDisk(ITEM.UPGRADE_DISK_FOUNDATION);
+            }
             foreach (UpgradeDisk disk in _upgradeDisks.Values)
             {
                 if (disk.RoomName == roomName)
