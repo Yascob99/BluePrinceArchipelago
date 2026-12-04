@@ -24,11 +24,9 @@ namespace BluePrinceArchipelago.Items
     public class GameUniqueItem : GameItem
     {
         private readonly bool _isPrespawn;
+        private readonly bool _isPersistent = false;
 
         private readonly List<GameObject> _gameModelInstancesWithSwirly = [];
-
-        private readonly bool _isPersistent = false;
-        public bool IsPersistent { get { return _isPersistent; } }
 
         private readonly bool _isCommissary = false;
         private readonly bool _isDig = false;
@@ -124,13 +122,13 @@ namespace BluePrinceArchipelago.Items
         /// </summary>
         public void RemoveFromSpawnPoolIfFoundButNotUnlocked()
         {
-            if (_archipelagoUnlocked)
+            if (_received)
             {
                 return;
             }
 
             // If item has been found and is not unlocked, remove it from the pool. Otherwise Vanilla behavior.
-            if (_hasBeenFound && !_archipelagoUnlocked)
+            if (_found && !_received)
             {
                 //TODO Duplication
                 if (GameItemManager.PreSpawn.Contains(_inventoryGameObject))
@@ -251,7 +249,7 @@ namespace BluePrinceArchipelago.Items
 
         private void DespawnMicrochipsIfFoundButNotUnlocked()
         {
-            if (_hasBeenFound && !_archipelagoUnlocked)
+            if (_found && !_received)
             {
                 if (_name == ITEM.MICROCHIP_SMALL)
                 {
@@ -279,7 +277,7 @@ namespace BluePrinceArchipelago.Items
             }
             state.AddAction(replacedAction);
             //If the item is not unlocked, prevent it from being added to inventory.
-            if (!_archipelagoUnlocked)
+            if (!_received)
             {
                 //Disable the actions that add the item to inventory.
                 state.DisableActionsOfType<ArrayListAdd>();
@@ -289,7 +287,7 @@ namespace BluePrinceArchipelago.Items
         public void ReplaceUniqueItemWithArchipelagoItem()
         {
             ChangePickUpAction();
-            if (!_hasBeenFound)
+            if (!_found)
             {
                 AddSwirlyOnSpawnedItem();
                 return;
@@ -308,7 +306,7 @@ namespace BluePrinceArchipelago.Items
 
         private void ChangePickUpAction()
         {
-            if (_archipelagoUnlocked && _hasBeenFound)
+            if (_received && _found)
             {
                 return; //Vanilla behavior
             }
@@ -331,11 +329,11 @@ namespace BluePrinceArchipelago.Items
                 Logging.LogError($"Pick up state is null for unique item {_name}");
                 return;
             }
-            if (!_archipelagoUnlocked)
+            if (!_received)
             {
                 pickUpState.DisableActionsOfType<ArrayListAdd>();
             }
-            if (!_hasBeenFound)
+            if (!_found)
             {
                 pickUpState.AddAction(CustomFsmMethodManager.GetCallMethod(CustomFsmMethodManager.GetItemPickedUpMethodName(_name)));
             }
@@ -722,12 +720,12 @@ namespace BluePrinceArchipelago.Items
 
         public void OnFirstFind()
         {
-            if (_hasBeenFound)
+            if (_found)
             {
                 Logging.LogWarning($"{_name} has already been found. Cancelling first pick up actions.");
                 return;
             }
-            _hasBeenFound = true;
+            _found = true;
             RemoveUniqueItemAPSwirly();
             DeleteAllSwirlies();
             SendLocation();
@@ -737,7 +735,7 @@ namespace BluePrinceArchipelago.Items
         {
             Logging.Log($"Item Spawned: {_name}.", "Items");
             // If the item is not already in the inventory
-            if (_archipelagoUnlocked)
+            if (_received)
             {
                 FsmState state = GameItemManager.GetPickupState(_name);
                 if (state == null)
@@ -757,7 +755,7 @@ namespace BluePrinceArchipelago.Items
                     state.EnableActionsOfType<ArrayListAdd>();
                 }
             }
-            else if (_hasBeenFound)
+            else if (_found)
             {
                 // If the item has been found before but isn't unlocked, destroy the spawned object.
                 Logging.LogWarning("Despawning Item.");
