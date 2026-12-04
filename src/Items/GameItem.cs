@@ -34,7 +34,7 @@ namespace BluePrinceArchipelago.Items
             _inventoryGameObject = inventoryGameObject;
 		}
 
-        public void ArchipelagoUnlocked()
+        public void Received()
         {
             _received = true;
         }
@@ -44,9 +44,13 @@ namespace BluePrinceArchipelago.Items
         /// <summary>
         ///     Preserve normal behavior for the item.
         /// </summary>
-        internal void NotInMultiworld()
+        internal void NotInMultiworld(bool doesSendLocation = false)
         {
-            ArchipelagoUnlocked();
+            Received();
+            if (!doesSendLocation)
+            {
+                _found = true;
+            }
         }
     }
 }
