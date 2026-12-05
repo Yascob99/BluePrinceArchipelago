@@ -17,7 +17,6 @@ namespace BluePrinceArchipelago.Triggers
         /// </summary>
         public static void OnRoom46Goal()
         {
-            // prevent death link from triggering before the goal completion is sent
             Plugin.ArchipelagoClient.GoalCompleted();
         }
 
