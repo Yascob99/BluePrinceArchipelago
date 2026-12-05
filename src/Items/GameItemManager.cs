@@ -165,7 +165,7 @@ namespace BluePrinceArchipelago.Items
                 ITEM.VAULT_KEY_304 => "Vault Key 304 icon",
                 ITEM.VAULT_KEY_370 => "Vault Key 370 icon",
                 ITEM.LOCK_PICK_KIT => "Lock Pick Icon",
-                ITEM.KEY_OF_ARIES => "Key of Aries Icon",
+                ITEM.KEY_OF_ARIES => "Key of A Icon",
                 _ => name.ToTitleCase() + " Icon",
             };
         }
@@ -303,7 +303,6 @@ namespace BluePrinceArchipelago.Items
         /// <returns>The GameObject of the icon</returns>
         public static GameObject GetIconGameObject(string name) {
             name = GetIconName(name);
-            Logging.LogWarning($"Icon name :{name}", "debug");
             PlayMakerArrayListProxy Inventory = GameObject.Find("UI OVERLAY CAM/MENU/Blue Print /Inventory/InventoryIconMeshes").GetComponent<PlayMakerArrayListProxy>();
             for (int i=0; i < Inventory.arrayList.Count; i++)
             {
