@@ -71,7 +71,7 @@ namespace BluePrinceArchipelago.Items
             {
                 return;
             }
-            if (_archipelagoUnlocked)
+            if (_received)
             {
                 if (!_used)
                 {
