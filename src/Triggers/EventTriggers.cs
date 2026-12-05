@@ -32,6 +32,7 @@ namespace BluePrinceArchipelago.Triggers
             switch (id)
             {
                 case EventID.Room_46_reached:
+                    DeathLinkHandler.OnRoom46FirstEntered();
                     if (ArchipelagoOptions.GoalType == GoalType.option_room46)
                     {
                         GoalTriggers.OnRoom46Goal();

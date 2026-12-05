@@ -76,6 +76,7 @@ namespace BluePrinceArchipelago {
             Logging.SetLogLevel("Locations", LogLevel.Info);
             Logging.SetLogLevel("Trades", LogLevel.Info);
             Logging.SetLogLevel("Trunks", LogLevel.Info);
+            Logging.SetLogLevel("Resources", LogLevel.Info);
             //Logging.SetLogLevel("Rooms", LogLevel.Info);
             //Logging.SetLogLevel("Events", LogLevel.Info);
             Logging.SetLogLevel("StatEvents", LogLevel.Info);
