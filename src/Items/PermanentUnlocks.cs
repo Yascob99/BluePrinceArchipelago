@@ -137,10 +137,132 @@ namespace BluePrinceArchipelago.Items
         public abstract void PreventDefault();
     }
 
+    public abstract class PermanentUnlockTest(string name, List<string> prerequisiteLocations) : ArchipelagoItem(name, 1)
+    {
+        private readonly List<string> _prerequisiteLocations = prerequisiteLocations;
+        private bool _prerequisiteSatified = false;
+
+        /// <summary>
+        ///     Checks if all the prerequisites are met
+        /// </summary>
+        /// <returns></returns>
+        public bool PrerequisitesSatisfied()
+        {
+            if (_prerequisiteSatified)
+            {
+                return true;
+            }
+            foreach (string location in _prerequisiteLocations)
+            {
+                //Find Location in AP received items
+                //Check if received
+                _prerequisiteSatified = true;
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>
+        ///     Register itself to the unmet prerequisite locations for mid-run unlocks.
+        /// </summary>
+        public void RegisterUnlockToUnmetPrerequisites()
+        {
+            foreach (string location in _prerequisiteLocations)
+            {
+                if (/*location is not met*/true)
+                {
+                    //Register this object on the location.
+                }
+            }
+        }
+
+        /// <summary>
+        ///     Triggered when a prerequisite is met and the item has been unlocked. Useful for mid-run unlocks.
+        /// </summary>
+        public void OnPrerequisiteCompleted()
+        {
+            if (PrerequisitesSatisfied())
+            {
+                AddToWorld();
+            }
+        }
+
+        /// <summary>
+        ///     Run the code that prevents the default behaviour.
+        /// </summary>
+        public abstract void PreventDefault();
+
+        /// <summary>
+        ///     A function for simulating the effect of the unlock. Used when the unlock is received at the start of a day.
+        /// </summary>
+        public abstract void ApplyEffects();
+
+        /// <summary>
+        ///     Concrete Add to world behavior. Prerequisites already checked.
+        /// </summary>
+        public abstract void AddToWorldHook();
+
+        public override void AddToWorld()
+        {
+            if (!PrerequisitesSatisfied())
+            {
+                RegisterUnlockToUnmetPrerequisites();
+                PreventDefault();
+                return;
+            }
+            AddToWorldHook();
+        }
+    }
+
     /// <summary>
     ///     The Apple Orchard PermanentUnlock.
     /// </summary>
-    public class AppleOrchard:PermanentUnlock
+    public class AppleOrchardTest(string name, List<string> prerequisiteLocations = null) : PermanentUnlockTest(name, prerequisiteLocations)
+    {
+        public override void AddToWorldHook()
+        {
+            PlayMakerFSM appleOrchard = GameObject.Find("TERRAIN/EAST SECTOR/_CAMPSITE/CAMPSITE SOUTH CULL/Orchard Gameplay/Orchard Gate/Letters Click Code (1)")?.GetComponent<PlayMakerFSM>();
+            appleOrchard.GetState("State 4")?.EnableActionsOfType<SendEvent>();
+            PlayMakerFSM appleOrchardButton = GameObject.Find("TERRAIN/EAST SECTOR/_CAMPSITE/CAMPSITE SOUTH CULL/Orchard Gameplay/Orchard Gate/lock anchor (1)/Rotate Anchor/Orchard Lock/Lock/Button")?.GetComponent<PlayMakerFSM>();
+            appleOrchardButton.GetState("Check Code").ChangeTransition("FINISHED", "Collider's Off");
+
+            // Log the Unlock of the Apple Orchard to Stats.
+            ModInstance.StatsLogger.GetComponent<StatsLogger>().Record_Event(EventID.Orchard_Unlocked);
+            // Set the Bool in the global persistent Manager to true.
+            ModInstance.GlobalPersistentManager.GetBoolVariable("Apple Orchard Open").Value = true;
+            GameObject.Find("UI OVERLAY CAM/MENU/Blue Print /PERMANENT ADDITIONS")?.SetActive(true);
+        }
+
+        public override void PreventDefault()
+        {
+            if (_isUnlocked) //TODO : Check if Vanilla behavior applies ?? Otherwise force open !
+            {
+                return; //Vanilla Behavior
+            }
+            ModInstance.GlobalPersistentManager.GetBoolVariable("Apple Orchard Open").Value = false;
+            // Unlocks the Gate (this one seems to do it without sounds).
+            PlayMakerFSM appleOrchard = GameObject.Find("TERRAIN/EAST SECTOR/_CAMPSITE/CAMPSITE SOUTH CULL/Orchard Gameplay/Orchard Gate/Letters Click Code (1)")?.GetComponent<PlayMakerFSM>();
+            PlayMakerFSM appleOrchardButton = GameObject.Find("TERRAIN/EAST SECTOR/_CAMPSITE/CAMPSITE SOUTH CULL/Orchard Gameplay/Orchard Gate/lock anchor (1)/Rotate Anchor/Orchard Lock/Lock/Button")?.GetComponent<PlayMakerFSM>();
+            appleOrchardButton.GetState("Check Code").RemoveTransition("FINISHED");
+            appleOrchardButton.GetState("Check Code").AddTransition("FINISHED", "Won't Open");
+            appleOrchard.GetState("State 4")?.DisableActionsOfType<SendEvent>();
+            appleOrchard.GetState("State 4")?.AddAction(CustomFsmMethodManager.GetCallMethod("AppleOrchardUnlock"));
+        }
+
+        /// <summary>
+        ///     A function for simulating the effect of the unlock. Used when the unlock is received at the start of a day.
+        /// </summary>
+        public override void ApplyEffects()
+        {
+            ResourceManager.AdjustSteps(20);
+        }
+
+    }
+
+    /// <summary>
+    ///     The Apple Orchard PermanentUnlock.
+    /// </summary>
+    public class AppleOrchard : PermanentUnlock
     {
         // Override the Name
         public override string Name { get; set; } = "Apple Orchard";
