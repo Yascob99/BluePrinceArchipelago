@@ -46,12 +46,6 @@ namespace BluePrinceArchipelago.Items
             get { return _roomName; }
         }
 
-        public bool Found
-        {
-            get { return _found; }
-            set { UpgradeDiskFound(false); }
-        }
-
         public UpgradeDisk(string name) : base(name, GameObject.Find("__SYSTEM/Upgrade Disks"))
         {
             _upgradeDiskName = name.Replace("UPGRADE DISK ", "");
