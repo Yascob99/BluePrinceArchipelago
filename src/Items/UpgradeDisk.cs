@@ -35,7 +35,6 @@ namespace BluePrinceArchipelago.Items
         private readonly string _roomName;
         private readonly string _usedVariableName;
         private bool _used = false;
-        private bool _found = false;
 
         public int Id 
         {
@@ -590,6 +589,11 @@ namespace BluePrinceArchipelago.Items
                 }
                 ModInstance.ModEventHandler.OnUgradeDiskFound(_roomName);
             }
+        }
+
+        protected override void OnFindHook()
+        {
+            UpgradeDiskFound(false);
         }
 
         private void UpgradeDiskUsed()
