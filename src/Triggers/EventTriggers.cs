@@ -7,9 +7,13 @@ using UnityEngine;
 using BluePrinceArchipelago.UI;
 using BluePrinceArchipelago.Resources;
 
-
+#if Bep
+using TMPro;
+#endif
 #if ML
 using Il2Cpp;
+using Il2CppTMPro;
+using MelonLoader;
 #endif
 
 namespace BluePrinceArchipelago.Triggers
@@ -87,6 +91,15 @@ namespace BluePrinceArchipelago.Triggers
                 case EventID.Basement_Puzzle_Solved:
                     ModEventHandler.OnOtherLocation("Open Basement to Reservoir Door", "Solve Basement Puzzle");
                     break;
+                case EventID.Basement_Door_Unlocked:
+                    string currentRoom = GameObject.Find("__SYSTEM/HUD/Room Text")?.GetComponent<TextMeshPro>()?.text ?? "";
+                    if (currentRoom == "The Foundation" || currentRoom == "Basement") ModEventHandler.OnUnlockBasementDoor("The Foundation");
+                    if (currentRoom == "Reservoir" || currentRoom == "Well") ModEventHandler.OnUnlockBasementDoor("The Well");
+                    if (currentRoom == "The Grounds" || currentRoom == "Unknown") ModEventHandler.OnUnlockBasementDoor("Tunnel Area");
+                    break;
+                case EventID.Garage_Opened:
+                    //TODO possibly handle Garage opening as a separate puzzle check so that gate can be unlocked with just west gate path sent
+                    break;
                 case EventID.Gas_Orchard:
                     ModEventHandler.OnGasValveTurned("Orchard");
                     break;
@@ -100,7 +113,7 @@ namespace BluePrinceArchipelago.Triggers
                     ModEventHandler.OnGasValveTurned("Schoolhouse");
                     break;
                 case EventID.Basement_Wall_Knocked:
-                    ModEventHandler.OnWallBreak("Basement to Sealed");
+                    ModEventHandler.OnWallBreak("Basement to Sealed Entrance");
                     break;
                 case EventID.Secret_Garden_Knocked:
                     ModEventHandler.OnWallBreak("Secret Garden");
@@ -256,11 +269,6 @@ namespace BluePrinceArchipelago.Triggers
         /// </summary>
         public static void OnAllowanceEnvelopePickedUp() {
             ArchipelagoItemManager.GivePermanentItems();
-        }
-
-        public static void OnBasementDoorOpened(string location)
-        {
-            ModInstance.ModEventHandler.OnUnlockBasementDoor(location);
         }
 
         public static void OnEntranceHallVaseBroken(string location)
