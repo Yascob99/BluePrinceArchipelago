@@ -342,6 +342,9 @@ namespace BluePrinceArchipelago.Resources
                 Fix();
                 return;
             }
+            SetOldStepCount(GetStepCount());
+            SetOldStepsToCompare(GetOldStepCount());
+            SetStepCount(targetSteps);
             RunUpdater();
             int steps = GetStepCount();
             if (steps < 20) {
