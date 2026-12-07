@@ -19,32 +19,33 @@ namespace BluePrinceArchipelago.Archipelago;
 /// </summary>
 public static class ArchipelagoConsole
 {
-    public static bool Hidden = true;
-    public static bool ShowOnlyRelevantMessages = true;
+    private static bool _hidden = true;
+    private static bool _hideall = true;
+    private static bool _showOnlyRelevantMessages = true;
 
-    private static List<string> logLines = new();
-    private static Vector2 scrollView;
-    private static Rect window;
-    private static Rect scroll;
-    private static Rect text;
-    private static Rect hideShowButton;
+    private static List<string> _logLines = new();
+    private static Vector2 _scrollView;
+    private static Rect _window;
+    private static Rect _scroll;
+    private static Rect _text;
+    private static Rect _hideShowButton;
 
-    private static GUIStyle textStyle = new();
-    private static string scrollText = "";
-    private static string previousScrollText = "";
-    private static int previousStart = 0;
-    private static int previousEnd = 0;
-    private static float lastUpdateTime = Time.time;
-    private const float HideTimeout = 15f;
-    private const int MaxLogLines = 5000;
-
-    private static string CommandText = "/help";
-    private static Rect CommandTextRect;
-    private static Rect SendCommandButton;
-    private static List<string> PreviousCommands = [];
-    private static int PreviousCommandPointer = -1;
-    private static List<string> TextFieldNames = ["URI", "SlotName", "Password", "CommandText"];
-    private static bool _AreYouSure = false;
+    private static GUIStyle _textStyle = new();
+    private static string _scrollText = "";
+    private static string _previousScrollText = "";
+    private static int _previousStart = 0;
+    private static int _previousEnd = 0;
+    private static float _lastUpdateTime = Time.time;
+    private const float _hideTimeout = 15f;
+    private const int _maxLogLines = 5000;
+    private static List<string> filters = new List<string>();
+    private static string _commandText = "/help";
+    private static Rect _commandTextRect;
+    private static Rect _sendCommandButton;
+    private static List<string> _previousCommands = [];
+    private static int _previousCommandPointer = -1;
+    private static List<string> _textFieldNames = ["URI", "SlotName", "Password", "CommandText"];
+    private static bool _areYouSure = false;
 
     /// <summary>
     ///     Unity Monobehaviour Awake()
@@ -65,7 +66,18 @@ public static class ArchipelagoConsole
     {
         if (string.IsNullOrWhiteSpace(message)) return;
 
-        //Handle multiline messages.
+        List<string> filters = [];
+        if (message.Contains(ArchipelagoClient.ServerData.SlotName)){
+            Logging.Log(message, logTag);
+            filters.Add("Player");
+        }
+        if (isServerMessage)
+        {
+            filters.Add("Server");
+        }
+        else {
+            filters.Add("Local");
+        }
         // Log any relevant messages to the archipelago console;
         if (IsRelevantMessage(message))
         {
@@ -75,15 +87,15 @@ public static class ArchipelagoConsole
         {
             foreach (string submessage in message.Split("\n"))
             {
-                logLines.Add(submessage);
+                _logLines.Add(submessage);
             }
-            lastUpdateTime = Time.time;
+            _lastUpdateTime = Time.time;
             UpdateWindow();
         }
         else
         {
-            logLines.Add(message);
-            lastUpdateTime = Time.time;
+            _logLines.Add(message);
+            _lastUpdateTime = Time.time;
             UpdateWindow();
         }
     }
@@ -95,8 +107,8 @@ public static class ArchipelagoConsole
     /// <returns>Returns true if the message should be logged. False Otherwise.</returns>
     private static bool IsRelevantMessage(string message)
     {
-        if (!ShowOnlyRelevantMessages) return true;
-        if (message.Contains(ArchipelagoClient.ServerData.SlotName) || message.Contains("[Server]") || message.Contains("You can't afford the hint")) return true;
+        if (!_showOnlyRelevantMessages) return true;
+        if (message.Contains("[Server]") || message.Contains("You can't afford the hint")) return true;
         return false;
     }
 
@@ -108,63 +120,72 @@ public static class ArchipelagoConsole
         Event e = Event.current;
         //Shows the Input Window
 #if Bep
-        if (Hidden && Input.GetKeyInt(BepInEx.Unity.IL2CPP.UnityEngine.KeyCode.Slash))
+        if (_hidden && Input.GetKeyInt(BepInEx.Unity.IL2CPP.UnityEngine.KeyCode.Slash))
         {
-            Hidden = !Hidden;
+            _hidden = !_hidden;
             UpdateWindow();
         }
-        if (!Hidden && Input.GetKeyInt(BepInEx.Unity.IL2CPP.UnityEngine.KeyCode.Escape))
+        if (!_hidden && Input.GetKeyInt(BepInEx.Unity.IL2CPP.UnityEngine.KeyCode.Escape))
         {
-            Hidden = !Hidden;
+            _hidden = !_hidden;
+            UpdateWindow();
+        }
+        if (Input.GetKeyInt(BepInEx.Unity.IL2CPP.UnityEngine.KeyCode.F7)) {
+            _hideall = !_hideall;
             UpdateWindow();
         }
 #endif
 #if ML
-    if (Hidden && Input.GetKeyInt(UnityEngine.KeyCode.Slash))
+    if (_hidden && Input.GetKeyInt(UnityEngine.KeyCode.Slash))
         {
-            Hidden = !Hidden;
+            _hidden = !_hidden;
             UpdateWindow();
         }
-        if (!Hidden && Input.GetKeyInt(UnityEngine.KeyCode.Escape))
+        if (!_hidden && Input.GetKeyInt(UnityEngine.KeyCode.Escape))
         {
-            Hidden = !Hidden;
+            _hidden = !_hidden;
+            UpdateWindow();
+        }
+        if (Input.GetKeyInt(UnityEngine.KeyCode.F7))
+        {
+            _hideall = !_hideall;
             UpdateWindow();
         }
 #endif
-        if (!Hidden && e.type == EventType.KeyDown)
+        if (!_hidden && e.type == EventType.KeyDown)
         {
             if (e.keyCode == UnityEngine.KeyCode.UpArrow)
             {
-                if (PreviousCommandPointer > 0)
+                if (_previousCommandPointer > 0)
                 {
-                    CommandText = PreviousCommands[PreviousCommandPointer];
-                    PreviousCommandPointer--;
+                    _commandText = _previousCommands[_previousCommandPointer];
+                    _previousCommandPointer--;
                 }
                 else
                 {
-                    PreviousCommandPointer = PreviousCommands.Count - 1;
+                    _previousCommandPointer = _previousCommands.Count - 1;
 
                 }
             }
         }
-
-        if (!Hidden || Time.time - lastUpdateTime < HideTimeout)
+        // Don't draw anything if hideall is on.
+        if (_hideall) return;
+        if (!_hidden || Time.time - _lastUpdateTime < _hideTimeout)
         {
-            scrollView = GUI.BeginScrollView(window, scrollView, scroll);
-            GUI.Box(text, "");
-            GUI.Box(text, scrollText, textStyle);
+            _scrollView = GUI.BeginScrollView(_window, _scrollView, _scroll);
+            GUI.Box(_text, "");
+            GUI.Box(_text, _scrollText, _textStyle);
             GUI.EndScrollView();
         }
-
-        if (GUI.Button(hideShowButton, Hidden ? "Show" : "Hide"))
+        if (GUI.Button(_hideShowButton, _hidden ? "Show" : "Hide"))
         {
-            Hidden = !Hidden;
+            _hidden = !_hidden;
             //PreviousCursorLockstate = Cursor.lockState;
             UpdateWindow();
         }
 
         // draw client/server commands entry if not hidden.
-        if (Hidden) {
+        if (_hidden) {
             //When the console is hidden make sure keyboard controls are selectable.
             ToggleKeyboardInput(false);
             return;
@@ -219,18 +240,18 @@ public static class ArchipelagoConsole
                 State.UpdateServerDetails(connData);
                 Plugin.ArchipelagoClient.Connect();
             }
-            if (_AreYouSure)
+            if (_areYouSure)
             {
                 if (GUI.Button(new Rect(150, 240, 80, 20), "Yes"))
                 {
-                    _AreYouSure = false;
+                    _areYouSure = false;
                     State.Reset();
                     State.Initialize();
                     ArchipelagoConsole.LogMessage("Local Session Data Reset, you are good to connect to a new multiworld!");
                 }
                 if (GUI.Button(new Rect(235, 240, 80, 20), "No"))
                 {
-                    _AreYouSure = false;
+                    _areYouSure = false;
                     ArchipelagoConsole.LogMessage("Local Session Data was not reset, please load into an existing run, or reset your data to connect to a new run.");
                 }
 
@@ -239,32 +260,32 @@ public static class ArchipelagoConsole
             {
                 if (GUI.Button(new Rect(150, 240, 170, 20), "New Run Data Reset"))
                 {
-                    _AreYouSure = true;
+                    _areYouSure = true;
                     ArchipelagoConsole.LogMessage("Are You sure you want to reset your Local Session Data to start a new run?");
                 }
             }
         }
         GUI.SetNextControlName("CommandText");
-        CommandText = GUI.TextField(CommandTextRect, CommandText);
-        if (!string.IsNullOrWhiteSpace(CommandText) && (GUI.Button(SendCommandButton, "Send") || e.type == EventType.KeyDown && (e.keyCode == UnityEngine.KeyCode.Return || e.character == '\n')))
+        _commandText = GUI.TextField(_commandTextRect, _commandText);
+        if (!string.IsNullOrWhiteSpace(_commandText) && (GUI.Button(_sendCommandButton, "Send") || e.type == EventType.KeyDown && (e.keyCode == UnityEngine.KeyCode.Return || e.character == '\n')))
         {
             //local command
-            if (CommandText.Trim()[0] == '/')
+            if (_commandText.Trim()[0] == '/')
             {
-                CommandManager.RunLocalCommand(CommandText);
-                PreviousCommands.Add(CommandText);
-                CommandText = "";
-                PreviousCommandPointer = -1;
+                CommandManager.RunLocalCommand(_commandText);
+                _previousCommands.Add(_commandText);
+                _commandText = "";
+                _previousCommandPointer = -1;
             }
             else if (ArchipelagoClient.Authenticated)
             {
-                Plugin.ArchipelagoClient.SendMessage(CommandText);
-                PreviousCommands.Add(CommandText);
-                CommandText = "";
-                PreviousCommandPointer = -1;
+                Plugin.ArchipelagoClient.SendMessage(_commandText);
+                _previousCommands.Add(_commandText);
+                _commandText = "";
+                _previousCommandPointer = -1;
             }
         }
-        ToggleKeyboardInput(TextFieldNames.Contains(GUI.GetNameOfFocusedControl()));
+        ToggleKeyboardInput(_textFieldNames.Contains(GUI.GetNameOfFocusedControl()));
     }
 
     /// <summary>
@@ -292,29 +313,29 @@ public static class ArchipelagoConsole
     /// </summary>
     public static void UpdateWindow()
     {
-        scrollText = "";
-        int currentLogLines = logLines.Count;
+        _scrollText = "";
+        int currentLogLines = _logLines.Count;
         // Create a behind the scenes text form of the log that is cached;
-        int start = Math.Max(0, currentLogLines - MaxLogLines);
+        int start = Math.Max(0, currentLogLines - _maxLogLines);
         // If the scrolltext has not been initialized.
-        if (previousScrollText == "")
+        if (_previousScrollText == "")
         {
             for (var i = start; i < currentLogLines; i++)
             {
-                previousScrollText += logLines[i];
-                previousScrollText += "\n";
+                _previousScrollText += _logLines[i];
+                _previousScrollText += "\n";
             }
-            previousStart = start;
-            previousEnd = currentLogLines;
+            _previousStart = start;
+            _previousEnd = currentLogLines;
         }
         // Otherwise use the previously cached string as a basis;
         else
         {
-            string newLines = previousScrollText;
+            string newLines = _previousScrollText;
             // If the starting line has shifted, delete that many lines.
-            if (start > previousStart)
+            if (start > _previousStart)
             {
-                int linesToDelete = start - previousStart;
+                int linesToDelete = start - _previousStart;
                 int index = 0;
                 // Iterate through characters until the next newline is found, or the end is reached.
                 while (linesToDelete > 0 && index < newLines.Length)
@@ -327,92 +348,82 @@ public static class ArchipelagoConsole
                     index++;
                 }
                 // Update the new data;
-                newLines = previousScrollText.Substring(index - 1);
+                newLines = _previousScrollText.Substring(index - 1);
                 // Update the start to be the new start;
-                previousStart = start;
+                _previousStart = start;
             }
             // If a new line(s) got added, add them to the end of the cached scrolltext;
             // Cache the length in case extra lines get added while updating.
-            int lengthDiff = currentLogLines - previousEnd;
+            int lengthDiff = currentLogLines - _previousEnd;
             if (lengthDiff > 0)
             {
                 for (int i = 0; i < lengthDiff; i++)
                 {
-                    newLines += logLines[previousEnd + i];
+                    newLines += _logLines[_previousEnd + i];
                     newLines += '\n';
                 }
-                previousEnd += lengthDiff;
+                _previousEnd += lengthDiff;
             }
             // Finally set the scrollText to the new data;
-            previousScrollText = newLines;
+            _previousScrollText = newLines;
         }
-        if (Hidden)
+        if (_hidden)
         {
             if (currentLogLines > 0)
             {
-                scrollText = logLines[^1];
+                _scrollText = _logLines[^1];
             }
         }
         else
         {
-            scrollText = previousScrollText;
+            _scrollText = _previousScrollText.TrimEnd('\n');
         }
-       
+        // Set the defaults and base values
+        int height = (int)(Screen.height * 0.3f);
+        int scrollDepth = height;
         var width = (int)(Screen.width * 0.4f);
-        int height;
-        int scrollDepth;
-        if (Hidden)
-        {
-            height = (int)(Screen.height * 0.03f);
-            scrollDepth = height;
-        }
-        else
-        {
-            height = (int)(Screen.height * 0.3f);
-            if (currentLogLines < 10)
-            {
-                scrollDepth = (int)(Screen.height * 0.3f);
-            }
-            else
-            {
-                scrollDepth = (int)(Screen.height * 0.03f * currentLogLines + 1);
-            }
-        }
-
-        window = new Rect(Screen.width / 2 - width / 2, 0, width, height);
-        scroll = new Rect(0, 0, width * 0.9f, scrollDepth);
-        scrollView = new Vector2(0, scrollDepth);
-        text = new Rect(0, 0, width, scrollDepth);
-
-        textStyle.alignment = TextAnchor.LowerLeft;
-        textStyle.fontSize = (int)(Screen.height * 0.0165f);
-        textStyle.normal.textColor = Color.white;
-        textStyle.wordWrap = !Hidden;
-
+        var scrollWidth = width * 0.9f;
         var xPadding = (int)(Screen.width * 0.01f);
         var yPadding = (int)(Screen.height * 0.01f);
 
-        textStyle.padding = Hidden
+        // Set the styling
+        _textStyle.alignment = TextAnchor.LowerLeft;
+        _textStyle.fontSize = (int)(Screen.height * 0.0165f);
+        _textStyle.normal.textColor = Color.white;
+        _textStyle.wordWrap = !_hidden;
+        _textStyle.padding = _hidden
             ? new RectOffset(xPadding / 2, xPadding / 2, yPadding / 2, yPadding / 2)
             : new RectOffset(xPadding, xPadding, yPadding, yPadding);
 
+        _textStyle.padding = _hidden
+            ? new RectOffset(xPadding / 2, xPadding / 2, yPadding / 2, yPadding / 2)
+            : new RectOffset(xPadding, xPadding, yPadding, yPadding);
+
+        // If the UI is hidden, full hide it.
+        if (!_hidden)
+        {
+            float calculatedHeight = _textStyle.CalcHeight(new GUIContent(_scrollText), scrollWidth);
+
+            scrollDepth = Mathf.Max(height, Mathf.CeilToInt(calculatedHeight));
+        }
+        _window = new Rect(Screen.width / 2 - width / 2, 0, width, height);
+        _scroll = new Rect(0, 0, scrollWidth, scrollDepth);
+        _text = new Rect(0, 0, scrollWidth, scrollDepth);
+        _scrollView = new Vector2(0, Mathf.Max(0, scrollDepth - height));
+
         var buttonWidth = (int)(Screen.width * 0.12f);
         var buttonHeight = (int)(Screen.height * 0.03f);
+        _hideShowButton = new Rect(Screen.width / 2 + width / 2 + buttonWidth / 3, Screen.height * 0.004f, buttonWidth, buttonHeight);
 
-        hideShowButton = new Rect(Screen.width / 2 + width / 2 + buttonWidth / 3, Screen.height * 0.004f, buttonWidth,
-            buttonHeight);
-
-        // draw server command text field and button
-        width = (int)(Screen.width * 0.4f);
         var xPos = (int)(Screen.width / 2.0f - width / 2.0f);
         var yPos = (int)(Screen.height * 0.307f);
-        height = (int)(Screen.height * 0.022f);
+        var cmdHeight = (int)(Screen.height * 0.022f);
 
-        CommandTextRect = new Rect(xPos, yPos, width, height);
+        _commandTextRect = new Rect(xPos, yPos, width, cmdHeight);
 
-        width = (int)(Screen.width * 0.035f);
+        var sendWidth = (int)(Screen.width * 0.035f);
         yPos += (int)(Screen.height * 0.03f);
-        SendCommandButton = new Rect(xPos, yPos, width, height);
+        _sendCommandButton = new Rect(xPos, yPos, sendWidth, cmdHeight);
     }
 }
 
