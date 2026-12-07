@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Archipelago.MultiClient.Net;
 using Archipelago.MultiClient.Net.Helpers;
 using Archipelago.MultiClient.Net.Models;
+using BluePrinceArchipelago.Items;
 using BluePrinceArchipelago.Models;
 using BluePrinceArchipelago.Utils;
 namespace BluePrinceArchipelago.Archipelago;
@@ -33,13 +34,14 @@ public class ArchipelagoData (string uri = "localhost:38281", string slotName = 
     public List<List<string>> RunHistory = new();
 }
 
-public class ArchiepalagoLocationManager
+public class ArchipelagoLocationManager
 {
     private const string BLUE_PRINCE_GAME = "Blue Prince";
 
     private readonly ILocationCheckHelper _locationsHelper;
+    private readonly Dictionary<long, List<PermanentUnlockTest>> _registeredUnlocks = [];
 
-    public ArchiepalagoLocationManager(ArchipelagoSession session)
+    public ArchipelagoLocationManager(ArchipelagoSession session)
     {
         _locationsHelper = session.Locations;
     }
@@ -98,6 +100,52 @@ public class ArchiepalagoLocationManager
         return scoutResult;
     }
 
+    /// <summary>
+    ///     Sends to the server that the location has been checked.
+    /// </summary>
+    /// <param name="locationId">the id of the location to complete</param>
+    public void CheckLocation(long locationId)
+    {
+        if (_locationsHelper.AllLocationsChecked.Contains(locationId))
+        {
+            Logging.Log($"Unable to send location for {GetLocationNameFromId(locationId)}. Location has already been sent or is not being used for this seed.", "Locations");
+            return;
+        }
+        _locationsHelper.CompleteLocationChecks(locationId);
+        State.UpdateLocations(_locationsHelper.AllLocationsChecked.ToList<long>());
+        CheckForCompletedDependencies(locationId);
+    }
+
+    public void CheckLocation(string locationName)
+    {
+        long locationId = GetLocationIdFromName(locationName);
+        CheckLocation(locationId);
+    }
+
+    private void CheckForCompletedDependencies(long locationid)
+    {
+        if (_registeredUnlocks.ContainsKey(locationid))
+        {
+            foreach (PermanentUnlockTest unlock in _registeredUnlocks[locationid])
+            {
+                unlock.OnPrerequisiteCompleted();
+            }
+        }
+    }
+
+    public void RegisterUnlock(PermanentUnlockTest permanentUnlock, string locationDependency)
+    {
+
+        Logging.LogWarning($"Registering location dependency: '{locationDependency}' for '{permanentUnlock.Name}'", "DEBUG PERM");
+        long locationDependencyId = GetLocationIdFromName(locationDependency);
+        if (_registeredUnlocks.ContainsKey(locationDependencyId))
+        {
+            _registeredUnlocks[locationDependencyId].Add(permanentUnlock);
+            return;
+        }
+        _registeredUnlocks[locationDependencyId] = [permanentUnlock];
+    }
+
     private long[] GetLocationIdsFromNames(List<string> locationNames)
     {
         List<long> locationIds = [];
@@ -108,18 +156,9 @@ public class ArchiepalagoLocationManager
         return locationIds.ToArray();
     }
 
-    /// <summary>
-    ///     Sends to the server that the location has been checked.
-    /// </summary>
-    /// <param name="locationid">the id of the location to complete</param>
-    public void CheckLocation(long locationid)
+    public bool IsLocationChecked(string locationName)
     {
-        if (_locationsHelper.AllLocationsChecked.Contains(locationid))
-        {
-            Logging.Log($"Unable to send location for {GetLocationNameFromId(locationid)}. Location has already been sent or is not being used for this seed.", "Locations");
-            return;
-        }
-        _locationsHelper.CompleteLocationChecks(locationid);
-        State.UpdateLocations(_locationsHelper.AllLocationsChecked.ToList<long>());
+        long locationId = GetLocationIdFromName(locationName);
+        return _locationsHelper.AllLocationsChecked.Contains(locationId);
     }
 }

@@ -14,6 +14,7 @@ using Il2CppHutongGames.PlayMaker.Actions;
 #endif
 using System.Collections.Generic;
 using UnityEngine;
+using BluePrinceArchipelago.Archipelago;
 
 namespace BluePrinceArchipelago.Items
 {
@@ -154,12 +155,13 @@ namespace BluePrinceArchipelago.Items
             }
             foreach (string location in _prerequisiteLocations)
             {
-                //Find Location in AP received items
-                //Check if received
-                _prerequisiteSatified = true;
-                return true;
+                if (!ArchipelagoClient.LocationManager.IsLocationChecked(location))
+                {
+                    return false;
+                }
             }
-            return false;
+            _prerequisiteSatified = true;
+            return true;
         }
 
         /// <summary>
@@ -169,9 +171,9 @@ namespace BluePrinceArchipelago.Items
         {
             foreach (string location in _prerequisiteLocations)
             {
-                if (/*location is not met*/true)
+                if (!ArchipelagoClient.LocationManager.IsLocationChecked(location))
                 {
-                    //Register this object on the location.
+                    ArchipelagoClient.LocationManager.RegisterUnlock(this, location);
                 }
             }
         }
@@ -181,6 +183,7 @@ namespace BluePrinceArchipelago.Items
         /// </summary>
         public void OnPrerequisiteCompleted()
         {
+            Logging.LogWarning("Prerequisite completed, re-checking", "DEBUG PERM");
             if (PrerequisitesSatisfied())
             {
                 AddToWorld();
@@ -206,6 +209,7 @@ namespace BluePrinceArchipelago.Items
         {
             if (!PrerequisitesSatisfied())
             {
+                Logging.LogWarning("Prerequisite un-met registering", "DEBUG PERM");
                 RegisterUnlockToUnmetPrerequisites();
                 PreventDefault();
                 return;
