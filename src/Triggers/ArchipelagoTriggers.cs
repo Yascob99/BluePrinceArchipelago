@@ -63,10 +63,7 @@ namespace BluePrinceArchipelago.Triggers
                     FSMPatches.PickerOverrides();
                     FSMPatches.OuterDraftOverrides();
                 }
-                Unlocks.AttemptPrePatch(); //Apply patches to the FSMs
-                Unlocks.AppleOrchard.PreventDefault();
-                Unlocks.WestGatePath.PreventDefault();
-                Unlocks.SatelliteDish.PreventDefault();
+                ArchipelagoItemManager.OnDayStart();
                 GameItemManager.GetInstance().StartOfDay();
                 ModRoomManager.StartOfDay();
                 Plugin.ArchipelagoClient.DeathLinkHandler.KillPlayer();

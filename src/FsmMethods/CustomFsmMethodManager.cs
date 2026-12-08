@@ -22,11 +22,6 @@ namespace BluePrinceArchipelago.FsmMethods
     {
 
         public static Dictionary<string, RegisteredCustomFsmMethod> RegisteredCustomFsmMethods = new Dictionary<string, RegisteredCustomFsmMethod>() {
-            { "AppleOrchardUnlock", new AppleOrchardUnlock() },
-            { "BlackbridgeGrottoUnlock", new BlackBridgeGrottoUnlock() },
-            { "WestGatePathUnlock", new WestGatePathUnlock() },
-            { "GemstoneCavernsUnlock", new GemstoneCavernsUnlock() },
-            { "SatelliteRaised", new SatelliteRaised() },
             { "OuterDraftReroll", new OuterDraftReroll() },
             { "ItemTraded", new ItemTraded()},
             { "SundialScorched", new SundialScorched()},
