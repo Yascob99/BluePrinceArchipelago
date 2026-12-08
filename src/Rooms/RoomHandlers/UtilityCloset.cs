@@ -14,7 +14,7 @@ namespace BluePrinceArchipelago.Rooms.RoomHandlers
             RoomGameObject = roomGameObject;
         }
 
-        public override void OnAfterRoomDrafted(GameObject roomGameObject)
+        public override void OnAfterRoomDraftedHook(GameObject roomGameObject)
         {
             Unlocks.GemstoneCaverns.PreventDefault();
         }

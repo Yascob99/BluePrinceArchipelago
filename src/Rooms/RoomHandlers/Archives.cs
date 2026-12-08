@@ -5,7 +5,7 @@ namespace BluePrinceArchipelago.Rooms.RoomHandlers;
 
 class Archives: RoomHandler
 {
-    public override void OnAfterRoomDrafted(GameObject roomGameObject)
+    public override void OnAfterRoomDraftedHook(GameObject roomGameObject)
     {
         roomGameObject = ModRoomManager.GetRoomInstance("Archives");
         UpgradeDiskManager.GetUpgradeDisk(ITEM.UPGRADE_DISK_ARCHIVES).ChangeItemDropFSM(ROOM.ARCHIVES, "State", "skip", "Spawn Sanctum Key");
