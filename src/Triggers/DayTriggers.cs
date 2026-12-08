@@ -80,6 +80,7 @@ namespace BluePrinceArchipelago.Triggers
                 FSMPatches.RoomForcer();
                 FSMPatches.StaticLocationHooks();
                 FSMPatches.ZeroStepEndingHook();
+                FSMPatches.Alzara();
                 FSMPatches.TradingPostOverrides();
                 if (ArchipelagoOptions.RoomDraftSanity)
                 {

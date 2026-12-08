@@ -1034,5 +1034,21 @@ namespace BluePrinceArchipelago.Patches
             state.AddAction(action);
         }
 
+        /// <summary>
+        ///     Adjusts the Video Cam FSM responsible for triggering Alzara cinematics.
+        /// </summary>
+        public static void Alzara()
+        {
+            Logging.Log("The Alzara FSM ran", "StatEvents"); //TODO remove logging before final version
+
+            PlayMakerFSM videoCam = GameObject.Find("VIDEO CAM").GetComponent<PlayMakerFSM>();
+
+            string[] alzaraClips = ["First Fortune", "2nd Fortune", "Third Fortune", "Fourth Fortune", "Fifth Fortune", "Sixth Fortune"];
+            for (int clipNum = 0; clipNum < 6; clipNum++)
+            {
+                videoCam.GetState(alzaraClips[clipNum]).DisableActionsOfType<IntAdd>();
+                videoCam.GetState(alzaraClips[clipNum]).GetFirstActionOfType<CallMethod>().parameters[0].SetValue(EnumExtensions.EnumToIl2Cpp<EventID>($"Alzara_{clipNum+1}"));
+            } 
+        }
     }
 }
