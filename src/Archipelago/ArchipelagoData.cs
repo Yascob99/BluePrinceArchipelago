@@ -34,17 +34,12 @@ public class ArchipelagoData (string uri = "localhost:38281", string slotName = 
     public List<List<string>> RunHistory = new();
 }
 
-public class ArchipelagoLocationManager
+public class ArchipelagoLocationManager(ArchipelagoSession session)
 {
     private const string BLUE_PRINCE_GAME = "Blue Prince";
 
-    private readonly ILocationCheckHelper _locationsHelper;
+    private readonly ILocationCheckHelper _locationsHelper = session.Locations;
     private readonly Dictionary<long, List<PermanentUnlockTest>> _registeredUnlocks = [];
-
-    public ArchipelagoLocationManager(ArchipelagoSession session)
-    {
-        _locationsHelper = session.Locations;
-    }
 
     public long GetLocationIdFromName(string locationName)
     {
@@ -88,7 +83,7 @@ public class ArchipelagoLocationManager
             }
         }
         return trunkLocations;
-        State.UpdateTrunkCounts(); //TODO
+        //State.UpdateTrunkCounts(); //TODO
     }
 
     public Dictionary<long, ScoutedItemInfo> GetHints(List<string> locationNames)

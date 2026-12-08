@@ -22,7 +22,7 @@ namespace BluePrinceArchipelago.Items
 {
 	public abstract class PermanentUnlockTest(string name, List<string> prerequisiteLocations) : ArchipelagoItem(name, 1)
 	{
-		private readonly List<string> _prerequisiteLocations = prerequisiteLocations;
+		private readonly List<string> _prerequisiteLocations = prerequisiteLocations ?? [];
 		private bool _prerequisiteSatified = false;
 
 		/// <summary>
@@ -68,7 +68,7 @@ namespace BluePrinceArchipelago.Items
 			Logging.LogWarning("1 prerequisite completed, re-checking", "DEBUG PERM");
 			if (PrerequisitesSatisfied())
 			{
-				AddToWorld();
+				AddToWorld(); //TODO: Unlock?
 			}
 		}
 
@@ -96,6 +96,7 @@ namespace BluePrinceArchipelago.Items
 				PreventDefault();
 				return;
 			}
+			Logging.LogWarning("Trigering unlock", "DEBUG PERM");
 			Unlock();
 		}
 
@@ -209,6 +210,7 @@ namespace BluePrinceArchipelago.Items
 
 		public override void OnRoomDrafted(GameObject roomInstance)
 		{
+			Logging.LogWarning($"OnRoomDrafted : {Name}", "DEBUG PERM");
 			_roomInstances.Add(roomInstance);
 			SendEventByName unfreeze = new SendEventByName()
 			{
@@ -283,6 +285,7 @@ namespace BluePrinceArchipelago.Items
 
 		public override void OnRoomDrafted(GameObject roomInstance)
 		{
+			Logging.LogWarning($"OnRoomDrafted : {Name}", "DEBUG PERM");
 			_roomInstances.Add(roomInstance);
 			SendEventByName unfreeze = new SendEventByName()
 			{
