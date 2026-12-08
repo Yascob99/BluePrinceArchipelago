@@ -473,36 +473,15 @@ public class ArchipelagoClient
                     continue;
                 }
             }
-            else
-            {
-                PermanentUnlock permSolved = Unlocks.GetPermanentSolveByLocation(location);
-                if (permSolved != null)
-                {
-                    permSolved.Solved = true;
-                }
-            }
         }
         foreach (ItemInfo item in session.Items.AllItemsReceived)
         {
-            ArchipelagoUniqueItem uniqueItem = ArchipelagoItemManager.GetUniqueItem(item.ItemName);
-            ArchipelagoItem permanentItem = ArchipelagoItemManager.GetPermanentItem(item.ItemName);
-            if (uniqueItem != null)
+            if (ModRoomManager.GetRoomByName(item.ItemName) == null)
             {
-                uniqueItem.IsUnlocked = true;
-            }
-            else if (permanentItem != null) { 
-                permanentItem.IsUnlocked = true;
-                permanentItem.StackItem();
-            }
-            else
-            {
-                PermanentUnlock permUnlock = Unlocks.GetPermanentUnlock(item.ItemName);
-                if (permUnlock != null)
-                {
-                    permUnlock.Unlocked = true;
-                }
+                ArchipelagoItemManager.OnItemCheckReceived(item);
             }
         }
+        
         
         // Handle all the items that are not preserved by the game.
         StateRebuilt = true;
@@ -889,28 +868,6 @@ public class ArchipelagoQueueManager {
             ReceiveRoom(item);
             return true;
         }
-        PermanentUnlock unlock = Unlocks.GetPermanentUnlock(item.ItemName);
-        if (unlock != null)
-        {
-
-            Logging.Log($"Attempting to receive Unlock: {item.ItemName}", "Items");
-            unlock.UnlockItem();
-            return true;
-        }
-        
-        if (item.Flags.HasFlag(ItemFlags.Trap))
-        {
-            // If a trap is received while in run receive it.
-            if (ModInstance.IsInRun)
-            {
-
-                ReceiveLocalItem(item, ignoreState);
-                return true;
-            }
-            return false;
-        }
-        
-        // if not handle it as an Item.
         if (!ArchipelagoItemManager.IsValidItemName(item.ItemName))
         {
             Logging.LogError($"Error receiving item {item.ItemName}: Item does not exist or is not currently handled by the mod.");
@@ -930,77 +887,32 @@ public class ArchipelagoQueueManager {
     /// <param name="item">The item to attempt to receive.</param>
     /// <param name="ignoreState">Whether this attempt should trigger a state update.</param>
     /// <returns>On sucess returns true. On failure returns false.</returns>
-    public bool ReceiveServerItem(ItemInfo item, bool ignoreState = false) {
+    public bool ReceiveServerItem(ItemInfo item, bool ignoreState = false)
+    {
         if (ModInstance.IsInRun)
         {
             ArchipelagoClient.ServerData.ReceivedItems.Add(item.ItemName);
-            PermanentUnlock unlock = Unlocks.GetPermanentUnlock(item.ItemName);
+            PermanentUnlockTest unlock = ArchipelagoItemManager.GetPermanentUnlock(item.ItemName);
             if (unlock != null)
             {
-                unlock.UnlockItem();
+                unlock.AddToWorld();
                 return true;
             }
         }
 
-        if (ModInstance.SceneLoaded && ModInstance.HasInitializedRooms)
+        if (!ModInstance.SceneLoaded || !ModInstance.HasInitializedRooms)
         {
-            ArchipelagoClient.ServerData.ReceivedItems.Add(item.ItemName);
-            // Checks if the item recieved is a Room (includes special mappings like classroom variants)
-            if (ModRoomManager.IsRoomItem(item.ItemName))
-            {
-                ReceiveRoom(item);
-                return true;
-            }
-            if (item.Flags.HasFlag(ItemFlags.Trap))
-            {
-                // If a trap is received while in run receive it.
-                if (ModInstance.IsInRun)
-                {
-                    ReceiveLocalItem(item, ignoreState);
-                    return true;
-                }
-                return false;
-            }
-            // Handle it as an Item.
-            string itemType;
-            try
-            {
-                itemType = ArchipelagoItemManager.GetItemType(item.ItemName);
-            }
-            catch (Exception e)
-            {
-                Logging.LogError($"Error receiving item {item.ItemName}: Item does not exist or is not currently handled by the mod.\n{e}");
-                return true;
-            }
-            if (itemType == "Permanent")
-            {
-                ReceiveLocalItem(item);
-                return true;
-            }
-            else if (itemType == "Unique") {
-               
-                ArchipelagoUniqueItem uItem = ArchipelagoItemManager.GetUniqueItem(item.ItemName);
-                if (uItem != null)
-                {
-                    uItem.IsUnlocked = true;
-                    return true;
-                }
-                else {
-                    Logging.LogWarning($"Error receiving item {item.ItemName}: Item does not exist or is not currently handled by the mod.");
-                }
-            }
-            else
-            {
-
-                if (ModInstance.IsInRun)
-                {
-                    ReceiveLocalItem(item);
-                    return true;
-                }
-            }
-
+            return false;
         }
-        return false;
+        ArchipelagoClient.ServerData.ReceivedItems.Add(item.ItemName);
+        // Checks if the item recieved is a Room (includes special mappings like classroom variants)
+        if (ModRoomManager.IsRoomItem(item.ItemName))
+        {
+            ReceiveRoom(item);
+            return true;
+        }
+        ReceiveLocalItem(item);
+        return true;
     }
 
     /// <summary>

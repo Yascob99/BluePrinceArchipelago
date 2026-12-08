@@ -1,6 +1,7 @@
 using Archipelago.MultiClient.Net.Models;
 using BluePrinceArchipelago.Archipelago;
 using BluePrinceArchipelago.Rooms.RoomHandlers;
+using System;
 using System.Collections.Generic;
 //TODO: Try to remove Archipelago and RoomHandlers dependencies.
 
@@ -72,6 +73,15 @@ namespace BluePrinceArchipelago.Items
             _permanentUnlockList.Add(itemToAdd);
         }
 
+        public static ArchipelagoItem GetItem(string name)
+        {
+            if (!IsValidItemName(name))
+            {
+                throw new KeyNotFoundException($"Could not find archipelago item {name}");
+            }
+            return _itemDict[name];
+        }
+
         /// <summary>
         ///     Gets a UniqueItem.
         ///     Not case sensitive.
@@ -80,14 +90,7 @@ namespace BluePrinceArchipelago.Items
         /// <returns>The UniqueItem or null if not found.</returns>
         public static ArchipelagoUniqueItem GetUniqueItem(string name)
         {
-            foreach (ArchipelagoUniqueItem item in _uniqueItemList)
-            {
-                if (item.Name.ToLower() == name.ToLower())
-                {
-                    return item;
-                }
-            }
-            return null;
+            return FindItemInList(name, _uniqueItemList);
         }
 
         /// <summary>
@@ -112,6 +115,11 @@ namespace BluePrinceArchipelago.Items
             return FindItemInList(name, _permanentItemList);
         }
 
+        internal static PermanentUnlockTest GetPermanentUnlock(string itemName)
+        {
+            return FindItemInList(itemName, _permanentUnlockList);
+        }
+
         /// <summary>
         ///     Gets a trap by name
         /// </summary>
@@ -129,11 +137,7 @@ namespace BluePrinceArchipelago.Items
         /// <returns>The type of the item as a string.</returns>
         public static string GetItemType(string itemName)
         {
-            if (!IsValidItemName(itemName))
-            {
-                throw new KeyNotFoundException($"Could not find archipelago item {itemName}");
-            }
-            ArchipelagoItem item = _itemDict[itemName];
+            ArchipelagoItem item = GetItem(itemName);
             if (item.IsUnique())
             {
                 return "Unique";
@@ -158,21 +162,18 @@ namespace BluePrinceArchipelago.Items
         ///     Triggers recieving an item check.
         /// </summary>
         /// <param name="itemInfo">The ItemInfo of the received item.</param>
-        public static void OnItemCheckReceived(ItemInfo itemInfo)
+        /// <param name="giveItem">Whether the item should be given to the player. Set to false when just rebuilding states.</param>
+        public static void OnItemCheckReceived(ItemInfo itemInfo, bool giveItem = true)
         {
             Logging.Log(itemInfo.ItemName);
-            if (!_itemDict.ContainsKey(itemInfo.ItemName))
-            {
-                Logging.LogError($"Unable to give {itemInfo.ItemName} to player. The item doesn't exist or isn't currently handled by the mod.");
-                return;
-            }
-            ArchipelagoItem archipelagoItem = _itemDict[itemInfo.ItemName];
+            ArchipelagoItem archipelagoItem = GetItem(itemInfo.ItemName);
             archipelagoItem.IsUnlocked = true;
             if (archipelagoItem.IsPermanent())
             {
                 archipelagoItem.StackItem();
+                return;
             }
-            else
+            if (giveItem)
             {
                 archipelagoItem.AddToWorld();
             }
@@ -339,11 +340,11 @@ namespace BluePrinceArchipelago.Items
             }
         }
 
-        private static ArchipelagoItem FindItemInList(string name, List<ArchipelagoItem> list)
+        private static T FindItemInList<T>(string itemName, List<T> itemList) where T : ArchipelagoItem
         {
-            foreach (ArchipelagoItem listItem in list)
+            foreach (T listItem in itemList)
             {
-                if (name == listItem.Name)
+                if (itemName.ToLower() == listItem.Name.ToLower())
                 {
                     return listItem;
                 }
