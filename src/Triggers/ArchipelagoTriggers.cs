@@ -23,7 +23,7 @@ namespace BluePrinceArchipelago.Triggers
             Logging.Log($"Location sent: {e.LocationName} of the location type: {e.LocationType}", "Locations");
             if (ArchipelagoClient.Authenticated)
             {
-                Plugin.ArchipelagoClient.CheckLocation(e.LocationName);
+                ArchipelagoClient.LocationManager.CheckLocation(e.LocationName);
             }
         }
 

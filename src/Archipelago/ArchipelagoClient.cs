@@ -32,6 +32,7 @@ public class ArchipelagoClient
     public static bool StateRebuilt = false;
 
     public static ArchipelagoData ServerData = new();
+    public static ArchipelagoLocationManager LocationManager;
     public DeathLinkHandler DeathLinkHandler { get; set; }
     private ArchipelagoSession session;
 
@@ -151,7 +152,7 @@ public class ArchipelagoClient
         {
             // Get the slot data
             SlotData slotData = session.DataStorage.GetSlotData<SlotData>();
-
+            LocationManager = new(session);
             //if (new Version(slotData.WorldVersion).CompareTo(MinWorldVersion) < 0) {
             //    ArchipelagoConsole.LogMessage($"World Version {slotData.WorldVersion} is lower than the minimum world version of {MinWorldVersion}");
 
