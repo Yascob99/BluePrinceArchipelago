@@ -37,7 +37,7 @@ namespace BluePrinceArchipelago.Items
 			}
 			foreach (string location in _prerequisiteLocations)
 			{
-				if (!ArchipelagoClient.LocationManager.IsLocationChecked(location))
+				if (!IsPrerequisiteSatisfied(location))
 				{
 					return false;
 				}
@@ -52,18 +52,23 @@ namespace BluePrinceArchipelago.Items
 		private void RegisterUnlockToUnmetPrerequisites()
 		{
 			foreach (string location in _prerequisiteLocations)
-			{
-				if (!ArchipelagoClient.LocationManager.IsLocationChecked(location))
-				{
-					ArchipelagoClient.LocationManager.RegisterUnlock(this, location);
-				}
-			}
-		}
+            {
+                if (!IsPrerequisiteSatisfied(location))
+                {
+                    ArchipelagoClient.LocationManager.RegisterUnlock(this, location);
+                }
+            }
+        }
 
-		/// <summary>
-		///     Triggered when a prerequisite is met and the item has been unlocked. Useful for mid-run unlocks.
-		/// </summary>
-		public void OnPrerequisiteCompleted()
+        private static bool IsPrerequisiteSatisfied(string location)
+        {
+            return ArchipelagoClient.LocationManager.IsLocationChecked(location);
+        }
+
+        /// <summary>
+        ///     Triggered when a prerequisite is met and the item has been unlocked. Useful for mid-run unlocks.
+        /// </summary>
+        public void OnPrerequisiteCompleted()
 		{
 			Logging.LogWarning("1 prerequisite completed, re-checking", "DEBUG PERM");
 			if (PrerequisitesSatisfied())
@@ -93,7 +98,10 @@ namespace BluePrinceArchipelago.Items
 			{
 				Logging.LogWarning("Prerequisite un-met registering", "DEBUG PERM");
 				RegisterUnlockToUnmetPrerequisites();
-				PreventDefault();
+				/*
+				 * Here there should be a PreventDefault() call to ensure the permanent addition won't open naturally
+				 * but due to the current implementation this is unnecessary in will perserve cinematics in some cases.
+				 */
 				return;
 			}
 			Logging.LogWarning("Trigering unlock", "DEBUG PERM");
