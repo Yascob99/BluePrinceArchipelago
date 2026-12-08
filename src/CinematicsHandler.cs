@@ -9,13 +9,23 @@ using UnityEngine;
 
 public static class CinematicsHandler
 {
-    public static void SendCinematic(string clipNum)
+    public static void SendCinematic()
     {
-        var cinematicCam = GameObject.Find("VIDEO CAM");
-        string[] alzaraClips = ["First Fortune", "2nd Fortune", "Third Fortune", "Fourth Fortune", "Fifth Fortune", "Sixth Fortune"];
-        if (cinematicCam != null) 
+        var cinematicCam = GameObject.Find("VIDEO CAM").GetComponent<PlayMakerFSM>();
+        var skipCinematic = cinematicCam.Fsm.GetState("State 4").actions[8];
+        skipCinematic.Enabled = false;
+        
+        var prophecy = UnityEngine.GameObject.Find("Global Persitent Manager").GetComponent<PlayMakerFSM>().FsmVariables.FindFsmInt("PROPHECY");
+
+        prophecy.Value++;
+        if (prophecy.Value > 6)
         {
-            cinematicCam.GetComponent<PlayMakerFSM>().Fsm.SetState(alzaraClips[int.Parse(clipNum)-1]); //Plays Alzara 1-6, but the UI and Player are not locked
+            prophecy.Value = 3;
+            cinematicCam.SendEvent("Event 1");
+            prophecy.Value = 6;
         }
+        else cinematicCam.SendEvent("Event 1");
+
+        skipCinematic.Enabled = true;
     }
 }
