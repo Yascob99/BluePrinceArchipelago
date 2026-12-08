@@ -125,8 +125,10 @@ namespace BluePrinceArchipelago.Triggers
                     ModEventHandler.OnWallBreak("Weight Room");
                     break;
                 case EventID.Cliffside_Knocked:
-                    ModEventHandler.OnWallBreak("Grounds to Sealed Entrance"); // This one is probably the wall in the chess room, but I want to check if its the grounds one, since that's the one we need a hook for.
+                    ModEventHandler.OnWallBreak("Grounds to Sealed Entrance");
                     break;
+                //TODO add a trigger for breaking tunnel wall
+                //TODO add a trigger for breaking precipice wall
                 case EventID.Conservatory_Floorplan_Found:
                     ModEventHandler.OnFloorplanFound("Conservatory");
                     break;

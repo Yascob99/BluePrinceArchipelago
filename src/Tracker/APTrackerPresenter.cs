@@ -61,7 +61,7 @@ namespace BluePrinceArchipelago.Tracker
 		private static readonly Dictionary<string, List<string>> PUZZLES_IN_ROOMS = new() 
 		{
             {ROOM.THE_FOUNDATION, new() {"Lower The Foundation Elevator"}},
-			{ROOM.TOMB, new() {"Solve Tomb Puzzle 1"}},
+			{ROOM.TOMB, new() {"Solve Tomb Puzzle 1", "Solve Tomb Puzzle 2"}},
 			{ROOM.SECRET_GARDEN, new() {"Break Secret Garden Wall"}},
             {ROOM.GREENHOUSE, new() {"Break Greenhouse Wall"}},
             {ROOM.WEIGHT_ROOM, new() {"Break Weight Room Wall"}},
@@ -180,10 +180,10 @@ namespace BluePrinceArchipelago.Tracker
             {"Blackbridge Grotto", new() {"Floorplan - Throne Room", "First Pickup - MICROCHIP 1"}},
             {"West Path", new() {"West Gate", "First Pickup - MICROCHIP 3"}},
             {"Underpass", new() {"Floorplan - Mechanarium", "Red Letter 1"}},
-            {"Tunnel", new() {"Floorplan - Tunnel", "Break Tunnel Wall"}},
+            {"Tunnel", new() {"Floorplan - Tunnel", "Unlock Basement Door Tunnel Area", "Break Tunnel Wall"}},
             {"Precipice", new() {"Break Precipice Wall"}},
-            {"Basement", new() {"Floorplan - Lost And Found", "Unlock Basement Door The Foundation", "Break Grounds to Sealed Entrance Wall", "Open Basement to Reservoir Door"}},
-            {"Abandoned Mine", new() {"Upgrade Disk - Abandoned Mine", "Unlock Basement Door The Well"}},
+            {"Basement", new() {"Floorplan - Lost And Found", "Unlock Basement Door The Foundation", "Break Grounds to Sealed Entrance Wall", "Break Basement to Sealed Entrance Wall", "Open Basement to Reservoir Door"}},
+            {"Abandoned Mine", new() {"Upgrade Disk - Abandoned Mine", "Unlock Basement Door The Well", "Open the Torch Chamber Shortcut"}},
         };
 
         /// <summary>
