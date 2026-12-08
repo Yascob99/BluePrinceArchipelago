@@ -161,4 +161,9 @@ public class ArchipelagoLocationManager
         long locationId = GetLocationIdFromName(locationName);
         return _locationsHelper.AllLocationsChecked.Contains(locationId);
     }
+
+    public void OnDayStart()
+    {
+        _registeredUnlocks.Clear();
+    }
 }

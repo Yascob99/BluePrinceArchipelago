@@ -46,6 +46,7 @@ namespace BluePrinceArchipelago.Triggers
                 GameItemManager.GetInstance().ReloadGameObjects();
             }
 
+            ArchipelagoItemManager.OnDayStart();
             // Initialize the Star HUD so it can be properly updated when needed.
             GameObject.Find("__SYSTEM/HUD/Stars").SetActiveRecursively(true);
             if (ArchipelagoClient.Authenticated)

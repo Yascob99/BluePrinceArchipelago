@@ -42,8 +42,6 @@ public abstract class RoomHandler
     public virtual void OnAfterRoomDraftedHook(GameObject roomGameObject) {}
     public virtual void OnAllowanceTokenCollected(string token) {}
     public virtual void OnRoomUnlocked(ModRoom room) {}
-    public virtual void OnDayStart() {}
-
     public virtual void OnItemCodeComplete() { }
     public virtual void SetupEventHooks(){}
     
@@ -57,6 +55,11 @@ public abstract class RoomHandler
         {
             _registeredUnlocks[roomName] = [unlock];
         }
+    }
+
+    public static void OnDayStart()
+    {
+        _registeredUnlocks.Clear();
     }
 
     public static readonly Dictionary<string, RoomHandler> RoomHandlers = new Dictionary<string, RoomHandler>()

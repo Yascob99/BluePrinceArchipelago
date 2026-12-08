@@ -1,5 +1,8 @@
 using Archipelago.MultiClient.Net.Models;
+using BluePrinceArchipelago.Archipelago;
+using BluePrinceArchipelago.Rooms.RoomHandlers;
 using System.Collections.Generic;
+//TODO: Try to remove Archipelago and RoomHandlers dependencies.
 
 namespace BluePrinceArchipelago.Items
 {
@@ -13,6 +16,7 @@ namespace BluePrinceArchipelago.Items
         private static readonly List<ArchipelagoUniqueItem> _uniqueItemList = [];
         private static readonly List<ArchipelagoItem> _junkItemList = [];
         private static readonly List<ArchipelagoItem> _trapList = [];
+        private static readonly List<PermanentUnlockTest> _permanentUnlockList = [];
         private static readonly Dictionary<string, ArchipelagoItem> _itemDict = []; //Item name is the key, the type of item is the value.
 
 
@@ -21,7 +25,7 @@ namespace BluePrinceArchipelago.Items
         ///     Adds a Unique item to the Unique item list if it's not already tracked.
         /// </summary>
         /// <param name="itemToAdd">The item to add.</param>
-        public static void AddItem(ArchipelagoUniqueItem itemToAdd)
+        private static void AddItem(ArchipelagoUniqueItem itemToAdd)
         {
             foreach (ArchipelagoUniqueItem item in _uniqueItemList)
             {
@@ -39,7 +43,7 @@ namespace BluePrinceArchipelago.Items
         ///     Adds a Resource Item to the junk item list.
         /// </summary>
         /// <param name="itemToAdd">The junk item to add.</param>
-        public static void AddItem(ArchipelagoItem itemToAdd)
+        private static void AddItem(ArchipelagoItem itemToAdd)
         {
             if (itemToAdd.IsPermanent())
             {
@@ -52,6 +56,20 @@ namespace BluePrinceArchipelago.Items
                 return;
             }
             AddItemInList(itemToAdd, _junkItemList);
+        }
+
+        private static void AddItem(PermanentUnlockTest itemToAdd)
+        {
+            foreach (PermanentUnlockTest item in _permanentUnlockList)
+            {
+                if (item.Name == itemToAdd.Name)
+                {
+                    Logging.LogWarning($"Item {itemToAdd.Name} already added, can't add multiple copies of permanent unlocks.");
+                    return;
+                }
+            }
+            _itemDict[itemToAdd.Name] = itemToAdd;
+            _permanentUnlockList.Add(itemToAdd);
         }
 
         /// <summary>
@@ -256,6 +274,13 @@ namespace BluePrinceArchipelago.Items
 
             //TODO : Sanctum Keys
 
+            // Permanent Unlocks
+            AddItem(new AppleOrchardTest("Apple Orchard", ["Orchard Gate"]));
+            AddItem(new WestGatePathTest("West Gate Path", ["West Gate"]));
+            AddItem(new BlackBridgeGrottoTest("Blackbridge Grotto", ["Laboratory Puzzle"]));
+            AddItem(new GemstoneCavernsTest("Gemstone Caverns", ["VAC Controls"]));
+            AddItem(new SatelliteDishTest("Satellite Dish", ["Scorch Sundial"]));
+
             // Permanent Items
             AddItem(new ResourceItem("1 Permanent Dice", "Dice", 1, true));
             AddItem(new ResourceItem("2 Permanent Dice", "Dice", 2, true));
@@ -341,6 +366,23 @@ namespace BluePrinceArchipelago.Items
                 return;
             }
             itemInList.StackItem();
+        }
+
+        public static void OnDayStart()
+        {
+            RoomHandler.OnDayStart();
+            ArchipelagoClient.LocationManager.OnDayStart();
+            foreach (PermanentUnlockTest item in _permanentUnlockList)
+            {
+                if (item.IsUnlocked)
+                {
+                    item.AddToWorld();
+                } 
+                else
+                {
+                    item.PreventDefault();
+                }
+            }
         }
     }
 }
