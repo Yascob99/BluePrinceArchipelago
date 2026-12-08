@@ -1,5 +1,6 @@
 
 using System;
+using System.Collections.Generic;
 
 namespace BluePrinceArchipelago.Utils
 {
@@ -46,6 +47,27 @@ namespace BluePrinceArchipelago.Utils
 			}
 			// return result
 			return matrix[source1Length, source2Length];
+		}
+
+		public static string ClosestMatchingString(string source, List<string> availableAnswers)
+		{
+			if (availableAnswers.Count < 1)
+			{
+				Logging.LogError($"Not enough elements in available answers list to provide a close match for {source}");
+				return "";
+			}
+			int minimalDistance = LevenshteinDistance(source.ToLower(), availableAnswers[0].ToLower());
+			string closestAnswer = availableAnswers[0];
+			foreach (string answer in availableAnswers)
+            {
+                int levenshteinDistance = LevenshteinDistance(source.ToLower(), answer.ToLower());
+                if (levenshteinDistance < minimalDistance)
+				{
+					minimalDistance = levenshteinDistance;
+					closestAnswer = answer;
+				}
+			}
+			return closestAnswer;
 		}
 	}
 }
