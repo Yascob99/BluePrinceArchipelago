@@ -88,8 +88,11 @@ public class Commissary : RoomHandler
         {
             Logging.LogError($"Could not reach FsmState : '{CommissaryStates[itemName.ToUpper()]}' ", COMMISSARY_LOG_TAG);
         }
-        DisableAddingItemToInventory(purchaseState);
-        RegisterNewOnBoughtMethod(item, itemName, purchaseState);
+        if (!item.IsUnlocked)
+        {
+            DisableAddingItemToInventory(purchaseState);
+            RegisterNewOnBoughtMethod(item, itemName, purchaseState);
+        }
     }
 
     private static void DisableAddingItemToInventory(FsmState purchaseState)
