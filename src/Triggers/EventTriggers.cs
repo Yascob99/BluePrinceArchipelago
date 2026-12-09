@@ -214,22 +214,22 @@ namespace BluePrinceArchipelago.Triggers
                     PermanentUnlockTriggers.OnBlackBridgeGrottoUnlock();
                     break;
                 case EventID.Alzara_1:
-                    ModEventHandler.OnOtherLocation("Alzara First Prophecy");
+                    ModEventHandler.OnOtherLocation("Alzara Fortune 1");
                     break;
                 case EventID.Alzara_2:
-                    ModEventHandler.OnOtherLocation("Alzara Second Prophecy");
+                    ModEventHandler.OnOtherLocation("Alzara Fortune 2");
                     break;
                 case EventID.Alzara_3:
-                    ModEventHandler.OnOtherLocation("Alzara Third Prophecy");
+                    ModEventHandler.OnOtherLocation("Alzara Fortune 3");
                     break;
                 case EventID.Alzara_4:
-                    ModEventHandler.OnOtherLocation("Alzara Fourth Prophecy");
+                    ModEventHandler.OnOtherLocation("Alzara Fortune 4");
                     break;
                 case EventID.Alzara_5:
-                    ModEventHandler.OnOtherLocation("Alzara Fifth Prophecy");
+                    ModEventHandler.OnOtherLocation("Alzara Fortune 5");
                     break;
                 case EventID.Alzara_6:
-                    ModEventHandler.OnOtherLocation("Alzara Sixth Prophecy");
+                    ModEventHandler.OnOtherLocation("Alzara Fortune 6");
                     break;
             }
         }
