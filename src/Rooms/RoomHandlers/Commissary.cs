@@ -91,6 +91,9 @@ public class Commissary : RoomHandler
         if (!item.IsUnlocked)
         {
             DisableAddingItemToInventory(purchaseState);
+        }
+        if (!item.HasBeenFound)
+        {
             RegisterNewOnBoughtMethod(item, itemName, purchaseState);
         }
     }
