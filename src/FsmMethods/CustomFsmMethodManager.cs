@@ -22,6 +22,9 @@ namespace BluePrinceArchipelago.FsmMethods
     {
 
         public static Dictionary<string, RegisteredCustomFsmMethod> RegisteredCustomFsmMethods = new Dictionary<string, RegisteredCustomFsmMethod>() {
+            { "AppleOrchardGateUnlock", new AppleOrchardGateUnlock() },
+            { "LaboratoryPuzzleSolved", new LaboratoryPuzzleSolved() },
+            { "UtilityClosetLeverTriggered", new UtilityClosetLeverTriggered() },
             { "OuterDraftReroll", new OuterDraftReroll() },
             { "ItemTraded", new ItemTraded()},
             { "SundialScorched", new SundialScorched()},

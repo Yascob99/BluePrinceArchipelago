@@ -198,6 +198,9 @@ namespace BluePrinceArchipelago.Triggers
                 case EventID.Ornate_Compass_Purchased:
                     ModEventHandler.OnFirstFound(ArchipelagoItemManager.GetUniqueItem("ORNATE COMPASS"));
                     break;
+                case EventID.Garage_Opened:
+                    Logging.LogWarning("WEST PATH LOCATION SENDING", "DEBUG");
+                    break;
             }
         }
 

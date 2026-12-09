@@ -73,7 +73,8 @@ namespace BluePrinceArchipelago.Items
 			Logging.LogWarning("1 prerequisite completed, re-checking", "DEBUG PERM");
 			if (PrerequisitesSatisfied())
 			{
-				AddToWorld(); //TODO: Unlock?
+                Logging.LogWarning("Trigering unlock", "DEBUG PERM");
+                Unlock(); //TODO: Unlock?
 			}
 		}
 
@@ -126,8 +127,11 @@ namespace BluePrinceArchipelago.Items
 			PlayMakerFSM appleOrchardButton = GameObject.Find("TERRAIN/EAST SECTOR/_CAMPSITE/CAMPSITE SOUTH CULL/Orchard Gameplay/Orchard Gate/lock anchor (1)/Rotate Anchor/Orchard Lock/Lock/Button")?.GetComponent<PlayMakerFSM>();
 			appleOrchardButton.GetState("Check Code").ChangeTransition("FINISHED", "Collider's Off");
 
-			// Log the Unlock of the Apple Orchard to Stats.
-			ModInstance.StatsLogger.GetComponent<StatsLogger>().Record_Event(EventID.Orchard_Unlocked);
+			appleOrchardButton.SendEvent("activate");
+			//TODO: If this above works, send Orchard Gate Location.
+
+            // Log the Unlock of the Apple Orchard to Stats.
+            ModInstance.StatsLogger.GetComponent<StatsLogger>().Record_Event(EventID.Orchard_Unlocked);
 			// Set the Bool in the global persistent Manager to true.
 			ModInstance.GlobalPersistentManager.GetBoolVariable("Apple Orchard Open").Value = true;
 			GameObject.Find("UI OVERLAY CAM/MENU/Blue Print /PERMANENT ADDITIONS")?.SetActive(true);
@@ -142,7 +146,7 @@ namespace BluePrinceArchipelago.Items
 			appleOrchardButton.GetState("Check Code").RemoveTransition("FINISHED");
 			appleOrchardButton.GetState("Check Code").AddTransition("FINISHED", "Won't Open");
 			appleOrchard.GetState("State 4")?.DisableActionsOfType<SendEvent>();
-			appleOrchard.GetState("State 4")?.AddAction(CustomFsmMethodManager.GetCallMethod("AppleOrchardUnlock"));
+			appleOrchard.GetState("State 4")?.AddAction(CustomFsmMethodManager.GetCallMethod("AppleOrchardGateUnlock"));
 		}
 
 		/// <summary>
@@ -167,7 +171,7 @@ namespace BluePrinceArchipelago.Items
 			FsmState GateIsClosed = GateOpened.AddState("GATE IS CLOSED");
 			GateIsClosed.RemoveTransitionsTo("FINISHED");
 			FsmTransition off = GateIsClosed.AddTransition("off", "Off");
-			GateIsClosed.AddAction(CustomFsmMethodManager.GetCallMethod("WestGatePathUnlock"));
+			//GateIsClosed.AddAction(CustomFsmMethodManager.GetCallMethod("WestGatePathUnlock")); //TODO: Hook Garage
 			GateIsClosed.AddAction(new Wait() { time = 3.3f, finishEvent = off.FsmEvent, realTime = false });
 			GateOpened.GetState("Hover").ChangeTransition("click", "GATE IS CLOSED");
 			GateOpened.GetState("Off").ChangeTransition("click", "GATE IS CLOSED");
@@ -244,7 +248,7 @@ namespace BluePrinceArchipelago.Items
 				// This code may needs to be run after the utility closet has been spawned.
 				State2.DisableAction(2);
 			}
-			State2.AddAction(CustomFsmMethodManager.GetCallMethod("GemstoneCavernsUnlock"));
+			State2.AddAction(CustomFsmMethodManager.GetCallMethod("UtilityClosetLeverTriggered"));
 			State2.AddAction(unfreeze);
 		}
 
@@ -317,7 +321,7 @@ namespace BluePrinceArchipelago.Items
 			FsmState State12 = LabMachine.GetState("State 12");
 			State12.DisableAction(1);
 			State12.DisableAction(4);
-			State12.InsertAction(CustomFsmMethodManager.GetCallMethod("BlackbridgeGrottoUnlock"), 4);
+			State12.InsertAction(CustomFsmMethodManager.GetCallMethod("LaboratoryPuzzleSolved"), 4);
 			State12.AddAction(unfreeze);
 		}
 			
@@ -354,7 +358,7 @@ namespace BluePrinceArchipelago.Items
 			FsmState boolCheck = pt2.GetState("State 7");
 			boolCheck.RemoveTransitionsTo("FINISHED");
 			boolCheck.DisableActionsOfType<BoolTest>();
-			boolCheck.AddAction(CustomFsmMethodManager.GetCallMethod("SatelliteRaised"));
+			boolCheck.AddAction(CustomFsmMethodManager.GetCallMethod("SatelliteRaised")); //TODO: Re-make the custom FSM method
 		}
 	}
 }
