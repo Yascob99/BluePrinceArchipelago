@@ -93,9 +93,9 @@ namespace BluePrinceArchipelago.Triggers
                     break;
                 case EventID.Basement_Door_Unlocked:
                     string currentRoom = GameObject.Find("__SYSTEM/HUD/Room Text")?.GetComponent<TextMeshPro>()?.text ?? "";
-                    if (currentRoom == "The Foundation" || currentRoom == "Basement") ModEventHandler.OnUnlockBasementDoor("The Foundation");
-                    if (currentRoom == "Reservoir" || currentRoom == "Well") ModEventHandler.OnUnlockBasementDoor("The Well");
-                    if (currentRoom == "The Grounds" || currentRoom == "Unknown") ModEventHandler.OnUnlockBasementDoor("Tunnel Area");
+                    if (currentRoom == ROOM.THE_FOUNDATION || currentRoom == ROOM.BASEMENT) ModEventHandler.OnUnlockBasementDoor("The Foundation");
+                    if (currentRoom == ROOM.RESERVOIR || currentRoom == ROOM.WELL) ModEventHandler.OnUnlockBasementDoor("The Well");
+                    if (currentRoom == ROOM.THE_GROUNDS || currentRoom == ROOM.UNKNOWN) ModEventHandler.OnUnlockBasementDoor("Tunnel Area");
                     break;
                 case EventID.Garage_Opened:
                     //TODO possibly handle Garage opening as a separate puzzle check so that gate can be unlocked with just west gate path sent
@@ -127,8 +127,8 @@ namespace BluePrinceArchipelago.Triggers
                 case EventID.Cliffside_Knocked:
                     ModEventHandler.OnWallBreak("Grounds to Sealed Entrance");
                     break;
-                //TODO add a trigger for breaking tunnel wall
-                //TODO add a trigger for breaking precipice wall
+                //TODO #162: add a trigger for breaking tunnel wall
+                //TODO #162: add a trigger for breaking precipice wall
                 case EventID.Conservatory_Floorplan_Found:
                     ModEventHandler.OnFloorplanFound("Conservatory");
                     break;
