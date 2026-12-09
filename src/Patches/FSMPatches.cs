@@ -1039,8 +1039,6 @@ namespace BluePrinceArchipelago.Patches
         /// </summary>
         public static void Alzara()
         {
-            Logging.Log("The Alzara FSM ran", "StatEvents"); //TODO remove logging before final version
-
             PlayMakerFSM videoCam = GameObject.Find("VIDEO CAM").GetComponent<PlayMakerFSM>();
 
             string[] alzaraClips = ["First Fortune", "2nd Fortune", "Third Fortune", "Fourth Fortune", "Fifth Fortune", "Sixth Fortune"];
