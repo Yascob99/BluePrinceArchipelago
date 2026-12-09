@@ -95,12 +95,12 @@ namespace BluePrinceArchipelago.Tracker
 
         private static readonly List<string> ALZARA_FORTUNE_LOCATIONS =
         [
-            "Alzara First Prophecy",
-            "Alzara Second Prophecy",
-            "Alzara Third Prophecy",
-            "Alzara Fourth Prophecy",
-            "Alzara Fifth Prophecy",
-            "Alzara Sixth Prophecy",
+            "Alzara Fortune 1",
+            "Alzara Fortune 2",
+            "Alzara Fortune 3",
+            "Alzara Fortune 4",
+            "Alzara Fortune 5",
+            "Alzara Fortune 6",
         ];
 
         private static readonly Dictionary<string, List<string>> ITEMS_IN_ROOMS = new()
