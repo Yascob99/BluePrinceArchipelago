@@ -141,7 +141,7 @@ namespace BluePrinceArchipelago.Tracker
             {ROOM.MORNING_ROOM, new() {ITEM.CAR_KEYS, ITEM.COIN_PURSE, ITEM.COUPON_BOOK, ITEM.LUCKY_RABBITS_FOOT, ITEM.SALT_SHAKER, ITEM.SHOVEL, ITEM.VAULT_KEY_233}},
             {ROOM.OFFICE, new() {ITEM.CAR_KEYS, ITEM.COUPON_BOOK, ITEM.KEYCARD, ITEM.MAGNIFYING_GLASS, ITEM.VAULT_KEY_233}},
             {ROOM.PARLOR, new() {ITEM.CAR_KEYS, ITEM.COIN_PURSE, ITEM.MAGNIFYING_GLASS, ITEM.VAULT_KEY_304}},
-            {ROOM.RUMPUS_ROOM, new() {ITEM.CAR_KEYS, ITEM.KEYCARD, ITEM.LOCK_PICK_KIT, ITEM.LUCKY_RABBITS_FOOT, ITEM.RUNNING_SHOES, ITEM.SALT_SHAKER, ITEM.TREASURE_MAP, ITEM.VAULT_KEY_149, "Alzara First Prophecy", "Alzara Second Prophecy", "Alzara Third Prophecy", "Alzara Fourth Prophecy", "Alzara Fifth Prophecy", "Alzara Sixth Prophecy"}},
+            {ROOM.RUMPUS_ROOM, new() {ITEM.CAR_KEYS, ITEM.KEYCARD, ITEM.LOCK_PICK_KIT, ITEM.LUCKY_RABBITS_FOOT, ITEM.RUNNING_SHOES, ITEM.SALT_SHAKER, ITEM.TREASURE_MAP, ITEM.VAULT_KEY_149}},
             {ROOM.THE_POOL, new() {ITEM.CAR_KEYS, ITEM.KEYCARD, ITEM.RUNNING_SHOES}},
             {ROOM.WALK_IN_CLOSET, new() {ITEM.CAR_KEYS, ITEM.COIN_PURSE, ITEM.COMPASS, ITEM.COUPON_BOOK, ITEM.KEYCARD, ITEM.LOCK_PICK_KIT, ITEM.LUCKY_RABBITS_FOOT, ITEM.RUNNING_SHOES, ITEM.SALT_SHAKER, ITEM.SLEEPING_MASK, ITEM.TELESCOPE, ITEM.VAULT_KEY_304}},
             {ROOM.BALLROOM, new() {ITEM.COIN_PURSE, ITEM.LUCKY_RABBITS_FOOT}},
@@ -176,14 +176,14 @@ namespace BluePrinceArchipelago.Tracker
 
         private static Dictionary<string, List<string>> ESTATE_LOCATIONS = new()
         {
-            {"Campsite", new() {"Orchard Gate", "Gasline Valve - Orchard", "Gasline Valve - Gemstone Cavern", "Floorplan - Conservatory", "Scorch Sundial", "Raise Satellite"}},
-            {"Blackbridge Grotto", new() {"Floorplan - Throne Room", "First Pickup - MICROCHIP 1"}},
-            {"West Path", new() {"West Gate", "First Pickup - MICROCHIP 3"}},
-            {"Underpass", new() {"Floorplan - Mechanarium", "Red Letter 1"}},
-            {"Tunnel", new() {"Floorplan - Tunnel", "Break Tunnel Wall"}},
-            {"Precipice", new() {"Break Precipice Wall"}},
-            {"Basement", new() {"Floorplan - Lost And Found", "Unlock Basement Door The Foundation", "Break Grounds to Sealed Entrance Wall", "Open Basement to Reservoir Door"}},
-            {"Abandoned Mine", new() {"Upgrade Disk - Abandoned Mine", "Unlock Basement Door The Well"}},
+            {ROOM.CAMPSITE, new() {"Orchard Gate", "Gasline Valve - Orchard", "Gasline Valve - Gemstone Cavern", "Floorplan - Conservatory", "Scorch Sundial", "Raise Satellite"}},
+            {ROOM.BLACKBRIDGE_GROTTO, new() {"Floorplan - Throne Room", "First Pickup - MICROCHIP 1"}},
+            {ROOM.WEST_PATH, new() {"West Gate", "First Pickup - MICROCHIP 3"}},
+            {ROOM.THE_UNDERPASS, new() {"Floorplan - Mechanarium", "Red Letter 1"}},
+            {ROOM.TUNNEL, new() {"Floorplan - Tunnel", "Break Tunnel Wall"}},
+            {ROOM.THE_PRECIPICE, new() {"Break Precipice Wall"}},
+            {ROOM.BASEMENT, new() {"Floorplan - Lost And Found", "Unlock Basement Door The Foundation", "Break Grounds to Sealed Entrance Wall", "Open Basement to Reservoir Door"}},
+            {ROOM.ABANDONED_MINE, new() {"Upgrade Disk - Abandoned Mine", "Unlock Basement Door The Well"}},
         };
 
         /// <summary>
