@@ -49,31 +49,17 @@ namespace BluePrinceArchipelago.Archipelago.Commands
                         itemName += " " + Args[i];
                     }
                     ArchipelagoConsole.LogMessage($"Attemping to add item {itemName}");
-                    if (itemName.ToUpper().StartsWith("UPGRADE DISK"))
-                    {
-                        try
-                        {
-                            UpgradeDisk item = UpgradeDiskManager.GetUpgradeDisk(itemName.ToUpper());
-                            item.AddToWorld();
-                        }
-                        catch (Exception e)
-                        {
-                            Logging.LogError($"Error receiving upgrade disk: {itemName}.\n{e}");
-                        }
-                        return;
-                    }
-                    if (itemName.ToUpper() == "PRISM KEY")
-                    {
-                        itemName = ITEM.PRISM_KEY;
-                    }
                     try
                     {
-                        GameUniqueItem item = GameItemManager.GetInstance().GetGameUniqueItem(itemName.ToUpper());
-                        item.AddToWorld();
+                        GiveItem(itemName);
                     }
                     catch (Exception e)
                     {
                         Logging.LogError($"Error receiving {itemName}.\n{e}");
+                        List<string> itemList = GameItemManager.GetInstance().GetGameItemList();
+                        itemList.AddRange(UpgradeDiskManager.GetUpgradeDiskNames());
+                        string closestMatch = Algorithm.ClosestMatchingString(itemName, itemList);
+                        ArchipelagoConsole.LogMessage($"Error receiving {itemName}, closest match: {closestMatch}");
                     }
                     return;
                 }
@@ -117,6 +103,24 @@ namespace BluePrinceArchipelago.Archipelago.Commands
             }
             else
                 ArchipelagoConsole.LogMessage($"Error Running Command {Name}: no parameters provided.");
+        }
+
+        private static void GiveItem(string itemName)
+        {
+            string insensitiveName = itemName.ToUpper();
+            if (insensitiveName.StartsWith("UPGRADE DISK"))
+            {
+                UpgradeDisk disk = UpgradeDiskManager.GetUpgradeDisk(insensitiveName);
+                disk.AddToWorld();
+                return;
+            }
+            if (insensitiveName == "PRISM KEY")
+            {
+                insensitiveName = ITEM.PRISM_KEY;
+            }
+            GameUniqueItem item = GameItemManager.GetInstance().GetGameUniqueItem(insensitiveName);
+            item.AddToWorld();
+            return;
         }
     }
 }

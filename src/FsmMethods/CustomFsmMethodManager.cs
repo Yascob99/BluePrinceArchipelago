@@ -33,9 +33,6 @@ namespace BluePrinceArchipelago.FsmMethods
             { "GarageOpened", new GarageOpened() },
             { "ShowroomMenuOpened", new ShowroomMenuOpened() },
             { "BeforeDraftStart", new BeforeDraftStart()},
-            { "FoundationBasementDoorOpened", new FoundationBasementDoorOpened()},
-            { "TunnelBasementDoorOpened", new TunnelBasementDoorOpened()},
-            { "WellBasementDoorOpened", new WellBasementDoorOpened()},
             { "EntranceHallVaseBrokenEast", new EntranceHallVaseBroken("East")},
             { "EntranceHallVaseBrokenWest", new EntranceHallVaseBroken("West")},
             { "OuterEntranceHallVaseBrokenEast", new EntranceHallVaseBroken("East", true)},
@@ -164,7 +161,7 @@ namespace BluePrinceArchipelago.FsmMethods
                 FsmObject modInstance = new FsmObject() { value = CustomFsmMethods.Instance };
                 return new CallMethod() { behaviour = modInstance, methodName = "RunCustomMethod", parameters = new Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppReferenceArray<FsmVar>([method]), everyFrame = false };
             }
-            Logging.Log($"Failed to find {methodname}", "CustomFsmMethods");
+            Logging.LogError($"Failed to find {methodname}", "CustomFsmMethods");
             return null;
         }
     }

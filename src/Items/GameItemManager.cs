@@ -85,6 +85,15 @@ namespace BluePrinceArchipelago.Items
             throw new KeyNotFoundException($"Could not find a game item corresponding to {itemName}");
         }
 
+        public List<string> GetGameItemList()
+        {
+            List<string> itemNames = [];
+            foreach (GameUniqueItem item in _gameUniqueItemList)
+            {
+                itemNames.Add(item.Name);
+            }
+            return itemNames;
+        }
 
         /// <summary>
         ///     Loads all the ArrayLists which the game stores Unique Items in.
@@ -164,6 +173,8 @@ namespace BluePrinceArchipelago.Items
                 ITEM.VAULT_KEY_233 => "Vault Key 233 icon",
                 ITEM.VAULT_KEY_304 => "Vault Key 304 icon",
                 ITEM.VAULT_KEY_370 => "Vault Key 370 icon",
+                ITEM.LOCK_PICK_KIT => "Lock Pick Icon",
+                ITEM.KEY_OF_ARIES => "Key of A Icon",
                 _ => name.ToTitleCase() + " Icon",
             };
         }
@@ -356,7 +367,7 @@ namespace BluePrinceArchipelago.Items
             if (GlobalTransitions != null) {
                 FsmTransition[] transitions = new FsmTransition[ModInstance.GlobalManager?.FsmGlobalTransitions?.Count ?? 0];
                 GlobalTransitions.CopyTo(transitions, 0);
-            foreach (FsmTransition transition in transitions)
+                foreach (FsmTransition transition in transitions)
                 {
                     // If the transition's event name contains the item name it's the transition we want.
                     if (transition.EventName.ToLower().Contains(name))
