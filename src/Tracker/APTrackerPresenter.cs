@@ -29,6 +29,7 @@ namespace BluePrinceArchipelago.Tracker
         private const string STUDIO_ADDITION_CATEGORY_TITLE = "Studio Addition";
         private const string PUZZLE_CATEGORY_TITLE = "Puzzle";
         private const string ITEM_CATEGORY_TITLE = "Item";
+        private const string ALZARA_FORTUNE_CATEGORY_TITLE = "Alzara Fortune";
         private static readonly string[] MORA_JAI_BOX_ROOMS = 
         [
 			ROOM.LOST_AND_FOUND,
@@ -92,6 +93,16 @@ namespace BluePrinceArchipelago.Tracker
             ROOM.CASINO,
         ];
 
+        private static readonly List<string> ALZARA_FORTUNE_LOCATIONS =
+        [
+            "Alzara First Prophecy",
+            "Alzara Second Prophecy",
+            "Alzara Third Prophecy",
+            "Alzara Fourth Prophecy",
+            "Alzara Fifth Prophecy",
+            "Alzara Sixth Prophecy",
+        ];
+
         private static readonly Dictionary<string, List<string>> ITEMS_IN_ROOMS = new()
         {
             {ROOM.ENTRANCE_HALL, new() {ITEM.MICROCHIP_MIDDLE_SIZED}},
@@ -141,7 +152,7 @@ namespace BluePrinceArchipelago.Tracker
             {ROOM.MORNING_ROOM, new() {ITEM.CAR_KEYS, ITEM.COIN_PURSE, ITEM.COUPON_BOOK, ITEM.LUCKY_RABBITS_FOOT, ITEM.SALT_SHAKER, ITEM.SHOVEL, ITEM.VAULT_KEY_233}},
             {ROOM.OFFICE, new() {ITEM.CAR_KEYS, ITEM.COUPON_BOOK, ITEM.KEYCARD, ITEM.MAGNIFYING_GLASS, ITEM.VAULT_KEY_233}},
             {ROOM.PARLOR, new() {ITEM.CAR_KEYS, ITEM.COIN_PURSE, ITEM.MAGNIFYING_GLASS, ITEM.VAULT_KEY_304}},
-            {ROOM.RUMPUS_ROOM, new() {ITEM.CAR_KEYS, ITEM.KEYCARD, ITEM.LOCK_PICK_KIT, ITEM.LUCKY_RABBITS_FOOT, ITEM.RUNNING_SHOES, ITEM.SALT_SHAKER, ITEM.TREASURE_MAP, ITEM.VAULT_KEY_149, "Alzara First Prophecy", "Alzara Second Prophecy", "Alzara Third Prophecy", "Alzara Fourth Prophecy", "Alzara Fifth Prophecy", "Alzara Sixth Prophecy"}},
+            {ROOM.RUMPUS_ROOM, new() {ITEM.CAR_KEYS, ITEM.KEYCARD, ITEM.LOCK_PICK_KIT, ITEM.LUCKY_RABBITS_FOOT, ITEM.RUNNING_SHOES, ITEM.SALT_SHAKER, ITEM.TREASURE_MAP, ITEM.VAULT_KEY_149}},
             {ROOM.THE_POOL, new() {ITEM.CAR_KEYS, ITEM.KEYCARD, ITEM.RUNNING_SHOES}},
             {ROOM.WALK_IN_CLOSET, new() {ITEM.CAR_KEYS, ITEM.COIN_PURSE, ITEM.COMPASS, ITEM.COUPON_BOOK, ITEM.KEYCARD, ITEM.LOCK_PICK_KIT, ITEM.LUCKY_RABBITS_FOOT, ITEM.RUNNING_SHOES, ITEM.SALT_SHAKER, ITEM.SLEEPING_MASK, ITEM.TELESCOPE, ITEM.VAULT_KEY_304}},
             {ROOM.BALLROOM, new() {ITEM.COIN_PURSE, ITEM.LUCKY_RABBITS_FOOT}},
@@ -200,6 +211,10 @@ namespace BluePrinceArchipelago.Tracker
             if (roomName == ROOM.DRAFTING_STUDIO)
             {
                 archipelagoStats.Append(StudioAdditionsLocations());
+            }
+            if (roomName == ROOM.RUMPUS_ROOM)
+            {
+                archipelagoStats.Append(AlzaraFortuneLocations());
             }
             archipelagoStats.Append(PuzzleLocations(roomName));
             archipelagoStats.Append(ItemPickupLocations(roomName));
@@ -314,6 +329,11 @@ namespace BluePrinceArchipelago.Tracker
                 return $"Floorplan - {room}";
             }
             return GetIndividualLocationsDisplay(STUDIO_ADDITIONS_LOCATIONS_NAME, studioAdditionToLocation, STUDIO_ADDITION_CATEGORY_TITLE);
+        }
+
+        private static string AlzaraFortuneLocations()
+        {
+            return GetStackableLocationsDisplay(ALZARA_FORTUNE_LOCATIONS, ALZARA_FORTUNE_CATEGORY_TITLE);
         }
 
         private static string EstateLocations()
