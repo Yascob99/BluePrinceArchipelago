@@ -84,22 +84,22 @@ namespace BluePrinceArchipelago.Items
     /// <param name="name">The name of the trap</param>
     public class AlzaraTrap(string name) : Trap(name)
     {
-        private static readonly Queue<string> alzara = new();
+        private static readonly Queue<string> alzaraTrapQueue = new();
 
         public override void AddToWorld()
         {
-            alzara.Enqueue("Alzara next day");
+            alzaraTrapQueue.Enqueue("Alzara next day");
         }
 
         public static void Trigger()
         {
             if (!ModInstance.IsInRun) return;
-            if (alzara.Count < 1) return;
-            alzara.Clear();
+            if (alzaraTrapQueue.Count < 1) return;
+            alzaraTrapQueue.Clear();
 
-            var cinematicCam = GameObject.Find("VIDEO CAM").GetComponent<PlayMakerFSM>();
-            var skipCinematic = cinematicCam.Fsm.GetState("State 4").actions[8];
-            var prophecy = UnityEngine.GameObject.Find("Global Persitent Manager").GetComponent<PlayMakerFSM>().FsmVariables.FindFsmInt("PROPHECY");
+            PlayMakerFSM cinematicCam = GameObject.Find("VIDEO CAM").GetComponent<PlayMakerFSM>();
+            FsmStateAction skipCinematic = cinematicCam.Fsm.GetState("State 4").actions[8];
+            FsmInt prophecy = UnityEngine.GameObject.Find("Global Persitent Manager").GetComponent<PlayMakerFSM>().FsmVariables.FindFsmInt("PROPHECY");
 
             skipCinematic.Enabled = false;
             prophecy.Value++;
