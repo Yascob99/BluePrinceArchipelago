@@ -4,7 +4,6 @@ using BluePrinceArchipelago.Patches;
 using BluePrinceArchipelago.Rooms;
 using BluePrinceArchipelago.Rooms.Pickers;
 using BluePrinceArchipelago.Utils;
-using BluePrinceArchipelago.Resources;
 using UnityEngine;
 
 namespace BluePrinceArchipelago.Triggers
@@ -97,7 +96,7 @@ namespace BluePrinceArchipelago.Triggers
                 BluePrinceArchipelago.Items.AlzaraTrap.Trigger();
                 Plugin.ArchipelagoClient.DeathLinkHandler.KillPlayer(); // If we have any queued death links, kill the player at the start of the day.
                 GameObject AllowanceEnvelope = GameObject.Find("ROOMS/Entrance Hall/_GAMEPLAY/Allowance Envelope");
-                AllowanceEnvelope.SetActive(true);
+                AllowanceEnvelope.SetActive(true); 
             }
         }
 

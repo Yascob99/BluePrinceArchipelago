@@ -63,6 +63,7 @@ namespace BluePrinceArchipelago.Resources
 
         public void RunUpdate()
         {
+            Logging.Log("Updating Gold", "Resources");
             _goldIconObject.SetActive(true);
             int adjustment = GetAdjustmentAmount();
             if (adjustment < 0)

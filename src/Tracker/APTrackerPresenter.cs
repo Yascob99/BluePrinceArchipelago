@@ -61,7 +61,7 @@ namespace BluePrinceArchipelago.Tracker
 		private static readonly Dictionary<string, List<string>> PUZZLES_IN_ROOMS = new() 
 		{
             {ROOM.THE_FOUNDATION, new() {"Lower The Foundation Elevator"}},
-			{ROOM.TOMB, new() {"Solve Tomb Puzzle 1"}},
+			{ROOM.TOMB, new() {"Solve Tomb Puzzle 1", "Solve Tomb Puzzle 2"}},
 			{ROOM.SECRET_GARDEN, new() {"Break Secret Garden Wall"}},
             {ROOM.GREENHOUSE, new() {"Break Greenhouse Wall"}},
             {ROOM.WEIGHT_ROOM, new() {"Break Weight Room Wall"}},

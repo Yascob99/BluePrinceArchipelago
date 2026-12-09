@@ -52,7 +52,7 @@ namespace BluePrinceArchipelago.Resources
 
         public void RunUpdate()
         {
-            Logging.LogWarning("Updating Keys");
+            Logging.Log("Updating Keys", "Resources");
             _keyIconObject.SetActive(true);
             int adjust = GetAdjustmentAmount();
             AdjustKeys(adjust);
@@ -79,7 +79,6 @@ namespace BluePrinceArchipelago.Resources
         public static void SetKeys(int amount)
         {
             _instance.SetKeyCount(amount);
-            Logging.LogWarning(amount);
             _instance._keyTextObject.GetComponent<TextMeshPro>().text = amount.ToString();
             _instance.SetAdjustmentAmount(0);
         }

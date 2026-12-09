@@ -11,6 +11,7 @@ using Il2CppHutongGames.PlayMaker;
 using Il2CppHutongGames.PlayMaker.Actions;
 #endif
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace BluePrinceArchipelago.Triggers
@@ -32,45 +33,14 @@ namespace BluePrinceArchipelago.Triggers
         /// <param name="spawnedObj">The GameObject for the spawned object.</param>
         public static void OnAfterItemSpawned(GameObject obj, string poolName, GameObject transformObj, GameObject spawnedObj) 
         {
-            GameUniqueItem item;
-            try
-            {
-
-                item = GameItemManager.GetInstance().GetGameUniqueItem(obj.name);
-            }
-            catch (Exception)
-            {
-                item = null;
-            }
-            //Check if Connected in before replacing items.
             if (ArchipelagoClient.Authenticated)
             {
-                if (item != null)
+                try
                 {
-                    Logging.Log($"Item Spawned: {item.Name}.", "Items");
-                    FsmState state = GameItemManager.GetPickupState(obj.name);
-                    // If the item is not already in the inventory
-                    if (item.IsUnlocked)
-                    {
-                        if (item.Name == ITEM.MICROCHIP_SMALL)
-                        {
-                            FsmState state1 = ModInstance.GlobalManager.GetState("Microchip Pickup");
-                            FsmState state2 = ModInstance.GlobalManager.GetState("Microchip Pickup 4");
-                            state1.EnableActionsOfType<ArrayListAdd>();
-                            state2.EnableActionsOfType<ArrayListAdd>();
-                        }
-                        else
-                        {
-                            state.EnableActionsOfType<ArrayListAdd>();
-                        }
-                    }
-                    else if (item.HasBeenFound)
-                    {
-                        // If the item has been found before but isn't unlocked, destroy the spawned object.
-                        Logging.LogWarning("Despawning Item.");
-                        GameObject.Destroy(spawnedObj);
-                    }
+                    GameUniqueItem item = GameItemManager.GetInstance().GetGameUniqueItem(obj.name);
+                    item.OnSpawn(spawnedObj);
                 }
+                catch (KeyNotFoundException) {}
             }
             if (obj.name.ToUpper().Trim().Contains("UPGRADE DISK"))
             {
@@ -152,9 +122,7 @@ namespace BluePrinceArchipelago.Triggers
                         }
                         if (!Item.HasBeenFound)
                         {
-                            Item.HasBeenFound = true;
-                            ModInstance.QueueManager.AddLocationToQueue($"First Pickup - {Item.Name.ToTitleCase()}");
-                            Item.RemoveUniqueItemAPSwirly();
+                            Item.OnFirstFind();
                         }
                     }
                 }
@@ -164,31 +132,11 @@ namespace BluePrinceArchipelago.Triggers
         /// <summary>
         ///     Triggers after a Unique Item has been picked up.
         /// </summary>
-        /// <param name="Item">the Unique Item of the item that was picked up.</param>
-        public static void OnAfterItemPickup(GameUniqueItem Item) {
-            if (!Item.HasBeenFound)
-            {
-                Item.HasBeenFound = true;
-                Item.RemoveUniqueItemAPSwirly();
-                Item.DeleteAllSwirlies();
-                // Cabinet Key fixes.
-                if (Item.Name == ITEM.CABINET_KEY_PATIO)
-                {
-                    ModInstance.QueueManager.AddLocationToQueue("First Pickup - File Cabinet Key - Patio");
-                }
-                else if (Item.Name == ITEM.CABINET_KEY_LAUNDRY)
-                {
-                    ModInstance.QueueManager.AddLocationToQueue("First Pickup - File Cabinet Key - Laundry Room");
-                }
-                else if (Item.Name == ITEM.CABINET_KEY_TUNNEL)
-                {
-                    ModInstance.QueueManager.AddLocationToQueue("First Pickup - File Cabinet Key - Tunnel Area Past Crates");
-                }
-                else
-                {
-                    ModInstance.QueueManager.AddLocationToQueue($"First Pickup - {Item.Name.ToTitleCase()}");
-                }
-            }
+        /// <param name="item">the Unique Item of the item that was picked up.</param>
+        public static void OnAfterItemPickup(GameUniqueItem item)
+        {
+            Logging.LogWarning($"item picked up: {item.Name}", "debug");
+            item.OnFirstFind();
         }
 
         /// <summary>
@@ -212,30 +160,17 @@ namespace BluePrinceArchipelago.Triggers
         /// <summary>
         ///     Triggers on a Unique Item being bought.
         /// </summary>
-        /// <param name="Item">the Unique Item of the item that was picked up.</param>
-        public static void OnItemBought(GameUniqueItem Item) {
-            if (!Item.HasBeenFound)
-            {
-                Item.HasBeenFound = true;
-                Item.RemoveUniqueItemAPSwirly();
-                
-                ModInstance.QueueManager.AddLocationToQueue($"First Pickup - {Item.Name.ToTitleCase()}");
-            }
-            Item.HasBeenFound = true;
+        /// <param name="item">the Unique Item of the item that was picked up.</param>
+        public static void OnItemBought(GameUniqueItem item) {
+            item.OnFirstFind();
         }
 
         /// <summary>
         ///     Triggers on a Unique Item being dug up.
         /// </summary>
-        /// <param name="Item">the Unique Item of the item that was picked up.</param>
-        public static void OnItemDugUp(GameUniqueItem Item) {
-            if (!Item.HasBeenFound && !Item.IsUnlocked)
-            {
-                Item.HasBeenFound = true;
-                Item.RemoveUniqueItemAPSwirly();
-                ModInstance.QueueManager.AddLocationToQueue($"First Pickup - {Item.Name.ToTitleCase()}");
-            }
+        /// <param name="item">the Unique Item of the item that was picked up.</param>
+        public static void OnItemDugUp(GameUniqueItem item) {
+            item.OnFirstFind();
         }
-
     }
 }

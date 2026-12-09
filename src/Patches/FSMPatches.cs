@@ -633,28 +633,7 @@ namespace BluePrinceArchipelago.Patches
         }
 
         public static void StaticLocationHooks()
-        {
-            //Basement Door Hooks:
-            // Foundation
-            PlayMakerFSM FoundationDoor1 = GameObjectExtensions.FindInHierarchy("UNDERGROUND/Basement/_CULLABLE - basement/_GAMEPLAY/BASEMENT DOORS/Basement Door 1").GetComponent<PlayMakerFSM>();
-            FoundationDoor1.GetState("Open Door").InsertAction(CustomFsmMethodManager.GetCallMethod("FoundationBasementDoorOpened"), 0);
-            FoundationDoor1.GetState("Open Door 2").InsertAction(CustomFsmMethodManager.GetCallMethod("FoundationBasementDoorOpened"), 0);
-            PlayMakerFSM FoundationDoor2 = GameObjectExtensions.FindInHierarchy("UNDERGROUND/Basement/_CULLABLE - basement/_GAMEPLAY/BASEMENT DOORS/Basement Door 2").GetComponent<PlayMakerFSM>();
-            FoundationDoor2.GetState("Open Door").InsertAction(CustomFsmMethodManager.GetCallMethod("FoundationBasementDoorOpened"), 0);
-            FoundationDoor2.GetState("Open Door 2").InsertAction(CustomFsmMethodManager.GetCallMethod("FoundationBasementDoorOpened"), 0);
-
-            // Well
-            PlayMakerFSM WellDoor1 = GameObjectExtensions.FindInHierarchy("UNDERGROUND/Well Joint/_GAMEPLAY/BASEMENT DOORS/Basement Door 1").GetComponent<PlayMakerFSM>();
-            WellDoor1.GetState("Open Door").InsertAction(CustomFsmMethodManager.GetCallMethod("WellBasementDoorOpened"), 0);
-            WellDoor1.GetState("Open Door 2").InsertAction(CustomFsmMethodManager.GetCallMethod("WellBasementDoorOpened"), 0);
-            PlayMakerFSM WellDoor2 = GameObjectExtensions.FindInHierarchy("UNDERGROUND/Well Joint/_GAMEPLAY/BASEMENT DOORS/Basement Door 2").GetComponent<PlayMakerFSM>();
-            WellDoor2.GetState("Open Door").InsertAction(CustomFsmMethodManager.GetCallMethod("WellBasementDoorOpened"), 0);
-            WellDoor2.GetState("Open Door 2").InsertAction(CustomFsmMethodManager.GetCallMethod("WellBasementDoorOpened"), 0);
-            
-            // Tunnel
-            PlayMakerFSM TunnelDoor = GameObjectExtensions.FindInHierarchy("TERRAIN/SOUTH SECTOR/_CLIFF AREA/_CLIFF TO CULL/DRIVE TUNNEL/BAKE LAYERS/L16  cast recieve/DRIVE TUNNEL 3/ROOM 1/BASEMENT FRAME_1/Basement Door 3").GetComponent<PlayMakerFSM>();
-            TunnelDoor.GetState("Open Door").InsertAction(CustomFsmMethodManager.GetCallMethod("TunnelBasementDoorOpened"), 0);
-
+        {   
             //Sundial Hooks:
             GameObject Step1 = GameObjectExtensions.FindInHierarchy("TERRAIN/EAST SECTOR/_APPLE ORCHARD/Back Orchard (cull)/BAKE LAYERS/Water - Just cast/STEP 1");
             GameObject Step2 = GameObjectExtensions.FindInHierarchy("TERRAIN/EAST SECTOR/_APPLE ORCHARD/Back Orchard (cull)/BAKE LAYERS/Water - Just cast/STEP 2");

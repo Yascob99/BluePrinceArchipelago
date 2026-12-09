@@ -40,7 +40,8 @@ namespace BluePrinceArchipelago.Items
             _sanityType = sanityType;
             if (!InPlay())
             {
-                _gameItem.NotInMultiworld();
+                bool isStandardItem = (sanityType == ItemSanityType.Standard);
+                _gameItem.NotInMultiworld(isStandardItem);
             }
         }
 
@@ -56,7 +57,7 @@ namespace BluePrinceArchipelago.Items
 
         protected override void UnlockHook()
         {
-            _gameItem.ArchipelagoUnlocked();
+            _gameItem.Received();
         }
 
         /// <summary>

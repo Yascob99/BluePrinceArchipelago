@@ -7,22 +7,22 @@ namespace BluePrinceArchipelago.Items
 		protected readonly string _name;
 		public string Name { get { return _name; } }
 
-		protected bool _archipelagoUnlocked = false;
+		protected bool _received = false;
 
-        public bool IsUnlocked { get { return _archipelagoUnlocked; } }
+        public bool IsUnlocked { get { return _received; } }
 
-        protected bool _hasBeenFound = false;
+        protected bool _found = false;
         public bool HasBeenFound
         {
-            get { return _hasBeenFound; }
+            get { return _found; }
             set
             {
-                if (_hasBeenFound && !value)
+                if (_found && !value)
                 {
                     Logging.LogError($"Error trying to set unfound {_name} that has already been found");
                     return;
                 }
-                _hasBeenFound = value;
+                _found = value;
             }
         }
 
@@ -34,9 +34,9 @@ namespace BluePrinceArchipelago.Items
             _inventoryGameObject = inventoryGameObject;
 		}
 
-        public void ArchipelagoUnlocked()
+        public void Received()
         {
-            _archipelagoUnlocked = true;
+            _received = true;
         }
 
         public abstract void AddToWorld();
@@ -44,10 +44,13 @@ namespace BluePrinceArchipelago.Items
         /// <summary>
         ///     Preserve normal behavior for the item.
         /// </summary>
-        internal void NotInMultiworld()
+        internal void NotInMultiworld(bool doesSendLocation = false)
         {
-            _archipelagoUnlocked = true;
-            _hasBeenFound = true;
+            Received();
+            if (!doesSendLocation)
+            {
+                _found = true;
+            }
         }
     }
 }
