@@ -70,7 +70,6 @@ namespace BluePrinceArchipelago.Triggers
                 Unlocks.SatelliteDish.PreventDefault();
                 GameItemManager.GetInstance().StartOfDay();
                 ModRoomManager.StartOfDay();
-                BluePrinceArchipelago.Items.AlzaraTrap.Trigger();
                 Plugin.ArchipelagoClient.DeathLinkHandler.KillPlayer();
             }
         }
