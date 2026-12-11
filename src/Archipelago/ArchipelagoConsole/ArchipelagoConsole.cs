@@ -43,6 +43,8 @@ public static class ArchipelagoConsole
     private static Rect _commandTextRect;
     private static Rect _sendCommandButton;
     private static List<string> _previousCommands = [];
+    private static string[] _appliedFilters = [];
+    private static List<ArchipelagoConsoleMessage> _messages = [];
     private static int _previousCommandPointer = -1;
     private static List<string> _textFieldNames = ["URI", "SlotName", "Password", "CommandText"];
     private static bool _areYouSure = false;
@@ -83,21 +85,39 @@ public static class ArchipelagoConsole
         {
             Logging.Log(message, logTag);
         }
+        string[] submessages = message.Split("\n");
+
+        // Add all messages to the filter list
+        ArchipelagoConsoleMessage msg = new ArchipelagoConsoleMessage(message, filters, submessages.Length);
+        _messages.Add(msg);
+
+        // 
+        if (!ApplyFilters(filters)) return;
+
         if (message.Contains('\n'))
         {
-            foreach (string submessage in message.Split("\n"))
+            foreach (string submessage in submessages)
             {
                 _logLines.Add(submessage);
             }
             _lastUpdateTime = Time.time;
             UpdateWindow();
+            return;
         }
-        else
+        _logLines.Add(message);
+        _lastUpdateTime = Time.time;
+        UpdateWindow();
+    }
+
+    private static bool ApplyFilters(List<string> filters) {
+        foreach (string filter in filters)
         {
-            _logLines.Add(message);
-            _lastUpdateTime = Time.time;
-            UpdateWindow();
+            if (_appliedFilters.Contains(filter))
+            {
+                return true;
+            }
         }
+        return false;
     }
 
     /// <summary>

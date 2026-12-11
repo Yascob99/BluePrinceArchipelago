@@ -443,7 +443,7 @@ namespace BluePrinceArchipelago.Patches
             FsmState TreasureTroveAddState = TreasureTroveYesButton.GetState("State 8");
             TreasureTroveAddState.DisableFirstActionOfType<SendEvent>();
 
-            // Attempt to remake the Tunnel Added Event from scratch.
+            // Attempt to remake the Treasure Trove Added Event from scratch.
             CallMethod TunnelPickupEvent = TunnelYesButton.GetState("State 7").GetFirstActionOfType<CallMethod>();
             FsmVar TunnelEvent = TunnelPickupEvent.parameters[0];
             Il2CppSystem.Enum il2cppTreasureID = EnumExtensions.EnumToIl2Cpp<EventID>("Treasure_Trove_Floorplan_Found");
