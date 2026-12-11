@@ -24,7 +24,7 @@ public abstract class RoomHandler
 
     public virtual void OnRoomDrafted(GameObject roomGameObject) {}
 
-    public virtual void OnAfterRoomDrafted(GameObject roomGameObject)
+    public void OnAfterRoomDrafted(GameObject roomGameObject)
     {
         string roomName = roomGameObject.name;
         if (_registeredUnlocks.ContainsKey(roomName))
