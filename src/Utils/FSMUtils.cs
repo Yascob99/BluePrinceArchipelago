@@ -515,7 +515,7 @@ namespace BluePrinceArchipelago.Utils
             Actions[0] = action;
             state.Actions.CopyTo(Actions, 1);
             state.Actions = Actions;
-            state.ActionData.ActionNames.Add(action.GetType().ToString());
+            state.actionData.actionNames.Insert(0, action.GetType().ToString());
             action.Init(state);
             //state.SaveActions();
         }
