@@ -42,7 +42,7 @@ public class ArchipelagoClient
 
 
     /// <summary>
-    ///     Returns the locationid from the name or -1 if It can't be found.
+    ///     Returns the locationId from the name or -1 if It can't be found.
     ///     Not Case Sensitive.
     /// </summary>
     /// <param name="locationName">The name of the location to find.</param>
@@ -676,46 +676,9 @@ public class ArchipelagoClient
     ///     Whenever a local location(s) are checked remotely (like via a server command)
     /// </summary>
     /// <param name="newCheckedLocations">the ids of the locations that were checked.</param>
-    private void OnRemoteLocationChecked(ReadOnlyCollection<long> newCheckedLocations) { 
+    private void OnRemoteLocationChecked(ReadOnlyCollection<long> newCheckedLocations) 
+    { 
         //TODO: Add code for normalizing the gamestate for those location unlocks.
-    }
-    /// <summary>
-    ///     Sends to the server that the location has been checked.
-    /// </summary>
-    /// <param name="locationName">the name of the location to complete</param>
-    public void CheckLocation(string locationName) {
-        long locationid = GetLocationFromName(locationName);
-        if (locationid > 0)
-        {
-            CheckLocation(locationid);
-            return;
-        }
-        // Shelter backwards Compatibility Fix.
-        else if (locationName == "First Draft - Bomb Shelter") {
-            locationid = GetLocationFromName("First Draft - Shelter");
-            if (locationid > 0)
-            {
-                CheckLocation(locationid);
-                return;
-            }
-        }
-        Logging.Log($"Location '{locationName}' not found in Archipelago data. Unable to send location check.", "Locations");
-    }
-    /// <summary>
-    ///     Sends to the server that the location has been checked.
-    /// </summary>
-    /// <param name="locationid">the id of the location to complete</param>
-    public void CheckLocation(long locationid)
-    {
-        if (!ServerData.CheckedLocations.Contains(locationid))
-        {
-            session.Locations.CompleteLocationChecks([locationid]);
-            ServerData.CheckedLocations.Add(locationid);
-            State.UpdateLocations(ServerData.CheckedLocations);
-        }
-        else if (locationid > 1) {
-            Logging.Log($"Unable to send location for {ServerData.LocationDict[locationid]}. Location has already been sent or is not being used for this seed.", "Locations");
-        }
     }
 
     /// <summary>
@@ -822,7 +785,7 @@ public class ArchipelagoQueueManager {
                     Logging.LogWarning($"Unable to Dequeue Location: {item}");
                 }
                 else {
-                    Plugin.ArchipelagoClient.CheckLocation(item);
+                    ArchipelagoClient.LocationManager.CheckLocation(item);
                 }
             }
         }
@@ -933,7 +896,7 @@ public class ArchipelagoQueueManager {
         if (_LocationQueue.Count > 0)
         {
             string location = _LocationQueue.Dequeue();
-            Plugin.ArchipelagoClient.CheckLocation(location);
+            ArchipelagoClient.LocationManager.CheckLocation(location);
         }
     }
 

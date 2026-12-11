@@ -101,7 +101,7 @@ public class ArchipelagoLocationManager(ArchipelagoSession session)
     /// <param name="locationId">the id of the location to complete</param>
     public void CheckLocation(long locationId)
     {
-        if (_locationsHelper.AllLocationsChecked.Contains(locationId))
+        if (!_locationsHelper.AllMissingLocations.Contains(locationId))
         {
             Logging.Log($"Unable to send location for {GetLocationNameFromId(locationId)}. Location has already been sent or is not being used for this seed.", "Locations");
             return;
@@ -113,6 +113,10 @@ public class ArchipelagoLocationManager(ArchipelagoSession session)
 
     public void CheckLocation(string locationName)
     {
+        if (locationName == "First Draft - Bomb Shelter")
+        {
+            CheckLocation("First Draft - Shelter");
+        }
         long locationId = GetLocationIdFromName(locationName);
         CheckLocation(locationId);
     }
