@@ -432,9 +432,9 @@ namespace BluePrinceArchipelago.Items
 		}
 	}
 
-    public class SacredHour : PermanentUnlock
+    public class AriesCourtSacredHour : PermanentUnlock
     {
-        public SacredHour(string name, List<string> prerequisiteLocations = null) : base(name, prerequisiteLocations)
+        public AriesCourtSacredHour(string name, List<string> prerequisiteLocations = null) : base(name, prerequisiteLocations)
         {
             _isUnlocked = true; //TODO: Requires new Archipelago option/item to be fully handled. Defaults to already unlocked.
         }
@@ -447,17 +447,34 @@ namespace BluePrinceArchipelago.Items
         public override void Unlock()
         {
             RaiseClockInAriesCourt();
+        }
+
+        private static void RaiseClockInAriesCourt()
+        {
+            GameObject.Find("UNDERGROUND/Candle Room/_CULLABLE - candle room/_STATIC/cullabe - PRECiPICE/Chess Room/_GAMEPLAY/Castle Secret/GAMEPLAY/Poem Check").GetComponent<PlayMakerFSM>().SetState("Trigger");
+        }
+    }
+
+    public class ClockTowerSacredHour : PermanentUnlock
+    {
+        public ClockTowerSacredHour(string name, List<string> prerequisiteLocations = null) : base(name, prerequisiteLocations)
+        {
+            _isUnlocked = true; //TODO: Requires new Archipelago option/item to be fully handled. Defaults to already unlocked.
+        }
+
+        public override void PreventDefault()
+        {
+            //Vanilla Behavior
+        }
+
+        public override void Unlock()
+        {
             RoomHandler.RegisterUnlock(this, ROOM.CLOCK_TOWER);
         }
 
         public override void OnRoomDrafted(GameObject roomInstance)
         {
             OpenClockTowerSecretStairway(roomInstance);
-        }
-
-        private static void RaiseClockInAriesCourt()
-        {
-            GameObject.Find("UNDERGROUND/Candle Room/_CULLABLE - candle room/_STATIC/cullabe - PRECiPICE/Chess Room/_GAMEPLAY/Castle Secret/GAMEPLAY/Poem Check").GetComponent<PlayMakerFSM>().SetState("Trigger");
         }
 
         private static void OpenClockTowerSecretStairway(GameObject roomInstance)
