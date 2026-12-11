@@ -1,9 +1,8 @@
-using BluePrinceArchipelago;
 using BluePrinceArchipelago.Archipelago;
 using BluePrinceArchipelago.FsmMethods;
-using BluePrinceArchipelago.Items;
-using BluePrinceArchipelago.Rooms;
 using BluePrinceArchipelago.Utils;
+using BluePrinceArchipelago.Resources;
+using BluePrinceArchipelago.Rooms.RoomHandlers;
 #if Bep
 using HutongGames.PlayMaker;
 using HutongGames.PlayMaker.Actions;
@@ -15,8 +14,7 @@ using Il2CppHutongGames.PlayMaker.Actions;
 #endif
 using UnityEngine;
 using System.Collections.Generic;
-using BluePrinceArchipelago.Resources;
-using BluePrinceArchipelago.Rooms.RoomHandlers;
+
 
 namespace BluePrinceArchipelago.Items
 {
@@ -74,7 +72,7 @@ namespace BluePrinceArchipelago.Items
 			if (PrerequisitesSatisfied())
 			{
                 Logging.LogWarning("Trigering unlock", "DEBUG PERM");
-                Unlock(); //TODO: Unlock?
+                Unlock();
 			}
 		}
 
