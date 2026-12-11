@@ -92,7 +92,7 @@ public class Commissary : RoomHandler
         {
             DisableAddingItemToInventory(purchaseState);
         }
-        if (!item.HasBeenFound)
+        if (!item.Found)
         {
             RegisterNewOnBoughtMethod(item, itemName, purchaseState);
         }
