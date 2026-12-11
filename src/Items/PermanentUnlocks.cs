@@ -432,7 +432,7 @@ namespace BluePrinceArchipelago.Items
 		}
 	}
 
-    public class SacredHour(string name, List<string> prerequisiteLocations) : PermanentUnlock(name, prerequisiteLocations)
+    public class SacredHour(string name, List<string> prerequisiteLocations = null) : PermanentUnlock(name, prerequisiteLocations)
     {
         public override void PreventDefault()
         {
