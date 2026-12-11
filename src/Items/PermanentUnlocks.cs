@@ -68,10 +68,8 @@ namespace BluePrinceArchipelago.Items
         /// </summary>
         public void OnPrerequisiteCompleted()
 		{
-			Logging.LogWarning("1 prerequisite completed, re-checking", "DEBUG PERM");
 			if (PrerequisitesSatisfied())
 			{
-                Logging.LogWarning("Trigering unlock", "DEBUG PERM");
                 Unlock();
 			}
 		}
@@ -95,12 +93,10 @@ namespace BluePrinceArchipelago.Items
 		{
 			if (!PrerequisitesSatisfied())
 			{
-				Logging.LogWarning("Prerequisite un-met registering", "DEBUG PERM");
 				RegisterUnlockToUnmetPrerequisites();
 				PreventDefault();
 				return;
 			}
-			Logging.LogWarning("Trigering unlock", "DEBUG PERM");
 			Unlock();
 		}
 
@@ -251,7 +247,6 @@ namespace BluePrinceArchipelago.Items
 
         public override void OnRoomDrafted(GameObject roomInstance)
 		{
-			Logging.LogWarning($"OnRoomDrafted : {Name}", "DEBUG PERM");
 			SendEventByName unfreeze = new SendEventByName()
 			{
 				eventTarget = new FsmEventTarget()
@@ -351,7 +346,6 @@ namespace BluePrinceArchipelago.Items
 
         public override void OnRoomDrafted(GameObject roomInstance)
         {
-            Logging.LogWarning($"OnRoomDrafted : {Name}", "DEBUG PERM");
             ReplaceLaboratoryPuzzleWithLocation(roomInstance);
         }
 

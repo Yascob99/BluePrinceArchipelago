@@ -27,7 +27,6 @@ public abstract class RoomHandler
     public virtual void OnAfterRoomDrafted(GameObject roomGameObject)
     {
         string roomName = roomGameObject.name;
-        Logging.LogWarning($"Room Drafted: {roomGameObject.name}", "DEBUG");
         if (_registeredUnlocks.ContainsKey(roomName))
         {
             foreach (var unlock in _registeredUnlocks[roomName])
