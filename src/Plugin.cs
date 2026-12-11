@@ -22,7 +22,7 @@ using BluePrinceArchipelago.UI;
 using BluePrinceArchipelago.Resources;
 
 #if ML
-[assembly: MelonInfo(typeof(BluePrinceArchipelago.Plugin), "BluePrinceArchipelago", "0.2.0", "Yascob", null)]
+[assembly: MelonInfo(typeof(BluePrinceArchipelago.Plugin), "BluePrinceArchipelago", "0.2.1", "Yascob", null)]
     [assembly: MelonGame("Dogubomb", "BLUE PRINCE")]
 #endif
 namespace BluePrinceArchipelago {
@@ -40,7 +40,7 @@ namespace BluePrinceArchipelago {
 #endif
         public const string PluginGUID = "com.Yascob.BluePrinceArchipelago";
         public const string PluginName = "BluePrinceArchipelago";
-        public const string PluginVersion = "0.2.0";
+        public const string PluginVersion = "0.2.1";
 
         private static Plugin _instance;
         public static Plugin Instance => _instance;
@@ -76,6 +76,7 @@ namespace BluePrinceArchipelago {
             Logging.SetLogLevel("Locations", LogLevel.Info);
             Logging.SetLogLevel("Trades", LogLevel.Info);
             Logging.SetLogLevel("Trunks", LogLevel.Info);
+            Logging.SetLogLevel("Resources", LogLevel.Info);
             //Logging.SetLogLevel("Rooms", LogLevel.Info);
             //Logging.SetLogLevel("Events", LogLevel.Info);
             Logging.SetLogLevel("StatEvents", LogLevel.Info);

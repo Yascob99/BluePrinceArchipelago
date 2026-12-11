@@ -115,7 +115,7 @@ namespace BluePrinceArchipelago.Resources
                 }
             }
             _waitingForUnfreeze = false;
-            Logging.LogWarning($"Unfrozen, checking steps {GetTargetSteps()}");
+            Logging.Log($"Player out of menu, checking steps {GetTargetSteps()}", "Resources");
             // If the target steps are still at 0;
             string textSteps = Math.Clamp(GetTargetSteps(), 0, int.MaxValue).ToString();
             _stepTextObject.GetComponent<TextMeshPro>().text = textSteps;
@@ -170,7 +170,7 @@ namespace BluePrinceArchipelago.Resources
                 }
                 else if (!_isRunning)
                 {
-                    Logging.LogWarning("Starting Step Updater");
+                    Logging.Log("Starting Step Updater", "Resources");
                     _isRunning = true;
                     _instance.StartCoroutine(_instance.UpdateSteps());
                 }
@@ -190,7 +190,7 @@ namespace BluePrinceArchipelago.Resources
                 }
                 else if (!_waitingForUnfreeze)
                 {
-                    Logging.LogWarning("Starting Wait Until Unfrozen");
+                    Logging.Log("Starting Wait Until Unfrozen", "Resources");
                     _instance.StartCoroutine(_instance.WaitUntilUnfrozen());
                 }
             }
@@ -202,7 +202,7 @@ namespace BluePrinceArchipelago.Resources
         /// </summary>
         public void RunUpdate()
         {
-            Logging.LogWarning($"Attempting to run update for the resource Steps", "Resources");
+            Logging.Log($"Attempting to run update for the resource Steps", "Resources");
             int targetSteps = GetStepCount() + GetAdjustmentAmount();
             SetTargetSteps(targetSteps);
             SetAdjustmentAmount(0);
@@ -342,9 +342,9 @@ namespace BluePrinceArchipelago.Resources
                 Fix();
                 return;
             }
-            Logging.LogWarning(SetOldStepCount(GetStepCount()));
-            Logging.LogWarning(SetOldStepsToCompare(GetOldStepCount()));
-            Logging.LogWarning(SetStepCount(targetSteps));
+            SetOldStepCount(GetStepCount());
+            SetOldStepsToCompare(GetOldStepCount());
+            SetStepCount(targetSteps);
             RunUpdater();
             int steps = GetStepCount();
             if (steps < 20) {

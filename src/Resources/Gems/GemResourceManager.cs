@@ -95,7 +95,7 @@ namespace BluePrinceArchipelago.Resources
 
         public void RunUpdate()
         {
-            Logging.LogWarning("Updating Gems");
+            Logging.Log("Updating Gems", "Resources");
             _gemIconObject.SetActive(true);
             if (GetGemLock()) {
                 AdjustGems(Math.Clamp(GetAdjustmentAmount(), 0, -1000000));
@@ -106,7 +106,7 @@ namespace BluePrinceArchipelago.Resources
         }
 
         public void RunUpdate2() {
-            Logging.LogWarning("Updating Gems");
+            Logging.Log("Updating Gems", "Resources");
             _gemIconObject.SetActive(true);
             if (!_flashIsRunning) {
                 _flashIsRunning = true;
@@ -115,7 +115,7 @@ namespace BluePrinceArchipelago.Resources
         }
 
         public void RunUpdateWithSound() {
-            Logging.LogWarning("Updating Gems");
+            Logging.Log("Updating Gems", "Resources");
             // Play GemDown Sound
             ModAssetManager.PlaySound(_playerCore, "GemDown", 0.65294117f);
             RunUpdate();

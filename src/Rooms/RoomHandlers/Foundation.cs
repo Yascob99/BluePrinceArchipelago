@@ -1,4 +1,5 @@
-﻿using BluePrinceArchipelago.Items;
+﻿using BluePrinceArchipelago.Archipelago;
+using BluePrinceArchipelago.Items;
 using UnityEngine;
 
 namespace BluePrinceArchipelago.Rooms.RoomHandlers
@@ -9,7 +10,10 @@ namespace BluePrinceArchipelago.Rooms.RoomHandlers
 
         public override void OnAfterRoomDraftedHook(GameObject roomGameObject)
         {
-            UpgradeDiskManager.GetUpgradeDisk(ITEM.UPGRADE_DISK_FOUNDATION).ChangeItemDropFSM(ROOM.THE_FOUNDATION, "State 1", "skip", "Spawn Sanctum Key");
+            if (ArchipelagoOptions.UpgradeDiskSanity)
+            {
+                UpgradeDiskManager.GetUpgradeDisk(ITEM.UPGRADE_DISK_FOUNDATION).ChangeItemDropFSM(ROOM.THE_FOUNDATION, "State 1", "skip", "Spawn Sanctum Key");
+            }
         }
     }
 }
