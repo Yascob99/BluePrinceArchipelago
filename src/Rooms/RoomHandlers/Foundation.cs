@@ -8,7 +8,7 @@ namespace BluePrinceArchipelago.Rooms.RoomHandlers
     {
         public static bool StartedDayInHouse { set; get; } = false;
 
-        public override void OnAfterRoomDrafted(GameObject roomGameObject)
+        public override void OnAfterRoomDraftedHook(GameObject roomGameObject)
         {
             if (ArchipelagoOptions.UpgradeDiskSanity)
             {

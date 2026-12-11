@@ -23,7 +23,7 @@ namespace BluePrinceArchipelago.Triggers
             Logging.Log($"Location sent: {e.LocationName} of the location type: {e.LocationType}", "Locations");
             if (ArchipelagoClient.Authenticated)
             {
-                Plugin.ArchipelagoClient.CheckLocation(e.LocationName);
+                ArchipelagoClient.LocationManager.CheckLocation(e.LocationName);
             }
         }
 
@@ -64,10 +64,7 @@ namespace BluePrinceArchipelago.Triggers
                     FSMPatches.PickerOverrides();
                     FSMPatches.OuterDraftOverrides();
                 }
-                Unlocks.AttemptPrePatch(); //Apply patches to the FSMs
-                Unlocks.AppleOrchard.PreventDefault();
-                Unlocks.WestGatePath.PreventDefault();
-                Unlocks.SatelliteDish.PreventDefault();
+                ArchipelagoItemManager.OnDayStart();
                 GameItemManager.GetInstance().StartOfDay();
                 ModRoomManager.StartOfDay();
                 Plugin.ArchipelagoClient.DeathLinkHandler.KillPlayer();
