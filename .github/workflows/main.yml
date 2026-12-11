@@ -77,10 +77,10 @@ jobs:
           mkdir -p staging/melonloader
 
           # Copy BepInEx files into the BluePrinceArchipelago subfolder
-          cp bin/Release/Release/<YourBepInExProjectName>/*.dll staging/bepinex/BluePrinceArchipelago/
+          cp bin/Release/Release/BluePrinceArchipelago.BepInEx/*.dll staging/bepinex/BluePrinceArchipelago/
 
           # Copy MelonLoader files directly into the root of the MelonLoader artifact
-          cp bin/Release/Release/<YourMelonLoaderProjectName>/*.dll staging/melonloader/
+          cp bin/Release/Release/BluePrinceArchipelago.MelonLoader/*.dll staging/melonloader/
 
       - name: Upload BepInEx Artifact
         uses: actions/upload-artifact@v4
