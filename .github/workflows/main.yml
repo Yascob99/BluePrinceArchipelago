@@ -71,8 +71,25 @@ jobs:
       - name: Build Release
         run: dotnet build --configuration Release --no-restore -p:SolutionDir="${{ github.workspace }}/"
 
-      - name: Upload Build Output
+      - name: Stage BepInEx and MelonLoader files
+        run: |
+          mkdir -p staging/bepinex/BluePrinceArchipelago
+          mkdir -p staging/melonloader
+
+          # Copy BepInEx files into the BluePrinceArchipelago subfolder
+          cp bin/Release/Release/<YourBepInExProjectName>/*.dll staging/bepinex/BluePrinceArchipelago/
+
+          # Copy MelonLoader files directly into the root of the MelonLoader artifact
+          cp bin/Release/Release/<YourMelonLoaderProjectName>/*.dll staging/melonloader/
+
+      - name: Upload BepInEx Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: BluePrinceArchipelago-Release
-          path: bin/Release/Release/
+          name: BluePrinceArchipelago-BepInEx
+          path: staging/bepinex/
+
+      - name: Upload MelonLoader Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: BluePrinceArchipelago-MelonLoader
+          path: staging/melonloader/
