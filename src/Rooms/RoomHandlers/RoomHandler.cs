@@ -31,7 +31,13 @@ public abstract class RoomHandler
         {
             foreach (var unlock in _registeredUnlocks[roomName])
             {
-                unlock.OnRoomDrafted(ModRoomManager.GetRoomInstance(roomName));
+                GameObject roomInstance = ModRoomManager.GetRoomInstance(roomName);
+                if (roomInstance == null)
+                {
+                    Logging.LogError($"Failure getting the room instance for {roomName}.");
+                    return;
+                }
+                unlock.OnRoomDrafted(roomInstance);
             }
         }
         OnAfterRoomDraftedHook(roomGameObject);
