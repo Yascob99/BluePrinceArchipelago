@@ -39,7 +39,7 @@ public class ArchipelagoLocationManager(ArchipelagoSession session)
     private const string BLUE_PRINCE_GAME = "Blue Prince";
 
     private readonly ILocationCheckHelper _locationsHelper = session.Locations;
-    private readonly Dictionary<long, List<PermanentUnlockTest>> _registeredUnlocks = [];
+    private readonly Dictionary<long, List<PermanentUnlock>> _registeredUnlocks = [];
 
     public long GetLocationIdFromName(string locationName)
     {
@@ -121,14 +121,14 @@ public class ArchipelagoLocationManager(ArchipelagoSession session)
     {
         if (_registeredUnlocks.ContainsKey(locationid))
         {
-            foreach (PermanentUnlockTest unlock in _registeredUnlocks[locationid])
+            foreach (PermanentUnlock unlock in _registeredUnlocks[locationid])
             {
                 unlock.OnPrerequisiteCompleted();
             }
         }
     }
 
-    public void RegisterUnlock(PermanentUnlockTest permanentUnlock, string locationDependency)
+    public void RegisterUnlock(PermanentUnlock permanentUnlock, string locationDependency)
     {
 
         Logging.LogWarning($"Registering location dependency: '{locationDependency}' for '{permanentUnlock.Name}'", "DEBUG PERM");

@@ -17,7 +17,7 @@ namespace BluePrinceArchipelago.Items
         private static readonly List<ArchipelagoUniqueItem> _uniqueItemList = [];
         private static readonly List<ArchipelagoItem> _junkItemList = [];
         private static readonly List<ArchipelagoItem> _trapList = [];
-        private static readonly List<PermanentUnlockTest> _permanentUnlockList = [];
+        private static readonly List<PermanentUnlock> _permanentUnlockList = [];
         private static readonly Dictionary<string, ArchipelagoItem> _itemDict = []; //Item name is the key, the type of item is the value.
 
 
@@ -59,9 +59,9 @@ namespace BluePrinceArchipelago.Items
             AddItemInList(itemToAdd, _junkItemList);
         }
 
-        private static void AddItem(PermanentUnlockTest itemToAdd)
+        private static void AddItem(PermanentUnlock itemToAdd)
         {
-            foreach (PermanentUnlockTest item in _permanentUnlockList)
+            foreach (PermanentUnlock item in _permanentUnlockList)
             {
                 if (item.Name == itemToAdd.Name)
                 {
@@ -115,7 +115,7 @@ namespace BluePrinceArchipelago.Items
             return FindItemInList(name, _permanentItemList);
         }
 
-        internal static PermanentUnlockTest GetPermanentUnlock(string itemName)
+        internal static PermanentUnlock GetPermanentUnlock(string itemName)
         {
             return FindItemInList(itemName, _permanentUnlockList);
         }
@@ -276,11 +276,11 @@ namespace BluePrinceArchipelago.Items
             //TODO : Sanctum Keys
 
             // Permanent Unlocks
-            AddItem(new AppleOrchardTest("Apple Orchard", ["Orchard Gate"]));
-            AddItem(new WestGatePathTest("West Gate Path", ["West Gate"]));
-            AddItem(new BlackBridgeGrottoTest("Blackbridge Grotto", ["Laboratory Puzzle"]));
-            AddItem(new GemstoneCavernsTest("Gemstone Caverns", ["VAC Controls"]));
-            AddItem(new SatelliteDishTest("Satellite Dish", ["Scorch Sundial"]));
+            AddItem(new AppleOrchard("Apple Orchard", ["Orchard Gate"]));
+            AddItem(new WestGatePath("West Gate Path", ["West Gate"]));
+            AddItem(new BlackBridgeGrotto("Blackbridge Grotto", ["Laboratory Puzzle"]));
+            AddItem(new GemstoneCaverns("Gemstone Caverns", ["VAC Controls"]));
+            AddItem(new SatelliteDish("Satellite Dish", ["Scorch Sundial"]));
 
             // Permanent Items
             AddItem(new ResourceItem("1 Permanent Dice", "Dice", 1, true));
@@ -373,7 +373,7 @@ namespace BluePrinceArchipelago.Items
         {
             RoomHandler.OnDayStart();
             ArchipelagoClient.LocationManager.OnDayStart();
-            foreach (PermanentUnlockTest item in _permanentUnlockList)
+            foreach (PermanentUnlock item in _permanentUnlockList)
             {
                 if (item.IsUnlocked)
                 {

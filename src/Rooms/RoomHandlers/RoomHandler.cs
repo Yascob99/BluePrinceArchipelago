@@ -20,7 +20,7 @@ public abstract class RoomHandler
     public Dictionary<string, HashSet<string>> ObservedFSMStates { get; } = [];
     public HashSet<string> AllowanceTokens { get; } = [];
 
-    private static Dictionary<string, List<PermanentUnlockTest>> _registeredUnlocks = [];
+    private static Dictionary<string, List<PermanentUnlock>> _registeredUnlocks = [];
 
     public virtual void OnRoomDrafted(GameObject roomGameObject) {}
 
@@ -45,7 +45,7 @@ public abstract class RoomHandler
     public virtual void OnItemCodeComplete() { }
     public virtual void SetupEventHooks(){}
     
-    public static void RegisterUnlock(PermanentUnlockTest unlock, string roomName)
+    public static void RegisterUnlock(PermanentUnlock unlock, string roomName)
     {
         if (_registeredUnlocks.ContainsKey(roomName))
         {

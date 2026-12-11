@@ -892,7 +892,7 @@ public class ArchipelagoQueueManager {
         if (ModInstance.IsInRun)
         {
             ArchipelagoClient.ServerData.ReceivedItems.Add(item.ItemName);
-            PermanentUnlockTest unlock = ArchipelagoItemManager.GetPermanentUnlock(item.ItemName);
+            PermanentUnlock unlock = ArchipelagoItemManager.GetPermanentUnlock(item.ItemName);
             if (unlock != null)
             {
                 unlock.AddToWorld();
