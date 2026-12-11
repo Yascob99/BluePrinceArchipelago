@@ -6,10 +6,8 @@ namespace BluePrinceArchipelago.Rooms.RoomHandlers;
 
 class ClockTower: RoomHandler
 {
-    public override void OnAfterRoomDrafted(GameObject roomGameObject)
+    public override void OnAfterRoomDraftedHook(GameObject roomGameObject)
     {
-        roomGameObject = ModRoomManager.GetRoomInstance("Clock Tower");
-        roomGameObject.transform.Find("_CULLABLE/_Non Static/OUTER EDGE").gameObject.SetActive(true);
-        roomGameObject.transform.Find("_GAMEPLAY/TIME CHECK").gameObject.SetActive(false);
+        //Keep it for permament unlock sacred hour.
     }
 }

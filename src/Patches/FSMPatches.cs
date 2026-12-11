@@ -1012,13 +1012,5 @@ namespace BluePrinceArchipelago.Patches
            
             state.AddAction(action);
         }
-
-        /// <summary>
-        ///     Forces the clock for the Aries Court puzzle to always be up.
-        /// </summary>
-        public static void AriesCourtSH()
-        { 
-            GameObject.Find("UNDERGROUND/Candle Room/_CULLABLE - candle room/_STATIC/cullabe - PRECiPICE/Chess Room/_GAMEPLAY/Castle Secret/GAMEPLAY/Poem Check").GetComponent<PlayMakerFSM>().SetState("Trigger");
-        }
     }
 }

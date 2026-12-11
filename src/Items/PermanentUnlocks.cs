@@ -431,4 +431,34 @@ namespace BluePrinceArchipelago.Items
 			boolCheck.AddAction(CustomFsmMethodManager.GetCallMethod("RaisedSatellite"));
 		}
 	}
+
+    public class SacredHour(string name, List<string> prerequisiteLocations) : PermanentUnlock(name, prerequisiteLocations)
+    {
+        public override void PreventDefault()
+        {
+            //Vanilla Behavior
+        }
+
+        public override void Unlock()
+        {
+            RaiseClockInAriesCourt();
+            RoomHandler.RegisterUnlock(this, ROOM.CLOCK_TOWER);
+        }
+
+        public override void OnRoomDrafted(GameObject roomInstance)
+        {
+            OpenClockTowerSecretStairway(roomInstance);
+        }
+
+        private static void RaiseClockInAriesCourt()
+        {
+            GameObject.Find("UNDERGROUND/Candle Room/_CULLABLE - candle room/_STATIC/cullabe - PRECiPICE/Chess Room/_GAMEPLAY/Castle Secret/GAMEPLAY/Poem Check").GetComponent<PlayMakerFSM>().SetState("Trigger");
+        }
+
+        private static void OpenClockTowerSecretStairway(GameObject roomInstance)
+        {
+            roomInstance.transform.Find("_CULLABLE/_Non Static/OUTER EDGE").gameObject.SetActive(true);
+            roomInstance.transform.Find("_GAMEPLAY/TIME CHECK").gameObject.SetActive(false);
+        }
+    }
 }
