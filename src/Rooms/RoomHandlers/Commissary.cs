@@ -140,7 +140,7 @@ public class Commissary : RoomHandler
                 try
                 {
                     GameUniqueItem item = GameItemManager.GetInstance().GetGameUniqueItem(itemName);
-                    if (!item.HasBeenFound)
+                    if (!item.Found)
                     {
                         item.AddSwirly(model);
                     }
@@ -222,7 +222,7 @@ public class Commissary : RoomHandler
 
     private static bool RequiresShopTitleUpdate(GameUniqueItem item, string itemName)
     {
-        return (!item.HasBeenFound) || (IsCommissaryUpgradeDisk(itemName) && !CommissaryUpgradeDiskHasBeenFound());
+        return (!item.Found) || (IsCommissaryUpgradeDisk(itemName) && !CommissaryUpgradeDiskHasBeenFound());
     }
 
     private static bool CommissaryUpgradeDiskHasBeenFound()
