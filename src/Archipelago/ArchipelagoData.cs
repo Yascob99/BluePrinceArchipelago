@@ -154,6 +154,11 @@ public class ArchipelagoLocationManager(ArchipelagoSession session)
     public bool IsLocationChecked(string locationName)
     {
         long locationId = GetLocationIdFromName(locationName);
+        return IsLocationChecked(locationId);
+    }
+
+    public bool IsLocationChecked(long locationId)
+    {
         return _locationsHelper.AllLocationsChecked.Contains(locationId);
     }
 
