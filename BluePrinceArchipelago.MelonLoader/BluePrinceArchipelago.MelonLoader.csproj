@@ -13,6 +13,7 @@
 		<OutputPath>$(BluePrinceMelonLoaderDir)\Mods\</OutputPath>
 		<ErrorReport>prompt</ErrorReport>
 		<IsPublishable>False</IsPublishable>
+    <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
 	</PropertyGroup>
 	<ItemGroup>
 	  <PackageReference Include="LavaGang.MelonLoader" Version="0.7.3" />
