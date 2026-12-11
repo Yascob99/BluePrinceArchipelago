@@ -98,7 +98,7 @@ namespace BluePrinceArchipelago.Triggers
                     if (currentRoom == ROOM.THE_GROUNDS || currentRoom == ROOM.UNKNOWN) ModEventHandler.OnUnlockBasementDoor("Tunnel Area");
                     break;
                 case EventID.Garage_Opened:
-                    //TODO possibly handle Garage opening as a separate puzzle check so that gate can be unlocked with just west gate path sent
+                    ModEventHandler.OnOtherLocation("West Gate");
                     break;
                 case EventID.Gas_Orchard:
                     ModEventHandler.OnGasValveTurned("Orchard");
@@ -213,9 +213,6 @@ namespace BluePrinceArchipelago.Triggers
                     break;
                 case EventID.Ornate_Compass_Purchased:
                     ModEventHandler.OnFirstFound(ArchipelagoItemManager.GetUniqueItem("ORNATE COMPASS"));
-                    break;
-                case EventID.Garage_Opened:
-                    ModEventHandler.OnOtherLocation("West Gate");
                     break;
             }
         }
