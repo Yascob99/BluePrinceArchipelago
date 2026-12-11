@@ -127,8 +127,8 @@ namespace BluePrinceArchipelago.Items
 			PlayMakerFSM appleOrchardButton = GameObject.Find("TERRAIN/EAST SECTOR/_CAMPSITE/CAMPSITE SOUTH CULL/Orchard Gameplay/Orchard Gate/lock anchor (1)/Rotate Anchor/Orchard Lock/Lock/Button")?.GetComponent<PlayMakerFSM>();
 			appleOrchardButton.GetState("Check Code").ChangeTransition("FINISHED", "Collider's Off");
 
+			ArchipelagoClient.LocationManager.CheckLocation("Orchard Gate");
 			appleOrchardButton.SendEvent("activate");
-			//TODO: If this above works, send Orchard Gate Location.
 
             // Log the Unlock of the Apple Orchard to Stats.
             ModInstance.StatsLogger.GetComponent<StatsLogger>().Record_Event(EventID.Orchard_Unlocked);
@@ -194,16 +194,8 @@ namespace BluePrinceArchipelago.Items
 	/// </summary>
 	public class GemstoneCavernsTest(string name, List<string> prerequisiteLocations = null) : PermanentUnlockTest(name, prerequisiteLocations)
 	{
-		private List<GameObject> _roomInstances = []; //TODO : have a list for multiple instances?
-
 		public override void Unlock()
 		{
-            foreach (GameObject roomInstance in _roomInstances)
-            {
-				FsmState State2 = roomInstance.transform.Find("_GAMEPLAY/Giant Switch/Giant Switch Lever").GetComponent<PlayMakerFSM>().GetState("State 2");
-				State2.EnableAction(2);
-				State2.RemoveLastActionOfType<CallMethod>();
-			}
 			GameObject.Find("CULL GRID - GROUNDS/UNDERGROUND/Cull - Gemstone Cavern (once revealed)")?.SetActive(true);
 			// Activate Permanent Additions
 			GameObject.Find("UI OVERLAY CAM/MENU/Blue Print /PERMANENT ADDITIONS")?.SetActive(true);
@@ -223,7 +215,6 @@ namespace BluePrinceArchipelago.Items
 		public override void OnRoomDrafted(GameObject roomInstance)
 		{
 			Logging.LogWarning($"OnRoomDrafted : {Name}", "DEBUG PERM");
-			_roomInstances.Add(roomInstance);
 			SendEventByName unfreeze = new SendEventByName()
 			{
 				eventTarget = new FsmEventTarget()
@@ -271,34 +262,33 @@ namespace BluePrinceArchipelago.Items
 	/// </summary>
 	public class BlackBridgeGrottoTest(string name, List<string> prerequisiteLocations = null) : PermanentUnlockTest(name, prerequisiteLocations)
 	{
-
-		public List<GameObject> _roomInstances = [];
 		public override void Unlock()
 		{
-            foreach (GameObject roomInstance in _roomInstances)
-            {
-				PlayMakerFSM LabMachine = roomInstance.transform.Find("_GAMEPLAY/Lab Machine").GetComponent<PlayMakerFSM>();
-				FsmState State12 = LabMachine.GetState("State 12");
-				State12.EnableAction(1);
-				State12.EnableAction(4);
-				State12.RemoveAction(7);
-			}
-			// Only 90% sure this is the correct event.
-			ModInstance.StatsLogger.GetComponent<StatsLogger>().Record_Event(EventID.Blackbridge_Powered);
+            ModInstance.GlobalPersistentManager.GetBoolVariable("Grotto Open").Value = true;
+            ModInstance.StatsLogger.GetComponent<StatsLogger>().Record_Event(EventID.Blackbridge_Powered);
+
+			// Activate Blackbridge Grotto Icon
 			GameObject.Find("UI OVERLAY CAM/MENU/Blue Print /PERMANENT ADDITIONS")?.SetActive(true);
-			// Activate Gemstone Caverns Icon
 			GameObject.Find("UI OVERLAY CAM/MENU/Blue Print /PERMANENT ADDITIONS/4/BlackBridge Grotto Icon")?.SetActive(true);
 			GameObject.Find("UI OVERLAY CAM/MENU/Blue Print /PERMANENT ADDITIONS/5/BlackBridge Grotto Icon")?.SetActive(true);
+			
+			//Open Blackbridge Grotto Door.
+            GameObject.Find("TERRAIN/DRIVE SECTOR/HIDE FROM HOUSE/_GAMEPLAY/Grotto Door")?.SetActive(false);
+			
+			//Update colliders and music.
 			GameObject.Find("CULL GRID - GROUNDS/UNDERGROUND/Cull - Grotto (once revealed)")?.SetActive(true);
-			GameObject.Find("TERRAIN/DRIVE SECTOR/HIDE FROM HOUSE/_GAMEPLAY/")?.SetActive(true);
-			GameObject.Find("TERRAIN/EAST SECTOR/_GROTTO").SetActive(true);
-			ModInstance.GlobalPersistentManager.GetBoolVariable("Grotto Open").Value = true;
-		}
+            GameObject.Find("CULL GRID - GROUNDS/UNDERGROUND/Cull - Grotto")?.SetActive(false);
+            GameObject.Find("DAY/Music/Music Triggers - Grounds/In Fog We Are Lost Group/In Fog We Are Lost GROTTO")?.SetActive(true);
+            GameObject.Find("DAY/Music/Music Triggers - Grounds/In Fog We Are Lost Group/In Fog We Are Lost NO GROTTO")?.SetActive(false);
+			
+			//Show Grotto (in case the player is waiting in front of the door).
+            GameObject.Find("TERRAIN/DRIVE SECTOR/HIDE FROM HOUSE/_GAMEPLAY/")?.SetActive(true);
+            GameObject.Find("TERRAIN/EAST SECTOR/_GROTTO")?.SetActive(true);
+        }
 
 		public override void OnRoomDrafted(GameObject roomInstance)
 		{
 			Logging.LogWarning($"OnRoomDrafted : {Name}", "DEBUG PERM");
-			_roomInstances.Add(roomInstance);
 			SendEventByName unfreeze = new SendEventByName()
 			{
 				eventTarget = new FsmEventTarget()
@@ -347,8 +337,8 @@ namespace BluePrinceArchipelago.Items
 			GameObject.Find("UI OVERLAY CAM/MENU/Blue Print /PERMANENT ADDITIONS")?.SetActive(true);
 			// Activate Satellite Dish Icon
 			GameObject.Find("UI OVERLAY CAM/MENU/Blue Print /PERMANENT ADDITIONS/5/Satellite Dish Icon")?.SetActive(true);
-			GameObject.Find("TERRAIN/_GAMEPLAY (terrain)/sdish/MOVE UP B").SetActive(true);
-			GameObject.Find("TERRAIN/EAST SECTOR/_APPLE ORCHARD/Back Orchard (cull)/BAKE LAYERS/Water - Just cast/SUNDIAL CONTROL/pt 2");
+			GameObject.Find("TERRAIN/_GAMEPLAY (terrain)/sdish/MOVE UP B")?.SetActive(true);
+			//GameObject.Find("TERRAIN/EAST SECTOR/_APPLE ORCHARD/Back Orchard (cull)/BAKE LAYERS/Water - Just cast/SUNDIAL CONTROL/pt 2");
 			ModInstance.GlobalPersistentManager.GetBoolVariable("Satellite").Value = true;
 		}
 
@@ -358,7 +348,7 @@ namespace BluePrinceArchipelago.Items
 			FsmState boolCheck = pt2.GetState("State 7");
 			boolCheck.RemoveTransitionsTo("FINISHED");
 			boolCheck.DisableActionsOfType<BoolTest>();
-			boolCheck.AddAction(CustomFsmMethodManager.GetCallMethod("SatelliteRaised")); //TODO: Re-make the custom FSM method
+			boolCheck.AddAction(CustomFsmMethodManager.GetCallMethod("RaisedSatellite"));
 		}
 	}
 }
