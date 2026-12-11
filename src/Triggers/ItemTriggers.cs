@@ -120,7 +120,7 @@ namespace BluePrinceArchipelago.Triggers
                             GameItemManager.PickedUp.RemoveIfExists(itemName);
                             GameItemManager.PreSpawn.AddIfUnique(OfferedItem);
                         }
-                        if (!Item.HasBeenFound)
+                        if (!Item.Found)
                         {
                             Item.OnFirstFind();
                         }
@@ -154,7 +154,7 @@ namespace BluePrinceArchipelago.Triggers
                     state.EnableActionsOfType<ArrayListAdd>();
                 }
             }
-            Item.HasBeenFound = true;
+            Item.Found = true;
         }
 
         /// <summary>

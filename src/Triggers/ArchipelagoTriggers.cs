@@ -51,6 +51,7 @@ namespace BluePrinceArchipelago.Triggers
                 FSMPatches.StaticLocationHooks();
                 FSMPatches.ZeroStepEndingHook();
                 FSMPatches.AriesCourtSH();
+                FSMPatches.Alzara();
                 if (ModInstance.FirstLoad) {
                     ModInstance.TrunkManager.Initialize();
                 }

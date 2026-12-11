@@ -304,6 +304,7 @@ namespace BluePrinceArchipelago.Items
             AddItem(new EndOfDayTrap("Trap End Day"));
             AddItem(new FreezeTrap("Trap Freeze Items"));
             AddItem(new LoseItemTrap("Trap Lose Item"));
+            AddItem(new AlzaraTrap("Trap Alzara"));
         }
 
         internal static void GivePermanentItems()

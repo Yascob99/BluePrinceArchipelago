@@ -1016,9 +1016,24 @@ namespace BluePrinceArchipelago.Patches
         /// <summary>
         ///     Forces the clock for the Aries Court puzzle to always be up.
         /// </summary>
-        public static void AriesCourtSH()
+        public static void AriesCourtOverride()
         { 
             GameObject.Find("UNDERGROUND/Candle Room/_CULLABLE - candle room/_STATIC/cullabe - PRECiPICE/Chess Room/_GAMEPLAY/Castle Secret/GAMEPLAY/Poem Check").GetComponent<PlayMakerFSM>().SetState("Trigger");
+        }
+
+        /// <summary>
+        ///     Adjusts the Video Cam FSM responsible for triggering Alzara cinematics.
+        /// </summary>
+        public static void AlzaraOverride()
+        {
+            PlayMakerFSM videoCam = GameObject.Find("VIDEO CAM").GetComponent<PlayMakerFSM>();
+
+            string[] alzaraClips = ["First Fortune", "2nd Fortune", "Third Fortune", "Fourth Fortune", "Fifth Fortune", "Sixth Fortune"];
+            for (int clipNum = 0; clipNum < 6; clipNum++)
+            {
+                videoCam.GetState(alzaraClips[clipNum]).DisableActionsOfType<IntAdd>();
+                videoCam.GetState(alzaraClips[clipNum]).GetFirstActionOfType<CallMethod>().parameters[0].SetValue(EnumExtensions.EnumToIl2Cpp<EventID>($"Alzara_{clipNum+1}"));
+            } 
         }
     }
 }

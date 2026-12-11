@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
-        <TargetFramework>net6</TargetFramework>
+        <TargetFramework>net6.0</TargetFramework>
         <DefineConstants>Bep</DefineConstants>
         <Platforms>AnyCPU;x64</Platforms>
     </PropertyGroup>
@@ -15,79 +15,12 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="BepInEx.Unity.IL2CPP" Version="6.0.0-be.755" IncludeAssets="compile" />
+    <PackageReference Include="BepInEx.Unity.IL2CPP" Version="6.0.0-be.755">
+      <ExcludeAssets>runtime</ExcludeAssets>
+    </PackageReference>
+    <PackageReference Include="BluePrince.BepInEx.GameLibs" Version="1.0.0">
+      <ExcludeAssets>runtime</ExcludeAssets>
+    </PackageReference>
 		<PackageReference Include="Newtonsoft.Json" Version="13.0.4" IncludeAssets="all" />
-		<Reference Include="Assembly-CSharp">
-			<HintPath>$(BluePrinceBepInExDir)\BepInEx\interop\Assembly-CSharp.dll</HintPath>
-			<Private>False</Private>
-		</Reference>
-		<Reference Include="Assembly-CSharp-firstpass">
-			<HintPath>$(BluePrinceBepInExDir)\BepInEx\interop\Assembly-CSharp-firstpass.dll</HintPath>
-			<Private>False</Private>
-		</Reference>
-		<Reference Include="Il2Cppmscorlib">
-			<HintPath>$(BluePrinceBepInExDir)\BepInEx\interop\Il2Cppmscorlib.dll</HintPath>
-			<Private>False</Private>
-		</Reference>
-		<Reference Include="Il2CppSystem">
-			<HintPath>$(BluePrinceBepInExDir)\BepInEx\interop\Il2CppSystem.dll</HintPath>
-			<Private>False</Private>
-		</Reference>
-		<Reference Include="Il2CppSystem.Core">
-			<HintPath>$(BluePrinceBepInExDir)\BepInEx\interop\Il2CppSystem.Core.dll</HintPath>
-			<Private>False</Private>
-		</Reference>
-		<Reference Include="PlayMaker">
-			<HintPath>$(BluePrinceBepInExDir)\BepInEx\interop\PlayMaker.dll</HintPath>
-			<Private>False</Private>
-		</Reference>
-		<Reference Include="Rewired_Core">
-			<HintPath>$(BluePrinceBepInExDir)\BepInEx\interop\Rewired_Core.dll</HintPath>
-			<Private>False</Private>
-		</Reference>
-		<Reference Include="Unity.TextMeshPro">
-			<HintPath>$(BluePrinceBepInExDir)\BepInEx\interop\Unity.TextMeshPro.dll</HintPath>
-			<Private>False</Private>
-		</Reference>
-		<Reference Include="UnityEngine">
-			<HintPath>$(BluePrinceBepInExDir)\BepInEx\interop\UnityEngine.dll</HintPath>
-			<Private>False</Private>
-		</Reference>
-		<Reference Include="UnityEngine.AssetBundleModule">
-			<HintPath>$(BluePrinceBepInExDir)\BepInEx\interop\UnityEngine.AssetBundleModule.dll</HintPath>
-			<Private>False</Private>
-		</Reference>
-		<Reference Include="UnityEngine.AudioModule">
-			<HintPath>$(BluePrinceBepInExDir)\BepInEx\interop\UnityEngine.AudioModule.dll</HintPath>
-			<Private>False</Private>
-		</Reference>
-		<Reference Include="UnityEngine.CoreModule">
-			<HintPath>$(BluePrinceBepInExDir)\BepInEx\interop\UnityEngine.CoreModule.dll</HintPath>
-			<Private>False</Private>
-		</Reference>
-		<Reference Include="UnityEngine.IMGUIModule">
-			<HintPath>$(BluePrinceBepInExDir)\BepInEx\interop\UnityEngine.IMGUIModule.dll</HintPath>
-			<Private>False</Private>
-		</Reference>
-		<Reference Include="UnityEngine.PhysicsModule">
-			<HintPath>$(BluePrinceBepInExDir)\BepInEx\interop\UnityEngine.PhysicsModule.dll</HintPath>
-			<Private>False</Private>
-		</Reference>
-		<Reference Include="UnityEngine.ParticleSystemModule">
-			<HintPath>$(BluePrinceBepInExDir)\BepInEx\interop\UnityEngine.ParticleSystemModule.dll</HintPath>
-			<Private>False</Private>
-		</Reference>
-		<Reference Include="UnityEngine.TextRenderingModule">
-			<HintPath>$(BluePrinceBepInExDir)\BepInEx\interop\UnityEngine.TextRenderingModule.dll</HintPath>
-			<Private>False</Private>
-		</Reference>
-		<Reference Include="UnityEngine.UI">
-			<HintPath>$(BluePrinceBepInExDir)\BepInEx\interop\UnityEngine.UI.dll</HintPath>
-			<Private>False</Private>
-		</Reference>
-    <Reference Include="Steamworks">
-      <HintPath>$(BluePrinceBepInExDir)\BepInEx\interop\com.rlabrecque.steamworks.net.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
 	</ItemGroup>
 </Project>

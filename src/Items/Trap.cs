@@ -4,10 +4,11 @@ using BluePrinceArchipelago.Resources;
 using HutongGames.PlayMaker;
 #endif
 #if ML
+using Il2Cpp;
 using Il2CppHutongGames.PlayMaker;
 using Il2CppHutongGames.PlayMaker.Actions;
-
 #endif
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace BluePrinceArchipelago.Items
@@ -74,6 +75,42 @@ namespace BluePrinceArchipelago.Items
         {
             //Sets the Zero Step Ending to on, regardless of steps. Seems to be the easiest Ending to trigger. May add a custom ending later.
             ResourceManager.AdjustSteps(-1000000);
+        }
+    }
+
+    /// <summary>
+    ///     Queues an Alzara cutscene that will trigger on day start.
+    /// </summary>
+    /// <param name="name">The name of the trap</param>
+    public class AlzaraTrap(string name) : Trap(name)
+    {
+        private static readonly Queue<string> alzaraTrapQueue = new();
+
+        public override void AddToWorld()
+        {
+            alzaraTrapQueue.Enqueue("Alzara next day");
+        }
+
+        public static void Trigger()
+        {
+            if (!ModInstance.IsInRun) return;
+            if (alzaraTrapQueue.Count < 1) return;
+            alzaraTrapQueue.Clear();
+
+            PlayMakerFSM cinematicCam = GameObject.Find("VIDEO CAM").GetComponent<PlayMakerFSM>();
+            FsmStateAction skipCinematic = cinematicCam.Fsm.GetState("State 4").actions[8];
+            FsmInt prophecy = UnityEngine.GameObject.Find("Global Persitent Manager").GetComponent<PlayMakerFSM>().FsmVariables.FindFsmInt("PROPHECY");
+
+            skipCinematic.Enabled = false;
+            prophecy.Value++;
+            if (prophecy.Value > 6)
+            {
+                prophecy.Value = 3;
+                cinematicCam.SendEvent("Event 1");
+                prophecy.Value = 6;
+            }
+            else cinematicCam.SendEvent("Event 1");
+            skipCinematic.Enabled = true;
         }
     }
 
