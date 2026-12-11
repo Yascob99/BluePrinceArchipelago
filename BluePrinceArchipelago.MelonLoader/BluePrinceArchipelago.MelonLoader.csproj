@@ -16,7 +16,11 @@
     <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
 	</PropertyGroup>
 	<ItemGroup>
-	  <PackageReference Include="LavaGang.MelonLoader" Version="0.7.3" />
-    <PackageReference Include="BluePrince.MelonLoader.GameLibs" Version="1.0.0" />
+    <PackageReference Include="LavaGang.MelonLoader" Version="0.7.3">
+      <ExcludeAssets>runtime</ExcludeAssets>
+    </PackageReference>
+    <PackageReference Include="BluePrince.MelonLoader.GameLibs" Version="1.0.0">
+      <ExcludeAssets>runtime</ExcludeAssets>
+    </PackageReference>
 	</ItemGroup>
 </Project>

@@ -15,8 +15,12 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="BepInEx.Unity.IL2CPP" Version="6.0.0-be.755" IncludeAssets="compile" />
-		<PackageReference Include="BluePrince.BepInEx.GameLibs" Version="1.0.0" />
+    <PackageReference Include="BepInEx.Unity.IL2CPP" Version="6.0.0-be.755">
+      <ExcludeAssets>runtime</ExcludeAssets>
+    </PackageReference>
+    <PackageReference Include="BluePrince.BepInEx.GameLibs" Version="1.0.0">
+      <ExcludeAssets>runtime</ExcludeAssets>
+    </PackageReference>
 		<PackageReference Include="Newtonsoft.Json" Version="13.0.4" IncludeAssets="all" />
 	</ItemGroup>
 </Project>
