@@ -199,7 +199,7 @@ namespace BluePrinceArchipelago.Triggers
                     ModEventHandler.OnFirstFound(ArchipelagoItemManager.GetUniqueItem("ORNATE COMPASS"));
                     break;
                 case EventID.Garage_Opened:
-                    Logging.LogWarning("WEST PATH LOCATION SENDING", "DEBUG");
+                    ModEventHandler.OnOtherLocation("West Gate");
                     break;
             }
         }
@@ -234,7 +234,7 @@ namespace BluePrinceArchipelago.Triggers
         /// <summary>
         ///     Triggers when the Sundial is Scorched.
         /// </summary>
-        public static void OnSundailScorched() {
+        public static void OnSundialScorched() {
             ModInstance.ModEventHandler.OnOtherLocation("Scorch Sundial");
         }
 
