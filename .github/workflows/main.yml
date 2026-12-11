@@ -1,0 +1,78 @@
+name: Build Release
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '6.0.x'
+
+      - name: Create Directory.Build.props
+        run: |
+          cat << 'EOF' > Directory.Build.props
+          <Project>
+          	<PropertyGroup>
+                  <TargetFramework>net6.0</TargetFramework>
+                  <AssemblyName>BluePrinceArchipelago</AssemblyName>
+                  <Description>Blue Prince Archipelago</Description>
+                  <Version>0.1.5</Version>
+                  <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+                  <LangVersion>latest</LangVersion>
+                  <!-- you may need this for getting the multiclient dll and Newtonsoft.Json.dll to output for .net 6 and netstandard 2.0 -->
+          		<CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+                  <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+                  <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+          		<GenerateDependencyFile>false</GenerateDependencyFile>
+                  <RootNamespace>BluePrinceArchipelago</RootNamespace>
+                  <Configurations>Debug;Release</Configurations>
+                  <PlatformTarget>AnyCPU</PlatformTarget>
+          		<GenerateDocumentationFile>true</GenerateDocumentationFile>
+          		<NoWarn>$(NoWarn);1591</NoWarn>
+          		<BluePrinceBepInExDir>$(SolutionDir)\bin\Debug\</BluePrinceBepInExDir>
+          		<BluePrinceMelonLoaderDir>$(SolutionDir)\bin\Debug\</BluePrinceMelonLoaderDir>
+              </PropertyGroup>
+          	<PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+          		<DebugType>none</DebugType>
+          		<Optimize>true</Optimize>
+          		<OutputPath>$(SolutionDir)\bin\Release\$(Configuration)\$(MSBuildProjectName)\</OutputPath>
+          		<DefineConstants>TRACE</DefineConstants>
+          		<ErrorReport>prompt</ErrorReport>
+          		<IsPublishable>False</IsPublishable>
+          	</PropertyGroup>
+          	 <ItemGroup>
+                  <Compile Include="../src/**" LinkBase="."/>
+              </ItemGroup>
+          	
+          	<ItemGroup>
+                  <PackageReference Include="Archipelago.MultiClient.Net" Version="6.7.1" IncludeAssets="all" />
+                  <PackageReference Include="Archipelago.MultiClient.Net.Analyzers" Version="2.0.3">
+                    <PrivateAssets>all</PrivateAssets>
+                    <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+                  </PackageReference>
+          		<EmbeddedResource Include="assets/apprefabs" />
+          	</ItemGroup>
+          </Project>
+          EOF
+
+      - name: Restore dependencies
+        run: dotnet restore
+
+      - name: Build Release
+        run: dotnet build --configuration Release --no-restore -p:SolutionDir="${{ github.workspace }}/"
+
+      - name: Upload Build Output
+        uses: actions/upload-artifact@v4
+        with:
+          name: BluePrinceArchipelago-Release
+          path: bin/Release/Release/
