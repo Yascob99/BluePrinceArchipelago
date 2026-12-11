@@ -1,9 +1,7 @@
 using Archipelago.MultiClient.Net.Models;
 using BluePrinceArchipelago.Archipelago;
 using BluePrinceArchipelago.Rooms.RoomHandlers;
-using System;
 using System.Collections.Generic;
-//TODO: Try to remove Archipelago and RoomHandlers dependencies.
 
 namespace BluePrinceArchipelago.Items
 {

@@ -182,7 +182,6 @@ namespace BluePrinceArchipelago.Items
 			FsmState GateIsClosed = GateOpened.AddState("GATE IS CLOSED");
 			GateIsClosed.RemoveTransitionsTo("FINISHED");
 			FsmTransition off = GateIsClosed.AddTransition("off", "Off");
-			//GateIsClosed.AddAction(CustomFsmMethodManager.GetCallMethod("WestGatePathUnlock")); //TODO: Hook Garage
 			GateIsClosed.AddAction(new Wait() { time = 3.3f, finishEvent = off.FsmEvent, realTime = false });
 			GateOpened.GetState("Hover").ChangeTransition("click", "GATE IS CLOSED");
 			GateOpened.GetState("Off").ChangeTransition("click", "GATE IS CLOSED");
