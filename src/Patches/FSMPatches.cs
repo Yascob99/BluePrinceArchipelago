@@ -1013,10 +1013,11 @@ namespace BluePrinceArchipelago.Patches
             state.AddAction(action);
         }
 
+
         /// <summary>
         ///     Adjusts the Video Cam FSM responsible for triggering Alzara cinematics.
         /// </summary>
-        public static void Alzara()
+        public static void AlzaraOverride()
         {
             PlayMakerFSM videoCam = GameObject.Find("VIDEO CAM").GetComponent<PlayMakerFSM>();
 

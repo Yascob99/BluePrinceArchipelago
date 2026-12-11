@@ -45,6 +45,7 @@ namespace BluePrinceArchipelago.Triggers
                 GameItemManager.GetInstance().ReloadGameObjects();
             }
 
+            ArchipelagoItemManager.OnDayStart();
             // Initialize the Star HUD so it can be properly updated when needed.
             GameObject.Find("__SYSTEM/HUD/Stars").SetActiveRecursively(true);
             if (ArchipelagoClient.Authenticated)
@@ -79,17 +80,13 @@ namespace BluePrinceArchipelago.Triggers
                 FSMPatches.RoomForcer();
                 FSMPatches.StaticLocationHooks();
                 FSMPatches.ZeroStepEndingHook();
-                FSMPatches.Alzara();
+                FSMPatches.AlzaraOverride();
                 FSMPatches.TradingPostOverrides();
                 if (ArchipelagoOptions.RoomDraftSanity)
                 {
                     FSMPatches.PickerOverrides();
                     FSMPatches.OuterDraftOverrides();
                 }
-                Unlocks.AttemptPrePatch(); //Apply patches to the FSMs
-                Unlocks.AppleOrchard.PreventDefault();
-                Unlocks.WestGatePath.PreventDefault();
-                Unlocks.SatelliteDish.PreventDefault();
                 GameItemManager.GetInstance().StartOfDay();
                 ModRoomManager.StartOfDay();
                 
