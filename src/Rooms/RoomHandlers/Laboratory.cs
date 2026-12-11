@@ -5,21 +5,9 @@ namespace BluePrinceArchipelago.Rooms.RoomHandlers
 {
     public class Laboratory : RoomHandler
     {
-        public Laboratory()
+        public override void OnAfterRoomDraftedHook(GameObject roomGameObject)
         {
-            Logging.Log("Initializing Laboratory.");
-        }
-
-        public override void OnRoomDrafted(GameObject roomGameObject)
-        {
-            RoomGameObject = roomGameObject;
-            
-        }
-
-        public override void OnAfterRoomDrafted(GameObject roomGameObject)
-        {
-            // Runs the code to prevent Gemstone Cavern from being unlocked normally.
-            Unlocks.BlackBridgeGrotto.PreventDefault();
+            // Runs the code to prevent Gemstone Cavern from being unlocked normally. Don't remove yet.
         }
     }
 }
