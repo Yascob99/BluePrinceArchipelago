@@ -1,5 +1,4 @@
 using BluePrinceArchipelago.Archipelago;
-using BluePrinceArchipelago.Items;
 
 namespace BluePrinceArchipelago.FsmMethods.CustomMethods
 {
