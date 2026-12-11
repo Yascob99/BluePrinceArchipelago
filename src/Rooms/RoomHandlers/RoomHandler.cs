@@ -45,6 +45,7 @@ public abstract class RoomHandler
         {
             "ARCHIVES" => new Archives(),
             "BOOKSHOP" => new Bookshop(),
+            "CLOCK TOWER" => new ClockTower(),
             "CLOISTER" => new Cloister(),
             "CLOSED EXHIBIT" => new ClosedExhibit(),
             "COMMISSARY" => new Commissary(),
