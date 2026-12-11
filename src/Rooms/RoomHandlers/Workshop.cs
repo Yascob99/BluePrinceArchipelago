@@ -91,7 +91,7 @@ class Workshop : RoomHandler
     private static void AddSwirly(GameObject workshopTable, string contraptionName, string contraptionObjectPath)
     {
         GameUniqueItem contraption = GameItemManager.GetInstance().GetGameUniqueItem(contraptionName);
-        if (contraption.HasBeenFound)
+        if (contraption.Found)
         {
             return;
         }

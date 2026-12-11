@@ -12,7 +12,7 @@ namespace BluePrinceArchipelago.Items
         public bool IsUnlocked { get { return _received; } }
 
         protected bool _found = false;
-        public bool HasBeenFound
+        public bool Found
         {
             get { return _found; }
             set
@@ -23,6 +23,7 @@ namespace BluePrinceArchipelago.Items
                     return;
                 }
                 _found = value;
+                OnFindHook();
             }
         }
 
@@ -33,6 +34,7 @@ namespace BluePrinceArchipelago.Items
             _name = name;
             _inventoryGameObject = inventoryGameObject;
 		}
+
 
         public void Received()
         {
@@ -52,5 +54,7 @@ namespace BluePrinceArchipelago.Items
                 _found = true;
             }
         }
+
+        protected virtual void OnFindHook() {}
     }
 }

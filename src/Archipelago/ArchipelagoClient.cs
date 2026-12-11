@@ -430,7 +430,7 @@ public class ArchipelagoClient
                         itemName = ITEM.CABINET_KEY_TUNNEL;
                     }
                     GameUniqueItem item = GameItemManager.GetInstance().GetGameUniqueItem(itemName);
-                    item.HasBeenFound = true;
+                    item.Found = true;
                 }
                 catch (Exception error)
                 {
