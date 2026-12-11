@@ -279,7 +279,7 @@ namespace BluePrinceArchipelago.Items
             AddItem(new BlackBridgeGrotto("Blackbridge Grotto", ["Laboratory Puzzle"]));
             AddItem(new GemstoneCaverns("Gemstone Caverns", ["VAC Controls"]));
             AddItem(new SatelliteDish("Satellite Dish", ["Scorch Sundial"]));
-            AddItem(new AriesCourtSacredHour("Aries Court Sacred Hour", ["First Draft - Laboratory"]));
+            AddItem(new AriesCourtSacredHour("Aries Court Sacred Hour", ["First Draft - Observatory"]));
             AddItem(new ClockTowerSacredHour("Clock Tower Sacred Hour"));
 
             // Permanent Items
