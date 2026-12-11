@@ -156,6 +156,7 @@ namespace BluePrinceArchipelago
         public const string THE_GROUNDS = "The Grounds";
         public const string THE_KENNEL = "The Kennel";
         public const string THE_POOL = "The Pool";
+        public const string THE_PRECIPICE = "The Precipice";
         public const string THE_UNDERPASS = "The Underpass";
         public const string THRONE_ROOM = "Throne Room";
         public const string TOMB = "Tomb";

@@ -45,7 +45,7 @@ namespace BluePrinceArchipelago.FsmMethods.CustomMethods
         public override void OnCalled()
         {
             GameUniqueItem contraption = GameItemManager.GetInstance().GetGameUniqueItem(contraptionName);
-            if (contraption.HasBeenFound && !contraption.IsUnlocked)
+            if (contraption.Found && !contraption.IsUnlocked)
             {
                 LockCraftButton();
                 ChangeCraftButtonText(LOCKED_DISPLAY_TEXT);

@@ -80,6 +80,7 @@ namespace BluePrinceArchipelago.Triggers
                 FSMPatches.RoomForcer();
                 FSMPatches.StaticLocationHooks();
                 FSMPatches.ZeroStepEndingHook();
+                FSMPatches.Alzara();
                 FSMPatches.TradingPostOverrides();
                 if (ArchipelagoOptions.RoomDraftSanity)
                 {
@@ -89,6 +90,7 @@ namespace BluePrinceArchipelago.Triggers
                 GameItemManager.GetInstance().StartOfDay();
                 ModRoomManager.StartOfDay();
                 
+                BluePrinceArchipelago.Items.AlzaraTrap.Trigger();
                 Plugin.ArchipelagoClient.DeathLinkHandler.KillPlayer(); // If we have any queued death links, kill the player at the start of the day.
                 GameObject AllowanceEnvelope = GameObject.Find("ROOMS/Entrance Hall/_GAMEPLAY/Allowance Envelope");
                 AllowanceEnvelope.SetActive(true); 
