@@ -191,8 +191,8 @@ namespace BluePrinceArchipelago.Tracker
             {ROOM.BLACKBRIDGE_GROTTO, new() {"Floorplan - Throne Room", "First Pickup - MICROCHIP 1"}},
             {ROOM.WEST_PATH, new() {"West Gate", "First Pickup - MICROCHIP 3"}},
             {ROOM.THE_UNDERPASS, new() {"Floorplan - Mechanarium", "Red Letter 1"}},
-            {"Tunnel Area", new() {"Floorplan - Tunnel", "Break Tunnel Wall"}}, //This is the tunnel in the grounds and is distinct from the Tunnel room. The area is called "The Grounds" until it is replaced by "Unknown"
-            {ROOM.THE_PRECIPICE, new() {"Break Precipice Wall"}},
+            {"Tunnel Area", new() {"Floorplan - Tunnel", "Break Tunnel Area Wall"}}, //This is the tunnel in the grounds and is distinct from the Tunnel room. The area is called "The Grounds" until it is replaced by "Unknown"
+            {ROOM.THE_PRECIPICE, new() {"Break The Precipice Wall"}},
             {ROOM.BASEMENT, new() {"Floorplan - Lost And Found", "Unlock Basement Door The Foundation", "Break Grounds to Sealed Entrance Wall", "Open Basement to Reservoir Door"}},
             {ROOM.ABANDONED_MINE, new() {"Upgrade Disk - Abandoned Mine", "Unlock Basement Door The Well"}},
         };
