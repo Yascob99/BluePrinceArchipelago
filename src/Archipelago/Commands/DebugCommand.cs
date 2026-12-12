@@ -9,6 +9,14 @@ using BluePrinceArchipelago.Rooms.Pickers;
 using Il2Cpp;
 #endif
 
+#if Bep
+using HutongGames.PlayMaker;
+#endif
+#if ML
+using HutongGames = Il2CppHutongGames;
+using Il2CppHutongGames.PlayMaker;
+#endif
+
 namespace BluePrinceArchipelago.Archipelago.Commands
 {
     /// <summary>
@@ -62,6 +70,15 @@ namespace BluePrinceArchipelago.Archipelago.Commands
             else if (subcommand == "poolstatus")
             {
                 CheckAllPoolRemoval();
+            }
+            else if (subcommand == "crate")
+            {
+                FsmInt tunnelCrates = GameObject.Find("Global Persitent Manager").GetComponent<PlayMakerFSM>().FsmVariables.FindFsmInt("Tunnel Crates Removed");
+                tunnelCrates.Value += 10;
+
+                GameObject.Find("TERRAIN/SOUTH SECTOR/_CLIFF AREA/_CLIFF TO CULL/DRIVE TUNNEL/GAMEPLAY/Torch click Left").GetComponent<PlayMakerFSM>().SetState("State 6");
+                
+                //GameObject.Find("__SYSTEM/LAB Experiments").GetComponent<PlayMakerFSM>().SetState("Remove Crate from Tunnel"); //The expeiment state that would need to be disabled/overridden to prevent incrementing the tunnel crates removed and to send a location
             }
             else
             {

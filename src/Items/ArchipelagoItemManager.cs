@@ -256,6 +256,16 @@ namespace BluePrinceArchipelago.Items
 
             //TODO : Sanctum Keys
 
+            // Tunnel Area Crates
+            AddItem(new ResourceItem("Tunnel Crates 1", "Crates", 1)); //"Crates 1", "1 Crates"
+            AddItem(new ResourceItem("Tunnel Crates 2", "Crates", 2));
+            AddItem(new ResourceItem("Tunnel Crates 4", "Crates", 4));
+            AddItem(new ResourceItem("Tunnel Crates 5", "Crates", 5));
+            AddItem(new ResourceItem("Tunnel Crates 8", "Crates", 8));
+            AddItem(new ResourceItem("Tunnel Crates 10", "Crates", 10));
+            AddItem(new ResourceItem("Tunnel Crates 20", "Crates", 20));
+            AddItem(new ResourceItem("Tunnel Crates 40", "Crates", 40)); //"Tunnel Crates All"
+
             // Permanent Items
             AddItem(new ResourceItem("1 Permanent Dice", "Dice", 1, true));
             AddItem(new ResourceItem("2 Permanent Dice", "Dice", 2, true));

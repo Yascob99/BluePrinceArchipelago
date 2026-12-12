@@ -1,5 +1,15 @@
 ﻿using BluePrinceArchipelago.Resources;
 
+using UnityEngine;
+#if Bep
+using HutongGames.PlayMaker;
+#endif
+#if ML
+using Il2Cpp;
+using HutongGames = Il2CppHutongGames;
+using Il2CppHutongGames.PlayMaker;
+#endif
+
 namespace BluePrinceArchipelago.Items
 {
     /// <summary>
@@ -18,7 +28,13 @@ namespace BluePrinceArchipelago.Items
         public override void AddToWorld()
         {
             Logging.Log($"{Name} gives {_resourceAmount * _count} {_itemType}");
-            ResourceManager.AdjustResource(_itemType, _resourceAmount * _count);
+            if (_itemType == "Crates")
+            {
+                FsmInt tunnelCrates = GameObject.Find("Global Persitent Manager").GetComponent<PlayMakerFSM>().FsmVariables.FindFsmInt("Tunnel Crates Removed");
+                tunnelCrates.Value += _resourceAmount;
+                GameObject.Find("TERRAIN/SOUTH SECTOR/_CLIFF AREA/_CLIFF TO CULL/DRIVE TUNNEL/GAMEPLAY/Torch click Left").GetComponent<PlayMakerFSM>().SetState("State 6");
+            }
+            else ResourceManager.AdjustResource(_itemType, _resourceAmount * _count);
         }
 
         public override bool IsPermanent()
