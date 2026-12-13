@@ -344,14 +344,10 @@ namespace BluePrinceArchipelago.Items
         ///     Replaces an AP Item's notification with the appropriate item data and the UI model with the AP model.
         /// </summary>
         /// <param name="item">The GameObject of the item.</param>
-        /// <param name="scoutname">The scoutname of the object if different than it's name.</param>
-        public void ReplaceAPItemNotifications(GameObject item, string scoutname = "")
+        /// 
+        public void ReplaceAPItemNotifications(GameObject item)
         {
             List<Transform> FoundModels = new();
-            if (scoutname == "")
-            {
-                scoutname = _name;
-            }
             string youName = ITEM.GetYouFoundNotificationName(_name);
             GameObject You___Text = GameObject.Find("UI OVERLAY CAM/You Found Text")?.gameObject;
             if (You___Text != null)
@@ -389,28 +385,12 @@ namespace BluePrinceArchipelago.Items
 
                             //Import the template Text Prefab.  
                             GameObject textPrefab = ModInstance.Prefabs.GetChild("You Found Text Template");
-                            long locationid = Plugin.ArchipelagoClient.GetLocationFromName($"First Pickup - {scoutname.ToTitleCase()}");
-                            // Get the location ID of our first pickup.
-                            if (scoutname == ITEM.CABINET_KEY_PATIO)
+                            string locationName = $"First Pickup - {ITEM.GetLocationName(_name)}";
+                            ScoutedItemInfo scout = ArchipelagoClient.LocationManager.PeekLocationReward(locationName);
+                            if (scout == null)
                             {
-                                locationid = Plugin.ArchipelagoClient.GetLocationFromName("First Pickup - File Cabinet Key - Patio");
-                            }
-                            else if (scoutname == ITEM.CABINET_KEY_LAUNDRY)
-                            {
-                                locationid = Plugin.ArchipelagoClient.GetLocationFromName("First Pickup - File Cabinet Key - Laundry Room");
-                            }
-                            else if (scoutname == ITEM.CABINET_KEY_TUNNEL)
-                            {
-                                locationid = Plugin.ArchipelagoClient.GetLocationFromName("First Pickup - File Cabinet Key - Tunnel Area Past Crates");
-                            }
-                            // Find the the details of the item that will be sent on pickup.
-                            ScoutedItemInfo scout = null;
-                            if (locationid != -1)
-                            {
-                                if (ArchipelagoClient.ServerData.LocationItemMap.ContainsKey(locationid))
-                                {
-                                    scout = ArchipelagoClient.ServerData.LocationItemMap[locationid];
-                                }
+                                Logging.LogWarning($"Item {_name} has no location or location has not been found: {locationName}");
+                                return;
                             }
                             // Get the variables for creating our custom pickup message.
                             string playerName = scout?.Player?.Name ?? "";

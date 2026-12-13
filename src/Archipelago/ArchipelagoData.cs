@@ -37,13 +37,18 @@ public class ArchipelagoData (string uri = "localhost:38281", string slotName = 
 public class ArchipelagoLocationManager(ArchipelagoSession session)
 {
     private const string BLUE_PRINCE_GAME = "Blue Prince";
-
+    private const int LOCATION_NOT_FOUND_ID = -1;
     private readonly ILocationCheckHelper _locationsHelper = session.Locations;
     private readonly Dictionary<long, List<PermanentUnlock>> _registeredUnlocks = [];
 
     public long GetLocationIdFromName(string locationName)
     {
-        return _locationsHelper.GetLocationIdFromName(BLUE_PRINCE_GAME, locationName);
+        long id = _locationsHelper.GetLocationIdFromName(BLUE_PRINCE_GAME, locationName);
+        if (id == LOCATION_NOT_FOUND_ID)
+        {
+            Logging.LogError($"Location not found in APworld: '{locationName}'");
+        }   
+        return id;
     }
 
     public string GetLocationNameFromId(long id)
@@ -86,13 +91,48 @@ public class ArchipelagoLocationManager(ArchipelagoSession session)
         //State.UpdateTrunkCounts(); //TODO
     }
 
+    /// <summary>
+    ///     Hint the given locations.
+    /// </summary>
+    /// <param name="locationNames">List of location names</param>
+    /// <returns>The location completion rewards</returns>
     public Dictionary<long, ScoutedItemInfo> GetHints(List<string> locationNames)
     {
+        return ViewLocationReward(locationNames, true);
+    }
+
+    /// <summary>
+    ///     Get the location rewards for the given locations.
+    /// </summary>
+    /// <param name="locationNames">List of location names</param>
+    /// <returns>The location completion rewards</returns>
+    public Dictionary<long, ScoutedItemInfo> PeekLocationReward(List<string> locationNames)
+    {
+        return ViewLocationReward(locationNames, false);
+    }
+
+    /// <summary>
+    ///     Get the location rewards for the given locations.
+    /// </summary>
+    /// <param name="locationName">location name</param>
+    /// <returns>The location completion rewards</returns>
+    public ScoutedItemInfo PeekLocationReward(string locationName)
+    {
+        Dictionary<long, ScoutedItemInfo> scoutedItems = ViewLocationReward([locationName], false);
+        if (scoutedItems.Count != 1)
+        {
+            Logging.LogError($"Could not find an item corresponding to location to: {locationName}");
+            return null;
+        }
+        return scoutedItems.Values.Single();
+    }
+
+    private Dictionary<long, ScoutedItemInfo> ViewLocationReward(List<string> locationNames, bool sendHint)
+    {
         long[] locationIds = GetLocationIdsFromNames(locationNames);
-        Task<Dictionary<long, ScoutedItemInfo>> scoutTask = _locationsHelper.ScoutLocationsAsync(true, locationIds);
+        Task<Dictionary<long, ScoutedItemInfo>> scoutTask = _locationsHelper.ScoutLocationsAsync(sendHint, locationIds);
         scoutTask.Wait();
-        Dictionary<long, ScoutedItemInfo> scoutResult = scoutTask.Result;
-        return scoutResult;
+        return scoutTask.Result;
     }
 
     /// <summary>
