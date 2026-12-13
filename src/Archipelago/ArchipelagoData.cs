@@ -8,6 +8,7 @@ using Archipelago.MultiClient.Net.Models;
 using BluePrinceArchipelago.Items;
 using BluePrinceArchipelago.Models;
 using BluePrinceArchipelago.Utils;
+using MonoMod.Utils;
 namespace BluePrinceArchipelago.Archipelago;
 
 /// <summary>
@@ -40,6 +41,7 @@ public class ArchipelagoLocationManager(ArchipelagoSession session)
     private const int LOCATION_NOT_FOUND_ID = -1;
     private readonly ILocationCheckHelper _locationsHelper = session.Locations;
     private readonly Dictionary<long, List<PermanentUnlock>> _registeredUnlocks = [];
+    private readonly Dictionary<long, ScoutedItemInfo> _scoutedItems = [];
 
     public long GetLocationIdFromName(string locationName)
     {
@@ -129,10 +131,53 @@ public class ArchipelagoLocationManager(ArchipelagoSession session)
 
     private Dictionary<long, ScoutedItemInfo> ViewLocationReward(List<string> locationNames, bool sendHint)
     {
-        long[] locationIds = GetLocationIdsFromNames(locationNames);
-        Task<Dictionary<long, ScoutedItemInfo>> scoutTask = _locationsHelper.ScoutLocationsAsync(sendHint, locationIds);
+        List<long> locationIds = GetLocationIdsFromNames(locationNames);
+        if (sendHint)
+        {
+            return RequestServerScoutLocation(sendHint, locationIds);
+        }
+        GetAlreadyScoutedResults(locationIds, out Dictionary<long, ScoutedItemInfo> locationRewards, out List<long> missingLocations);
+        if (missingLocations.Count == 0)
+        {
+            return locationRewards;
+        }
+        Dictionary<long, ScoutedItemInfo> serverResult = RequestServerScoutLocation(sendHint, locationIds);
+        locationRewards.AddRange(serverResult);
+        return locationRewards;
+    }
+
+    private Dictionary<long, ScoutedItemInfo> RequestServerScoutLocation(bool sendHint, List<long> locationIds)
+    {
+        Task<Dictionary<long, ScoutedItemInfo>> scoutTask = _locationsHelper.ScoutLocationsAsync(sendHint, locationIds.ToArray());
         scoutTask.Wait();
-        return scoutTask.Result;
+        Dictionary<long, ScoutedItemInfo> serverResult = scoutTask.Result;
+        UpdateScoutedItems(serverResult);
+        return serverResult;
+    }
+
+    private void GetAlreadyScoutedResults(List<long> locationIds, out Dictionary<long, ScoutedItemInfo> locationRewards, out List<long> missingLocations)
+    {
+        locationRewards = [];
+        missingLocations = [];
+        foreach (var id in locationIds)
+        {
+            if (_scoutedItems.ContainsKey(id))
+            {
+                locationRewards.Add(id, _scoutedItems[id]);
+            }
+            else
+            {
+                missingLocations.Add(id);
+            }
+        }
+    }
+
+    private void UpdateScoutedItems(Dictionary<long, ScoutedItemInfo> serverResult)
+    {
+        foreach (KeyValuePair<long, ScoutedItemInfo> item in serverResult)
+        {
+            _scoutedItems[item.Key] = item.Value;
+        }
     }
 
     /// <summary>
@@ -185,14 +230,14 @@ public class ArchipelagoLocationManager(ArchipelagoSession session)
         _registeredUnlocks[locationDependencyId] = [permanentUnlock];
     }
 
-    private long[] GetLocationIdsFromNames(List<string> locationNames)
+    private List<long> GetLocationIdsFromNames(List<string> locationNames)
     {
         List<long> locationIds = [];
         foreach (string name in locationNames)
         {
             locationIds.Add(GetLocationIdFromName(name));
         }
-        return locationIds.ToArray();
+        return locationIds;
     }
 
     public bool IsLocationChecked(string locationName)
