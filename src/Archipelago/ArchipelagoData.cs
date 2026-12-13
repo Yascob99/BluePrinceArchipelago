@@ -104,6 +104,27 @@ public class ArchipelagoLocationManager(ArchipelagoSession session)
     }
 
     /// <summary>
+    ///     Hint the given location
+    /// </summary>
+    /// <param name="locationName">Location name</param>
+    /// <returns>The scout item corresponding to the location</returns>
+    public ScoutedItemInfo GetHint(string locationName)
+    {
+        return SingleLocationViewLocationReward(locationName, true);
+    }
+
+    private ScoutedItemInfo SingleLocationViewLocationReward(string locationName, bool sendHint)
+    {
+        Dictionary<long, ScoutedItemInfo> scoutedItems = ViewLocationReward([locationName], sendHint);
+        if (scoutedItems.Count != 1)
+        {
+            Logging.LogError($"Could not find an item corresponding to location to: {locationName}");
+            return null;
+        }
+        return scoutedItems.Values.Single();
+    }
+
+    /// <summary>
     ///     Get the location rewards for the given locations.
     /// </summary>
     /// <param name="locationNames">List of location names</param>
@@ -120,13 +141,7 @@ public class ArchipelagoLocationManager(ArchipelagoSession session)
     /// <returns>The location completion rewards</returns>
     public ScoutedItemInfo PeekLocationReward(string locationName)
     {
-        Dictionary<long, ScoutedItemInfo> scoutedItems = ViewLocationReward([locationName], false);
-        if (scoutedItems.Count != 1)
-        {
-            Logging.LogError($"Could not find an item corresponding to location to: {locationName}");
-            return null;
-        }
-        return scoutedItems.Values.Single();
+        return SingleLocationViewLocationReward(locationName, false);
     }
 
     private Dictionary<long, ScoutedItemInfo> ViewLocationReward(List<string> locationNames, bool sendHint)

@@ -40,25 +40,6 @@ public class ArchipelagoClient
     {
     }
 
-
-    /// <summary>
-    ///     Returns the locationId from the name or -1 if It can't be found.
-    ///     Not Case Sensitive.
-    /// </summary>
-    /// <param name="locationName">The name of the location to find.</param>
-    /// <returns>The long location id of an item or -1 if not found.</returns>
-    public long GetLocationFromName(string locationName)
-    {
-        int length = ServerData.LocationDict.Count;
-        foreach (var data in ServerData.LocationDict) {
-            string val = data.Value;
-            if (val.ToLower() == locationName.ToLower()) {
-                return data.Key;
-            }
-        }
-        return -1;
-    }
-
     /// <summary>
     ///     Displays information about the seed and settings data of the current seed.
     /// </summary>
@@ -606,12 +587,6 @@ public class ArchipelagoClient
             ServerData.LocationItemMap[locationId] = scout.Value;
         }
     }
-
-    /// <summary>
-    ///     Scouts a series of locations and hints them.
-    /// </summary>
-    /// <param name="locationIds"></param>
-    public void ScoutLocationHint(long[] locationIds) => CreateLocationDicts(locationIds, true);
 
     /// <summary>
     ///     Something went wrong, or we need to properly disconnect from the server. cleanup and re null our session
