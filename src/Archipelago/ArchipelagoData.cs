@@ -90,7 +90,6 @@ public class ArchipelagoLocationManager(ArchipelagoSession session)
             }
         }
         return trunkLocations;
-        //State.UpdateTrunkCounts(); //TODO
     }
 
     /// <summary>

@@ -24,11 +24,7 @@ namespace BluePrinceArchipelago.Items
             get { return _TrunkCounts; }
             set { _TrunkCounts = value; }
         }
-        public Dictionary<string, int> MaxTrunkCounts
-        {
-            get { return _MaxTrunkCounts; }
-            set { _MaxTrunkCounts = value; }
-        }
+
         public Dictionary<string, bool> TrunkHooked { get; set; } = [];
 
         // Gets set to true if a trunk was spawned in the timing between the room being spawned and item code finishing it's execution.
@@ -38,7 +34,7 @@ namespace BluePrinceArchipelago.Items
 
         public int TrunkChance { get; set; } = 0;
 
-        public TrunkManager() 
+        public TrunkManager()
         {
         }
 
@@ -46,10 +42,20 @@ namespace BluePrinceArchipelago.Items
         ///     Pulls from the saved state to initialize the current trunk counts.
         /// </summary>
         public void Initialize() {
+            _MaxTrunkCounts = ArchipelagoClient.LocationManager.GetMaxTrunkForEachRoom();
+            foreach (string room in _MaxTrunkCounts.Keys)
+            {
+                if (!_TrunkCounts.ContainsKey(room))
+                {
+                    _TrunkCounts[room] = 0;
+                }
+            }
+            //State.UpdateTrunkCounts();
             if (ArchipelagoClient.Authenticated) {
                 State.InitializeTrunkCounts();
                 return;
             }
+            
         }
 
         /// <summary>

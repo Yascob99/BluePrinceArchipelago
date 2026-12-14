@@ -218,7 +218,6 @@ public class ArchipelagoClient
 
                 session.Locations.CompleteLocationChecksAsync(ServerData.CheckedLocations.ToArray());
                 // Creates the Locally Stored data for the locations. 
-                CreateLocationDicts(session.Locations.AllLocations.ToArray());
                 State.UpdateLocationDict();
                 ArchipelagoConsole.LogMessage($"Successfully connected to {ServerData.Uri} as {ServerData.SlotName}!");
             }
@@ -362,7 +361,6 @@ public class ArchipelagoClient
     private void GameRestart() {
         ArchipelagoConsole.LogMessage("Attemping to reconnect after game restart...");
         Reconnected = true;
-        CreateLocationDicts(session.Locations.AllLocations.ToArray());
         State.UpdateLocationDict();
         if (ModInstance.IsInRun) {
             ArchipelagoConsole.LogMessage("Rebuilding Archipelago State...");
@@ -512,79 +510,6 @@ public class ArchipelagoClient
             else {
                 ModInstance.QueueManager.AddLocationsToQueue(localLocations);
             }
-        }
-    }
-
-    /// <summary>
-    ///     Populates the dictionaries used for looking up location information.  
-    /// </summary>
-    /// <param name="locationIds">A series of known location ids.</param>
-    /// <param name="hint">Whether the location lookups should also be hinted.</param>
-    private void CreateLocationDicts(long[] locationIds, bool hint = false)
-    {
-        long[] serverLocations = [.. locationIds];
-        for (int i = 0; i < serverLocations.Length; i++)
-        {
-            long location = serverLocations[i];
-            string locationName = "";
-            // Only add new data if the old one is not good.
-            if (!ServerData.LocationDict.ContainsKey(location))
-            {
-                locationName = session.Locations.GetLocationNameFromId(location);
-                ServerData.LocationDict[location] = locationName;
-            }
-            else {
-                locationName = ServerData.LocationDict[location];
-            }
-            // Initialize the Max number of Trunks for each room with trunk Objects
-            if (locationName.StartsWith("Locked Trunk - ") && !hint)
-            {
-                string[] nameparts = locationName.Split(" - ");
-                if (nameparts.Length == 3) {
-                    string roomName = nameparts[1].ToUpper();
-                    int count = int.Parse(nameparts[2]);
-                    if (ModInstance.TrunkManager.MaxTrunkCounts.ContainsKey(roomName))
-                    {
-                        if (ModInstance.TrunkManager.MaxTrunkCounts[roomName] < count)
-                        {
-                            Logging.Log($"Setting Max Trunk Count for {roomName} to {count}", "Trunks");
-                            ModInstance.TrunkManager.MaxTrunkCounts[roomName] = count;
-                        }
-                    }
-                    else {
-                        Logging.Log($"Adding Max Trunk Count for {roomName} to {count}", "Trunks");
-                        ModInstance.TrunkManager.MaxTrunkCounts[roomName] = count;
-                        if (!ModInstance.TrunkManager.TrunkCounts.ContainsKey(roomName)) {
-                            ModInstance.TrunkManager.TrunkCounts[roomName] = 0;
-                        }
-                    }
-                }
-            }
-            
-        }
-        State.UpdateTrunkCounts();
-        Task<Dictionary<long, ScoutedItemInfo>> scoutTask = null;
-
-        if (hint)
-        {
-            scoutTask = session.Locations
-                .ScoutLocationsAsync(hint, serverLocations);
-        }
-        else
-        {
-            //Asynchronously gather the data for all items stored in all the active locations, then wait for a response.
-            scoutTask = session.Locations
-                    .ScoutLocationsAsync(hint, [.. ServerData.LocationDict.Keys]);
-        }
-        scoutTask.Wait();
-        Dictionary<long, ScoutedItemInfo> scoutResult = scoutTask.Result;
-        foreach (KeyValuePair<long, ScoutedItemInfo> scout in scoutResult)
-        {
-            long locationId = scout.Key;
-            long itemId = scout.Value.ItemId;
-            string itemName = scout.Value.ItemName ?? $"?Item {itemId}";
-            ServerData.ItemDict[itemId] = itemName;
-            ServerData.LocationItemMap[locationId] = scout.Value;
         }
     }
 
