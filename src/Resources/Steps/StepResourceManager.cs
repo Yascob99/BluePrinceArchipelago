@@ -399,6 +399,7 @@ namespace BluePrinceArchipelago.Resources
             _bedUISlide = GameObject.Find("__SYSTEM/HUD/Steps/Steps Icon/Bed UI Slide");
             _stepTimeDelete = GameObject.Find("__SYSTEM/HUD/Steps/Step Time delete (and gloabl variable)");
             _dareEngine = GameObjectExtensions.FindInHierarchy("DAY/DARE ENGINE");
+            ModInstance.StepManager.SendEvent("Update");
             _initialized = true;
         }
 
