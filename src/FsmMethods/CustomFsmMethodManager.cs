@@ -154,17 +154,11 @@ namespace BluePrinceArchipelago.FsmMethods
             return method;
         }
 
-        public static CallMethod DeferInvocation(Action onCallMethod)
+        public static CallMethod DeferInvocation(Action onCallMethod, string methodName)
         {
-            RegisteredCustomFsmMethod customMethodDeferedInvocation = new DeferInvocation(onCallMethod);
-            string methodName = GetDeferedInvocationMethodName(onCallMethod);
+            RegisteredCustomFsmMethod customMethodDeferedInvocation = new DeferInvocation(onCallMethod, methodName);
             RegisterCustomFsmMethod(methodName, customMethodDeferedInvocation);
             return GetCallMethod(methodName);
-        }
-
-        public static string GetDeferedInvocationMethodName(Action onCallMethod)
-        {
-            return "DeferInvocation" + onCallMethod.GetHashCode().ToString();
         }
 
         public static CallMethod GetCallMethod(string methodname)
