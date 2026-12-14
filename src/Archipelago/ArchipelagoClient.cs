@@ -374,19 +374,8 @@ public class ArchipelagoClient
     ///     Rebuilds the state of the game and mod to match the archipelago and stored data.
     /// </summary>
     public void RebuildState() {
-        long[] locationids = session.Locations.AllLocationsChecked.ToArray();
-        for (int i = 0; i < locationids.Length; i++) {
-            long locationid = locationids[i];
-            string location;
-            try
+        foreach (var location in LocationManager.GetCheckedLocations())
             {
-                location = ServerData.LocationDict[locationid];
-            }
-            catch
-            {
-                Logging.LogError($"Unable to find location name for location with id {locationids[i]}");
-                continue;
-            }
             if (location.StartsWith("First Pickup - "))
             {
                 try 
@@ -413,7 +402,7 @@ public class ArchipelagoClient
                 }
                 catch (Exception error)
                 {
-                    string errorMessage = $"Game item not found for location: {location} with ID {locationid}\n{error}";
+                    string errorMessage = $"Game item not found for location: {location}\n{error}";
                     Logging.LogError(errorMessage);
                     continue;
                 }
@@ -432,7 +421,7 @@ public class ArchipelagoClient
                 ModRoom room = ModRoomManager.GetRoomByName(roomName);
                 if (room == null)
                 {
-                    Logging.LogError($"Room not found for location: {location} with ID {locationid}");
+                    Logging.LogError($"Room not found for location: {location}");
                     continue;
                 }
                 room.IsUnlocked = true;
@@ -447,7 +436,7 @@ public class ArchipelagoClient
                 }
                 catch (Exception error)
                 {
-                    string errorMessage = $"Upgrade Disk not found for location: {location} with ID {locationid}\n{error}";
+                    string errorMessage = $"Upgrade Disk not found for location: {location}\n{error}";
                     Logging.LogError(errorMessage);
                     continue;
                 }

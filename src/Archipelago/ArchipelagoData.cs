@@ -269,4 +269,14 @@ public class ArchipelagoLocationManager(ArchipelagoSession session)
     {
         _registeredUnlocks.Clear();
     }
+
+    public List<string> GetCheckedLocations()
+    {
+        List<string> locationNames = [];
+        foreach (var locationId in _locationsHelper.AllLocationsChecked)
+        {
+            locationNames.Add(GetLocationNameFromId(locationId));
+        }
+        return locationNames;
+    }
 }
