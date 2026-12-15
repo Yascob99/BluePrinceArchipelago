@@ -1027,5 +1027,19 @@ namespace BluePrinceArchipelago.Patches
                 videoCam.GetState(alzaraClips[clipNum]).GetFirstActionOfType<CallMethod>().parameters[0].SetValue(EnumExtensions.EnumToIl2Cpp<EventID>($"Alzara_{clipNum+1}"));
             } 
         }
+
+        /// <summary>
+        ///     Adjusts the tunnel area and the precipice wall FSMs to call the same event as the cliff planks.
+        /// </summary>
+        public static void WallOverride()
+        {
+            PlayMakerFSM tunnelWall = GameObject.Find("TERRAIN/SOUTH SECTOR/_CLIFF AREA/_CLIFF TO CULL/DRIVE TUNNEL/BAKE LAYERS/L16  cast recieve/DRIVE TUNNEL 3/ROOM 3/brick wall/breackaway wall").GetComponent<PlayMakerFSM>();
+            PlayMakerFSM precipiceWall = GameObject.Find("UNDERGROUND/Candle Room/_CULLABLE - candle room/_STATIC/cullabe - PRECiPICE/Chess Room/_GAMEPLAY/Broken Chess Wall/click").GetComponent<PlayMakerFSM>();
+
+            CallMethod cliffPlanks = GameObject.Find("TERRAIN/SOUTH SECTOR/_SOUTH GAMEPLAY/CLIFFSIDE ENTRANCE SMASH/PLANKS").GetComponent<PlayMakerFSM>().GetState("State 1").GetFirstActionOfType<CallMethod>();
+
+            tunnelWall.GetState("Wall Destroy").AddFirstAction(cliffPlanks);
+            precipiceWall.GetState("Wall Destroy").AddFirstAction(cliffPlanks);
+        }
     }
 }

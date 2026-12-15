@@ -32,6 +32,7 @@ namespace BluePrinceArchipelago.Triggers
             ModEventHandler ModEventHandler = ModInstance.ModEventHandler;
             Logging.Log($"Stats being recorded for {id}.", "StatEvents");
             if (!ArchipelagoClient.Authenticated) return;
+            string currentRoom = GameObject.Find("__SYSTEM/HUD/Room Text")?.GetComponent<TextMeshPro>()?.text ?? "";
 
             switch (id)
             {
@@ -92,7 +93,6 @@ namespace BluePrinceArchipelago.Triggers
                     ModEventHandler.OnOtherLocation("Open Basement to Reservoir Door", "Solve Basement Puzzle");
                     break;
                 case EventID.Basement_Door_Unlocked:
-                    string currentRoom = GameObject.Find("__SYSTEM/HUD/Room Text")?.GetComponent<TextMeshPro>()?.text ?? "";
                     if (currentRoom == ROOM.THE_FOUNDATION || currentRoom == ROOM.BASEMENT) ModEventHandler.OnUnlockBasementDoor("The Foundation");
                     if (currentRoom == ROOM.RESERVOIR || currentRoom == ROOM.WELL) ModEventHandler.OnUnlockBasementDoor("The Well");
                     if (currentRoom == ROOM.THE_GROUNDS || currentRoom == ROOM.UNKNOWN) ModEventHandler.OnUnlockBasementDoor("Tunnel Area");
@@ -125,10 +125,10 @@ namespace BluePrinceArchipelago.Triggers
                     ModEventHandler.OnWallBreak("Weight Room");
                     break;
                 case EventID.Cliffside_Knocked:
-                    ModEventHandler.OnWallBreak("Grounds to Sealed Entrance");
+                    if (currentRoom == ROOM.THE_GROUNDS || currentRoom == ROOM.SEALED_ENTRANCE) ModEventHandler.OnWallBreak("Grounds to Sealed Entrance");
+                    if (currentRoom == ROOM.THE_PRECIPICE) ModEventHandler.OnWallBreak("The Precipice");
+                    if (currentRoom == ROOM.UNKNOWN) ModEventHandler.OnWallBreak("Tunnel Area");
                     break;
-                //TODO #162: add a trigger for breaking tunnel wall
-                //TODO #162: add a trigger for breaking precipice wall
                 case EventID.Conservatory_Floorplan_Found:
                     ModEventHandler.OnFloorplanFound("Conservatory");
                     break;
