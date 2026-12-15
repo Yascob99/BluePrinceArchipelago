@@ -2,6 +2,8 @@ using BluePrinceArchipelago.Items;
 using BluePrinceArchipelago.Utils;
 using System;
 using UnityEngine;
+using BluePrinceArchipelago.Patches;
+
 #if Bep
 using HutongGames.PlayMaker.Actions;
 using HutongGames.PlayMaker;
@@ -97,6 +99,7 @@ namespace BluePrinceArchipelago.Resources
                 waitTime = StepUpdate(stepChange);
                 _targetSteps = GetStepCount();
             }
+            Logging.Log("Exiting StepUpdater.", "Resources");
             _isRunning = false; 
         }
 
@@ -165,14 +168,11 @@ namespace BluePrinceArchipelago.Resources
             // If the MB is initialized
             if (_initialized)
             {
-                if (!ModInstance.IsInRun) {
-                    _initialized = false;
-                }
-                else if (!_isRunning)
+                if (!_isRunning)
                 {
                     Logging.Log("Starting Step Updater", "Resources");
                     _isRunning = true;
-                    _instance.StartCoroutine(_instance.UpdateSteps());
+                    this.StartCoroutine(_instance.UpdateSteps());
                 }
             }
         }
@@ -184,11 +184,7 @@ namespace BluePrinceArchipelago.Resources
         private void RunWaitUntilUnfrozen() {
             if (_initialized)
             {
-                if (!ModInstance.IsInRun)
-                {
-                    _initialized = false;
-                }
-                else if (!_waitingForUnfreeze)
+                if (!_waitingForUnfreeze && ModInstance.IsInRun)
                 {
                     Logging.Log("Starting Wait Until Unfrozen", "Resources");
                     _instance.StartCoroutine(_instance.WaitUntilUnfrozen());

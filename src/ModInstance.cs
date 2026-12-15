@@ -208,7 +208,7 @@ namespace BluePrinceArchipelago
                 FSMPatches.GemManagerOverride();
                 FSMPatches.GoldManagerOverride();
                 FSMPatches.KeyManagerOverride();
-
+                
                 PickerManager.LoadArrays();
                 ModRoomManager.Reset(); // Clear stale room state from any previous scene load
                 ModRoomManager.InitializeRooms();
