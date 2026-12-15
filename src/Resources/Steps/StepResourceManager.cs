@@ -136,13 +136,13 @@ namespace BluePrinceArchipelago.Resources
             float waitTime = 0.2f;
             if (stepChange > 0)
             {
-                StepResourceManager.SetVariableWaitTime(stepChange);
+                SetVariableWaitTime(stepChange);
                 _oldSteps++;
                 
             }
             else if (stepChange < 0)
             {
-                StepResourceManager.SetVariableWaitTime(-stepChange);
+                SetVariableWaitTime(-stepChange);
                 _oldSteps--;
             }
             string textSteps = Math.Clamp(_oldSteps, 0, int.MaxValue).ToString();
