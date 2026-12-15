@@ -141,6 +141,9 @@ namespace BluePrinceArchipelago.Resources
                 {
                     waitTime = (0.2f / stepChange);
                 }
+                else {
+                    waitTime = 0.02f;
+                }
                 _oldSteps++;
                 
             }
@@ -149,6 +152,10 @@ namespace BluePrinceArchipelago.Resources
                 if (-stepChange < 11)
                 {
                     waitTime = (0.2f / -stepChange);
+                }
+                else
+                {
+                    waitTime = 0.02f;
                 }
                 _oldSteps--;
             }
