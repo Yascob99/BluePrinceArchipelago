@@ -201,14 +201,16 @@ namespace BluePrinceArchipelago
                 GemResourceManager.GetInstance().StartOfDay();
                 GoldResourceManager.GetInstance().StartOfDay();
                 KeyResourceManager.GetInstance().StartOfDay();
-
+#if DEBUG
+                ResourceManager.GodMode();
+#endif 
                 // Override Original Resource Managers.
                 FSMPatches.StepManagerOverride();
                 FSMPatches.DiceManagerOverride();
                 FSMPatches.GemManagerOverride();
                 FSMPatches.GoldManagerOverride();
                 FSMPatches.KeyManagerOverride();
-
+                
                 PickerManager.LoadArrays();
                 ModRoomManager.Reset(); // Clear stale room state from any previous scene load
                 ModRoomManager.InitializeRooms();
