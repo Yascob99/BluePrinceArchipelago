@@ -221,7 +221,7 @@ public class ArchipelagoLocationManager(ArchipelagoSession session)
         CheckForCompletedDependencies(locationId);
     }
 
-    private void SaveLocations()
+    public void SaveLocations()
     {
         List<long> allCheckedLocations = GetAllCheckedLocations().ToList<long>();
         allCheckedLocations.AddRange(_offlineCompletedLocations);
@@ -319,5 +319,18 @@ public class ArchipelagoLocationManager(ArchipelagoSession session)
     private ICollection<long> GetAllCheckedLocations()
     {
         return _locationsHelper.AllLocationsChecked;
+    }
+
+    public void InitialiseFromSave(IList<long> saved)
+    {
+        ICollection<long> allCheckedLocations = GetAllCheckedLocations();
+        for (int i = 0; i < saved.Count; i++)
+        {
+            if (allCheckedLocations.Contains(saved[i]))
+            {
+                continue;
+            }
+            CheckLocation(saved[i]);
+        }
     }
 }

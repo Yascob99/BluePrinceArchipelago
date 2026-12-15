@@ -69,7 +69,7 @@ namespace BluePrinceArchipelago.Utils
         ///     Updates all of the non-timing sensitive states.
         /// </summary>
         public static void UpdateAll() {
-            UpdateLocations(ArchipelagoClient.ServerData.CheckedLocations);
+            ArchipelagoClient.LocationManager.SaveLocations();
             SessionData session = new SessionData();
             session.SaveSlot = ModInstance.SaveSlot;
             session.Seed = ArchipelagoClient.ServerData.Seed;
@@ -331,7 +331,7 @@ namespace BluePrinceArchipelago.Utils
                 {
                     try
                     {
-                        ArchipelagoClient.ServerData.CheckedLocations = JsonConvert.DeserializeObject<List<long>>(jsonData);
+                        ArchipelagoClient.LocationManager.InitialiseFromSave(JsonConvert.DeserializeObject<List<long>>(jsonData));
                     }
                     catch (Exception ex)
                     {
