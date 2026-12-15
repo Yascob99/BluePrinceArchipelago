@@ -459,46 +459,10 @@ public class ArchipelagoClient
     /// </summary>
     private void RebuildCheckedLocations()
     {
-        // Make copies of the lists for editing purposes.
-        List<long> serverLocations = [.. session.Locations.AllLocationsChecked];
-        List<long> localLocations = [.. ServerData.CheckedLocations];
-        bool found = false;
-        int i = 0;
-
-        // Check each server location.
-        foreach (long location in serverLocations) {
-            found = false;
-            i = 0;
-            // See if the location has been found locally
-            while (i < localLocations.Count && !found) {
-                if (localLocations[i] == location) { 
-                    found = true;
-                }
-                i++;
-            }
-            if (!found) {
-                // If the server has locations checked that the local game didn't send while disconnected, add them to the checked locationlist.
-                ServerData.CheckedLocations.Add(location);
-            }
-            if (found && i < localLocations.Count) {
-                // Remove the location from the local list.
-                localLocations.RemoveAt(i); 
-            }
-
-        }
-        // Any remaining local locations will not have been sent to the server, so send them to the server.
-        if (localLocations.Count > 0) {
-
-            // If the scene has been loaded and the client is connected, send the locations
-            if (ModInstance.SceneLoaded && ModInstance.HasInitializedRooms && ArchipelagoClient.Authenticated)
-            {
-                // Update the session with any local locations that weren't yet sent due to a disconnection.
-                session.Locations.CompleteLocationChecksAsync(localLocations.ToArray());
-            }
-            // Otherwise add it to the Queue to be sent later.
-            else {
-                ModInstance.QueueManager.AddLocationsToQueue(localLocations);
-            }
+        if (ArchipelagoClient.Authenticated)
+        {
+            // Update the session with any local locations that weren't yet sent due to a disconnection.
+            LocationManager.CompleteOfflineLocations();
         }
     }
 

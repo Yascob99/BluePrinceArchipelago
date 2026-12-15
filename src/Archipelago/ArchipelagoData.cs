@@ -5,10 +5,12 @@ using System.Threading.Tasks;
 using Archipelago.MultiClient.Net;
 using Archipelago.MultiClient.Net.Helpers;
 using Archipelago.MultiClient.Net.Models;
+using Archipelago.MultiClient.Net.Exceptions;
 using BluePrinceArchipelago.Items;
 using BluePrinceArchipelago.Models;
 using BluePrinceArchipelago.Utils;
 using MonoMod.Utils;
+using System.Collections.ObjectModel;
 namespace BluePrinceArchipelago.Archipelago;
 
 /// <summary>
@@ -42,6 +44,7 @@ public class ArchipelagoLocationManager(ArchipelagoSession session)
     private readonly ILocationCheckHelper _locationsHelper = session.Locations;
     private readonly Dictionary<long, List<PermanentUnlock>> _registeredUnlocks = [];
     private readonly Dictionary<long, ScoutedItemInfo> _scoutedItems = [];
+    private readonly List<long> _offlineCompletedLocations = [];
 
     public long GetLocationIdFromName(string locationName)
     {
@@ -205,10 +208,43 @@ public class ArchipelagoLocationManager(ArchipelagoSession session)
             Logging.Log($"Unable to send location for {GetLocationNameFromId(locationId)}. Location has already been sent or is not being used for this seed.", "Locations");
             return;
         }
-        _locationsHelper.CompleteLocationChecks(locationId);
-        State.UpdateLocations(_locationsHelper.AllLocationsChecked.ToList<long>());
+        try
+        {
+            _locationsHelper.CompleteLocationChecks(locationId);
+            CompleteOfflineLocations();
+        } 
+        catch (ArchipelagoSocketClosedException)
+        {
+            _offlineCompletedLocations.Add(locationId);
+        }
+        SaveLocations();
         CheckForCompletedDependencies(locationId);
     }
+
+    private void SaveLocations()
+    {
+        List<long> allCheckedLocations = GetAllCheckedLocations().ToList<long>();
+        allCheckedLocations.AddRange(_offlineCompletedLocations);
+        State.UpdateLocations(allCheckedLocations);
+    }
+
+    public void CompleteOfflineLocations()
+    {
+        if (_offlineCompletedLocations.Count == 0)
+        {
+            return;
+        }
+        try
+        {
+            _locationsHelper.CompleteLocationChecksAsync(_offlineCompletedLocations.ToArray());
+            _offlineCompletedLocations.Clear();
+        }
+        catch (ArchipelagoSocketClosedException)
+        {
+            Logging.LogWarning("Failed to mark locations completed offline as completed.");
+        }
+    }
+
 
     public void CheckLocation(string locationName)
     {
@@ -262,7 +298,7 @@ public class ArchipelagoLocationManager(ArchipelagoSession session)
 
     public bool IsLocationChecked(long locationId)
     {
-        return _locationsHelper.AllLocationsChecked.Contains(locationId);
+        return GetAllCheckedLocations().Contains(locationId);
     }
 
     public void OnDayStart()
@@ -273,10 +309,15 @@ public class ArchipelagoLocationManager(ArchipelagoSession session)
     public List<string> GetCheckedLocations()
     {
         List<string> locationNames = [];
-        foreach (var locationId in _locationsHelper.AllLocationsChecked)
+        foreach (var locationId in GetAllCheckedLocations())
         {
             locationNames.Add(GetLocationNameFromId(locationId));
         }
         return locationNames;
+    }
+
+    private ICollection<long> GetAllCheckedLocations()
+    {
+        return _locationsHelper.AllLocationsChecked;
     }
 }
