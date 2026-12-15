@@ -680,7 +680,7 @@ namespace BluePrinceArchipelago.Items
 
         private void SendLocation()
         {
-            ModInstance.QueueManager.AddLocationToQueue($"First Pickup - {ITEM.GetLocationName(_name)}");
+            ArchipelagoClient.LocationManager.CheckLocation($"First Pickup - {ITEM.GetLocationName(_name)}");
         }
 
         public void OnFirstFind()

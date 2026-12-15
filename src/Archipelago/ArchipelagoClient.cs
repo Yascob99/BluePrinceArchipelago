@@ -548,7 +548,6 @@ public class ArchipelagoClient
 /// </summary>
 public class ArchipelagoQueueManager {
     private ItemQueue _ReceivedItemQueue = new("Received Item Queue");
-    private LocationQueue _LocationQueue = new("Location Queue");
     private UpgradeDiskUsedQueue _UpgradeUsedQueue = new("Upgrade Disk Used Queue");
 
     /// <summary>
@@ -582,13 +581,6 @@ public class ArchipelagoQueueManager {
     public bool AddUpgradeUsedToQueue(int value) {
         return _UpgradeUsedQueue.Enqueue(value);
     }
-    /// <summary>
-    ///     Replaces the location queue with the provided List.
-    /// </summary>
-    /// <param name="queueList">The List with which to replace the queue.</param>
-    public void SetLocationQueue(List<string> queueList) {
-       _LocationQueue.SetQueueList(queueList);
-    }
 
     /// <summary>
     ///     Returns the Item Queue as a list.
@@ -596,52 +588,6 @@ public class ArchipelagoQueueManager {
     /// <returns>The List of items in the queue.</returns>
     public List<ItemInfo> GetItemQueue() {
         return _ReceivedItemQueue.GetItemQueue();
-    }
-    /// <summary>
-    ///     Returns the location Queue as a list.
-    /// </summary>
-    /// <returns>The list of locations in the queue.</returns>
-    public List<string> GetLocationQueue()
-    {
-        return _LocationQueue.GetLocationQueue();
-    }
-    /// <summary>
-    ///     Adds multiple locations to the Location Queue.
-    /// </summary>
-    /// <param name="locations"></param>
-    public void AddLocationsToQueue(List<long> locations) {
-        List<string> locationNames = new List<string>();
-        foreach (int location in locations) {
-            try
-            {
-                string locationName = ArchipelagoClient.ServerData.LocationDict[location];
-                locationNames.Add(locationName);
-            }
-            catch {
-                Logging.LogWarning($"Error Loading location {location}");
-            }
-        }
-        _LocationQueue.Enqueue(locationNames.ToArray());
-    }
-
-    /// <summary>
-    ///     Releases all the currently queued locations.
-    /// </summary>
-    public void ReleaseAllQueuedLocations() {
-        if (_LocationQueue.Count > 0) {
-            for (int i = 0; i < _LocationQueue.Count; i++)
-            {
-                string item = _LocationQueue.Dequeue();
-                if (!SendLocationCheck())
-                {
-                    _LocationQueue.Enqueue(item);
-                    Logging.LogWarning($"Unable to Dequeue Location: {item}");
-                }
-                else {
-                    ArchipelagoClient.LocationManager.CheckLocation(item);
-                }
-            }
-        }
     }
 
     /// <summary>
@@ -743,17 +689,6 @@ public class ArchipelagoQueueManager {
     }
 
     /// <summary>
-    ///     Dequeues the next location in the Queue.
-    /// </summary>
-    public void DequeueLocation() {
-        if (_LocationQueue.Count > 0)
-        {
-            string location = _LocationQueue.Dequeue();
-            ArchipelagoClient.LocationManager.CheckLocation(location);
-        }
-    }
-
-    /// <summary>
     ///     Dequeues the next upgrade disk use in the queue.
     /// </summary>
     public void DequeueUsedUpgrade() {
@@ -765,14 +700,6 @@ public class ArchipelagoQueueManager {
                 
             }
         }
-    }
-
-    /// <summary>
-    ///     Adds a location to the queue.
-    /// </summary>
-    /// <param name="name">The name of the location to Dequeue.</param>
-    public void AddLocationToQueue(string name) { 
-        _LocationQueue.Enqueue(name);
     }
 
     /// <summary>
@@ -819,13 +746,6 @@ public class ArchipelagoQueueManager {
     public void ReceiveLocalItem(ItemInfo item, bool ignoreState = false) {
         ArchipelagoItemManager.OnItemCheckReceived(item);
         //This may need to be moved to a better place once the item code is better implemented.
-    }
-    /// <summary>
-    ///     Checks if a location check can be sent.
-    /// </summary>
-    /// <returns>True if a location can be sent, false if it cannot.</returns>
-    private bool SendLocationCheck() {
-        return ModInstance.SceneLoaded && ModInstance.HasInitializedRooms && ArchipelagoClient.Authenticated;
     }
 }
 
@@ -917,74 +837,6 @@ public class ItemQueue(string name) {
     {
         return _Queue;
     }
-}
-
-/// <summary>
-///      A class for treating an item list like a Queue.
-/// </summary>
-/// <param name="name">The name of the location Queue.</param>
-public class LocationQueue(string name) {
-    private readonly string _Name = name;
-    public string Name
-    {
-        get { return _Name; }
-    }
-    private List<string> _Queue = new List<string>();
-    public int Count
-    {
-        get { return _Queue.Count; }
-    }
-    /// <summary>
-    ///     Adds a location to the queue.
-    /// </summary>
-    /// <param name="location">The location to add to the queue.</param>
-    public void Enqueue(string location)
-    {
-        _Queue.Add(location);
-    }
-    /// <summary>
-    ///     Adds multiple locations to the queue.
-    /// </summary>
-    /// <param name="locations">The collection of locations to add to the queue.</param>
-    public void Enqueue(string[] locations)
-    {
-        _Queue.AddRange(locations);
-    }
-
-    /// <summary>
-    ///     Dequeues the next location from the queue.
-    /// </summary>
-    /// <returns>The Dequeued location.</returns>
-    public string Dequeue()
-    {
-        if (_Queue.Count == 0)
-        {
-            Logging.LogWarning("No Locations in Queue, cannot Dequeue");
-            return null;
-        }
-        string temp = _Queue[0];
-        _Queue.RemoveAt(0);
-        return temp;
-    }
-
-    /// <summary>
-    ///     Replaces the queue with the given list.
-    /// </summary>
-    /// <param name="queueList">The list to replace the queue with.</param>
-    public void SetQueueList(List<string> queueList)
-    {
-        _Queue = queueList;
-    }
-
-    /// <summary>
-    ///     Returns the LocationQueue as a list.
-    /// </summary>
-    /// <returns>The LocationQueue as a list.</returns>
-    public List<string> GetLocationQueue()
-    {
-        return _Queue;
-    }
-
 }
 
 /// <summary>

@@ -64,7 +64,6 @@ namespace BluePrinceArchipelago.Triggers
 
                 // Release items that were queued while offline/before the run started
                 ModInstance.QueueManager.ReleaseAllQueuedItems();
-                ModInstance.QueueManager.ReleaseAllQueuedLocations();
 
                 //Reload the Picker Arrays, Resync the room pools with archipelago.
                 PickerManager.ReloadArrays();
