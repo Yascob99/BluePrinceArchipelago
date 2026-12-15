@@ -136,26 +136,13 @@ namespace BluePrinceArchipelago.Resources
             float waitTime = 0.2f;
             if (stepChange > 0)
             {
-                if (stepChange < 11)
-                {
-                    waitTime = (0.2f / stepChange);
-                }
-                else {
-                    waitTime = 0.02f;
-                }
+                StepResourceManager.SetVariableWaitTime(stepChange);
                 _oldSteps++;
                 
             }
             else if (stepChange < 0)
             {
-                if (-stepChange < 11)
-                {
-                    waitTime = (0.2f / -stepChange);
-                }
-                else
-                {
-                    waitTime = 0.02f;
-                }
+                StepResourceManager.SetVariableWaitTime(-stepChange);
                 _oldSteps--;
             }
             string textSteps = Math.Clamp(_oldSteps, 0, int.MaxValue).ToString();
@@ -164,6 +151,19 @@ namespace BluePrinceArchipelago.Resources
             return waitTime;
         }
 
+        /// <summary>
+        ///     Sets the wait time to scale with the number of steps that were updated, maxing out at 10+
+        /// </summary>
+        /// <param name="stepChange">The difference between old steps and current steps.</param>
+        /// <returns></returns>
+        private static float SetVariableWaitTime(int stepChange) {
+            float waitTime = 0.02f;
+            if (stepChange < 10)
+            {
+                waitTime = (0.2f / stepChange);
+            }
+            return waitTime;
+        }
 
         /// <summary>
         ///     Runs the IEnumerator if it meets the correct condition.
@@ -186,7 +186,7 @@ namespace BluePrinceArchipelago.Resources
             if (!_waitingForUnfreeze && ModInstance.IsInRun && _initialized)
             {
                 Logging.Log("Starting Wait Until Unfrozen", "Resources");
-                _instance.StartCoroutine(_instance.WaitUntilUnfrozen());
+                this.StartCoroutine(WaitUntilUnfrozen());
             }
         }
 
