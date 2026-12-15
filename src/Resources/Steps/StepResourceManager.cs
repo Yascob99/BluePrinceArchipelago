@@ -98,7 +98,6 @@ namespace BluePrinceArchipelago.Resources
                 waitTime = StepUpdate(stepChange);
                 _targetSteps = GetStepCount();
             }
-            Logging.Log("Exiting StepUpdater.", "Resources");
             _isRunning = false; 
         }
 
@@ -174,7 +173,6 @@ namespace BluePrinceArchipelago.Resources
             // If the MB is initialized
             if (!_isRunning && _initialized)
             {
-                Logging.Log("Starting Step Updater", "Resources");
                 _isRunning = true;
                 this.StartCoroutine(UpdateSteps());
             }

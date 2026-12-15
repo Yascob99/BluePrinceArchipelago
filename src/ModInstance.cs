@@ -201,7 +201,9 @@ namespace BluePrinceArchipelago
                 GemResourceManager.GetInstance().StartOfDay();
                 GoldResourceManager.GetInstance().StartOfDay();
                 KeyResourceManager.GetInstance().StartOfDay();
-
+#if DEBUG
+                ResourceManager.GodMode();
+#endif 
                 // Override Original Resource Managers.
                 FSMPatches.StepManagerOverride();
                 FSMPatches.DiceManagerOverride();
