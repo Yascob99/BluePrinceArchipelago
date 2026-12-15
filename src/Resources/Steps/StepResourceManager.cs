@@ -172,14 +172,11 @@ namespace BluePrinceArchipelago.Resources
         private void RunUpdater()
         {
             // If the MB is initialized
-            if (_initialized)
+            if (!_isRunning && _initialized)
             {
-                if (!_isRunning)
-                {
-                    Logging.Log("Starting Step Updater", "Resources");
-                    _isRunning = true;
-                    this.StartCoroutine(_instance.UpdateSteps());
-                }
+                Logging.Log("Starting Step Updater", "Resources");
+                _isRunning = true;
+                this.StartCoroutine(UpdateSteps());
             }
         }
 
@@ -188,13 +185,10 @@ namespace BluePrinceArchipelago.Resources
         ///     Runs the IEnumerator if it meets the correct conditions.
         /// </summary>
         private void RunWaitUntilUnfrozen() {
-            if (_initialized)
+            if (!_waitingForUnfreeze && ModInstance.IsInRun && _initialized)
             {
-                if (!_waitingForUnfreeze && ModInstance.IsInRun)
-                {
-                    Logging.Log("Starting Wait Until Unfrozen", "Resources");
-                    _instance.StartCoroutine(_instance.WaitUntilUnfrozen());
-                }
+                Logging.Log("Starting Wait Until Unfrozen", "Resources");
+                _instance.StartCoroutine(_instance.WaitUntilUnfrozen());
             }
         }
 
