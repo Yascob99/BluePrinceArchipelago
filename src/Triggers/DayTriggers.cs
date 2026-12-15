@@ -1,7 +1,6 @@
 ﻿using BluePrinceArchipelago.Archipelago;
 using BluePrinceArchipelago.Items;
 using BluePrinceArchipelago.Patches;
-using BluePrinceArchipelago.Resources;
 using BluePrinceArchipelago.Rooms;
 using BluePrinceArchipelago.Rooms.Pickers;
 using BluePrinceArchipelago.Utils;
