@@ -41,40 +41,6 @@ public class ArchipelagoClient
     }
 
     /// <summary>
-    ///     Displays information about the seed and settings data of the current seed.
-    /// </summary>
-    public void DisplayServerData()
-    {
-        Logging.Log("Options");
-        foreach (var option in ServerData.Options.AsDictionary()) {
-            if (option.Key != null && option.Value != null)
-            {
-                Logging.Log($"\t{option.Key}: {option.Value.ToString()}");
-            }
-        }
-        Logging.Log("Checked Locations:");
-        foreach (long locationid in ServerData.CheckedLocations)
-        {
-            Logging.Log($"\t{locationid}");
-        }
-        Logging.Log("Location Dict:", "APData");
-        foreach (var entry in ServerData.LocationDict)
-        {
-            Logging.Log($"\t{entry.Key}:{entry.Value}", "APData");
-        }
-        Logging.Log("Item Dict:");
-        foreach (var entry in ServerData.ItemDict)
-        {
-            Logging.Log($"\t{entry.Key}:{entry.Value}");
-        }
-        Logging.Log("Location Item Map:", "APData");
-        foreach (var entry in ServerData.LocationItemMap)
-        {
-            Logging.Log($"\t{entry.Key}:{entry.Value.ItemName}", "APData");
-        }
-    }
-
-    /// <summary>
     ///     Call to connect to an Archipelago session. Connection info should already be set up on ServerData
     /// </summary>
     public void Connect()
@@ -216,7 +182,7 @@ public class ArchipelagoClient
                 // Initialize DeathLinkHandler.
                 DeathLinkHandler = new(session.CreateDeathLinkService(), ServerData.SlotName);
 
-                session.Locations.CompleteLocationChecksAsync(ServerData.CheckedLocations.ToArray());
+                LocationManager.CompleteOfflineLocations();
                 // Creates the Locally Stored data for the locations. 
                 State.UpdateLocationDict();
                 ArchipelagoConsole.LogMessage($"Successfully connected to {ServerData.Uri} as {ServerData.SlotName}!");
@@ -226,8 +192,6 @@ public class ArchipelagoClient
             Authenticated = true;
             // Receives any Queued Items
             DequeueItems();
-            // Debug: Displaying the data from the server.
-            DisplayServerData();
             // Update the locally stored data to match the current state.
             State.UpdateAll();
             // Run any additional code that should be run on a successful connection.
