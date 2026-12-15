@@ -190,11 +190,6 @@ namespace BluePrinceArchipelago.Items
         /// </summary>
         public override void AddToWorld()
         {
-            // If UpgradeDiskSanity is off, prevent adding it to inventory.
-            if (!ArchipelagoOptions.UpgradeDiskSanity)
-            {
-                return;
-            }
             Logging.LogWarning("Attempting To Add Upgrade Disk to Inventory.");
             GameObject inventoryGameObject = GameObject.Find("UI OVERLAY CAM/MENU/Blue Print /Inventory");
             //PlayMakerFSM inventory = inventoryGameObject.GetFsm("Inventory Icons");
