@@ -136,13 +136,13 @@ namespace BluePrinceArchipelago.Resources
             float waitTime = 0.2f;
             if (stepChange > 0)
             {
-                SetVariableWaitTime(stepChange);
+                waitTime = GetVariableWaitTime(stepChange);
                 _oldSteps++;
                 
             }
             else if (stepChange < 0)
             {
-                SetVariableWaitTime(-stepChange);
+                waitTime = GetVariableWaitTime(-stepChange);
                 _oldSteps--;
             }
             string textSteps = Math.Clamp(_oldSteps, 0, int.MaxValue).ToString();
@@ -152,11 +152,11 @@ namespace BluePrinceArchipelago.Resources
         }
 
         /// <summary>
-        ///     Sets the wait time to scale with the number of steps that were updated, maxing out at 10+
+        ///     Returns a wait time scaled by the number of steps that were updated, maxing out at 10+
         /// </summary>
         /// <param name="stepChange">The difference between old steps and current steps.</param>
-        /// <returns></returns>
-        private static float SetVariableWaitTime(int stepChange) {
+        /// <returns>A float waitTime</returns>
+        private static float GetVariableWaitTime(int stepChange) {
             float waitTime = 0.02f;
             if (stepChange < 10)
             {
