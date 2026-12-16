@@ -12,6 +12,7 @@ namespace BluePrinceArchipelago.Tracker
 
 		private readonly long _id;
 		private bool _isCompleted = false;
+		private readonly bool _isInPlay;
 		private readonly string _displayName;
 
 		/// <summary>
@@ -22,7 +23,8 @@ namespace BluePrinceArchipelago.Tracker
 		public TrackerLocation(string locationName, string displayName = "")
 		{
 			_id = ArchipelagoClient.LocationManager.GetLocationIdFromName(locationName);
-			if (_displayName == "")
+			_isInPlay = ArchipelagoClient.LocationManager.IsLocationInPlay(_id);
+            if (_displayName == "")
 			{
 				_displayName = locationName.ToTitleCase();
 			}
@@ -62,7 +64,7 @@ namespace BluePrinceArchipelago.Tracker
 		/// <returns>A boolean.</returns>
 		public bool IsInPlay()
 		{
-			return (_id != LOCATION_NOT_FOUND);
+			return _isInPlay;
 		}
 
 		private bool CheckCompletion()

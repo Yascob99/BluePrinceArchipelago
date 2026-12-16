@@ -318,6 +318,16 @@ public class ArchipelagoLocationManager(ArchipelagoSession session)
         return GetAllLocationsChecked().Contains(locationId);
     }
 
+    private bool IsLocationMissing(long locationId)
+    {
+        return GetAllMissingLocations().Contains(locationId);
+    }
+
+    public bool IsLocationInPlay(long locationId)
+    {
+        return (IsLocationChecked(locationId) || IsLocationMissing(locationId));
+    }
+
     // Public methods
 
     /// <summary>
