@@ -93,8 +93,7 @@ public class ArchipelagoLocationManager(ArchipelagoSession session)
         return name;
     }
 
-    //TODO: Rename
-    private ICollection<string> GetNamesFromLocations(ICollection<long> locationIds)
+    private ICollection<string> GetLocationNamesFromLocationIds(ICollection<long> locationIds)
     {
         List<string> locationNames = [];
         foreach (long id in locationIds)
@@ -188,13 +187,12 @@ public class ArchipelagoLocationManager(ArchipelagoSession session)
         return SingleLocationViewLocationReward(locationName, true);
     }
 
-    //TODO: Rename plural
     /// <summary>
     ///     Get the location rewards for the given locations.
     /// </summary>
     /// <param name="locationNames">List of location names</param>
     /// <returns>The location completion rewards</returns>
-    public Dictionary<long, ScoutedItemInfo> PeekLocationReward(List<string> locationNames)
+    public Dictionary<long, ScoutedItemInfo> PeekLocationRewards(List<string> locationNames)
     {
         return ViewLocationReward(locationNames, false);
     }
@@ -241,10 +239,20 @@ public class ArchipelagoLocationManager(ArchipelagoSession session)
     }
 
     /// <summary>
-    ///     Sends to the server that the location has been checked.
+    ///     Mark the given location as completed.
     /// </summary>
-    /// <param name="locationId">the id of the location to complete</param>
-    public void CheckLocation(long locationId)
+    /// <param name="locationName"></param>
+    public void CheckLocation(string locationName)
+    {
+        if (locationName == "First Draft - Bomb Shelter")
+        {
+            CheckLocation("First Draft - Shelter");
+        }
+        long locationId = GetLocationIdFromName(locationName);
+        CheckLocation(locationId);
+    }
+
+    private void CheckLocation(long locationId)
     {
         if (!GetAllMissingLocations().Contains(locationId))
         {
@@ -286,20 +294,6 @@ public class ArchipelagoLocationManager(ArchipelagoSession session)
         {
             Logging.LogWarning("Failed to mark locations completed offline as completed.");
         }
-    }
-
-    /// <summary>
-    ///     Mark the given location as completed.
-    /// </summary>
-    /// <param name="locationName"></param>
-    public void CheckLocation(string locationName)
-    {
-        if (locationName == "First Draft - Bomb Shelter")
-        {
-            CheckLocation("First Draft - Shelter");
-        }
-        long locationId = GetLocationIdFromName(locationName);
-        CheckLocation(locationId);
     }
 
     /// <summary>
@@ -395,7 +389,7 @@ public class ArchipelagoLocationManager(ArchipelagoSession session)
     /// <returns></returns>
     public List<string> GetCheckedLocations()
     {
-        return GetNamesFromLocations(GetAllLocationsChecked()).ToList();
+        return GetLocationNamesFromLocationIds(GetAllLocationsChecked()).ToList();
     }
 
     /// <summary>
@@ -404,6 +398,6 @@ public class ArchipelagoLocationManager(ArchipelagoSession session)
     /// <returns></returns>
     public List<string> GetAllMissingLocationNames()
     {
-        return GetNamesFromLocations(GetAllMissingLocations()).ToList();
+        return GetLocationNamesFromLocationIds(GetAllMissingLocations()).ToList();
     }
 }
