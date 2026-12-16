@@ -339,9 +339,11 @@ public class ArchipelagoLocationManager(ArchipelagoSession session)
         Dictionary<string, int> trunkLocations = [];
         foreach (long locationId in GetAllLocations())
         {
+            if (!IsLocationInPlay(locationId))
+            {
+                continue;
+            }
             string locationName = GetLocationNameFromId(locationId);
-
-            // Initialize the Max number of Trunks for each room with trunk Objects
             if (!locationName.StartsWith("Locked Trunk - "))
             {
                 continue;

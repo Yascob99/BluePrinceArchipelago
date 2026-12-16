@@ -41,7 +41,16 @@ namespace BluePrinceArchipelago.Items
         /// <summary>
         ///     Pulls from the saved state to initialize the current trunk counts.
         /// </summary>
-        public void Initialize() {
+        public void InitializeFromSave() {
+            if (ArchipelagoClient.Authenticated) {
+                State.InitializeTrunkCounts();
+                return;
+            }
+            
+        }
+
+        public void Initialize()
+        {
             _MaxTrunkCounts = ArchipelagoClient.LocationManager.GetMaxTrunkForEachRoom();
             foreach (string room in _MaxTrunkCounts.Keys)
             {
@@ -50,12 +59,7 @@ namespace BluePrinceArchipelago.Items
                     _TrunkCounts[room] = 0;
                 }
             }
-            //State.UpdateTrunkCounts();
-            if (ArchipelagoClient.Authenticated) {
-                State.InitializeTrunkCounts();
-                return;
-            }
-            
+            State.UpdateTrunkCounts();
         }
 
         /// <summary>

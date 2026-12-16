@@ -52,7 +52,7 @@ namespace BluePrinceArchipelago.Triggers
                 FSMPatches.ZeroStepEndingHook();
                 FSMPatches.Alzara();
                 if (ModInstance.FirstLoad) {
-                    ModInstance.TrunkManager.Initialize();
+                    ModInstance.TrunkManager.InitializeFromSave();
                 }
                 if (ArchipelagoOptions.UpgradeDiskSanity)
                 {
