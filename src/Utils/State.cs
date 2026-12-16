@@ -61,7 +61,6 @@ namespace BluePrinceArchipelago.Utils
             InitializeSentLocations();
             InitializeSessionData();
             InitializeServerDetails();
-            InitializeLocationDict();
             InitializeUpgradeDiskData();
         }   
 
@@ -143,17 +142,6 @@ namespace BluePrinceArchipelago.Utils
             using (var writer = new StreamWriter(TrunkCountsPath))
             {
                 writer.Write(JsonConvert.SerializeObject(ModInstance.TrunkManager.TrunkCounts));
-                writer.Flush();
-            }
-        }
-
-        /// <summary>
-        ///     Updates the location dictionary.
-        /// </summary>
-        public static void UpdateLocationDict() {
-            using (var writer = new StreamWriter(LocationDictPath))
-            {
-                writer.Write(JsonConvert.SerializeObject(ArchipelagoClient.ServerData.LocationDict));
                 writer.Flush();
             }
         }
@@ -416,40 +404,6 @@ namespace BluePrinceArchipelago.Utils
         }
 
         /// <summary>
-        ///     Initializes the Location Dictionary data and file.
-        /// </summary>
-        public static void InitializeLocationDict()
-        {
-            if (File.Exists(LocationDictPath))
-            {
-                string jsonData = "";
-                using (var reader = new StreamReader(LocationDictPath))
-                {
-                    jsonData = reader.ReadToEnd();
-                }
-                if (jsonData.Trim().Length > 0)
-                {
-                    try
-                    {
-                        ArchipelagoClient.ServerData.LocationDict = JsonConvert.DeserializeObject<Dictionary<long, string>>(jsonData);
-                    }
-                    catch (Exception ex)
-                    {
-                        Logging.Log($"Error loading Received items: \n{ex.Message}");
-                    }
-                }
-            }
-            else
-            {
-                using (var writer = new StreamWriter(LocationDictPath, false))
-                {
-                    writer.Write(JsonConvert.SerializeObject(new Dictionary<long, string>()));
-                    writer.Flush();
-                }
-            }
-        }
-
-        /// <summary>
         ///     Initializes the Deathlink data and file.
         /// </summary>
         public static void InitializeDeathLinkTotals()
@@ -560,13 +514,6 @@ namespace BluePrinceArchipelago.Utils
             using (var writer = new StreamWriter(TrunkCountsPath, false))
             {
                 writer.Write(JsonConvert.SerializeObject(new Dictionary<string, int>()));
-                writer.Flush();
-            }
-
-            //Location Dict
-            using (var writer = new StreamWriter(LocationDictPath, false))
-            {
-                writer.Write(JsonConvert.SerializeObject(new Dictionary<long, string>()));
                 writer.Flush();
             }
 

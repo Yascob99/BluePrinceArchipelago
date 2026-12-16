@@ -181,10 +181,7 @@ public class ArchipelagoClient
                 ArchipelagoOptions.LoadFromSlotData(ServerData.Options);
                 // Initialize DeathLinkHandler.
                 DeathLinkHandler = new(session.CreateDeathLinkService(), ServerData.SlotName);
-
                 LocationManager.CompleteOfflineLocations();
-                // Creates the Locally Stored data for the locations. 
-                State.UpdateLocationDict();
                 ArchipelagoConsole.LogMessage($"Successfully connected to {ServerData.Uri} as {ServerData.SlotName}!");
             }
             session.Items.ItemReceived += OnItemReceived;
@@ -325,7 +322,6 @@ public class ArchipelagoClient
     private void GameRestart() {
         ArchipelagoConsole.LogMessage("Attemping to reconnect after game restart...");
         Reconnected = true;
-        State.UpdateLocationDict();
         if (ModInstance.IsInRun) {
             ArchipelagoConsole.LogMessage("Rebuilding Archipelago State...");
             

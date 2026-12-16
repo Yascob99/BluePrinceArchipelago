@@ -29,7 +29,6 @@ public class ArchipelagoData (string uri = "localhost:38281", string slotName = 
     public string Seed = "";
 
     public List<string> ReceivedItems = new();
-    public Dictionary<long, string> LocationDict = new(); //Stores all locationids and what name that represents.
 }
 
 public class ArchipelagoLocationManager(ArchipelagoSession session)
