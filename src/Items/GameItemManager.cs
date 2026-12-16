@@ -115,10 +115,25 @@ namespace BluePrinceArchipelago.Items
         /// </summary>
         public void ReplaceUniqueItemsWithAP()
         {
+            RequestPickupLocationRewards();
             foreach (GameUniqueItem item in _gameUniqueItemList)
             {
                 item.ReplaceUniqueItemWithArchipelagoItem();
             }
+        }
+
+        /// <summary>
+        ///     Request all pickup location rewards at once, so that the server does not need to receive requests one by one. (Requests are stored locally for later use).
+        /// </summary>
+        private void RequestPickupLocationRewards()
+        {
+            List<string> pickupLocationNames = [];
+            foreach (GameUniqueItem item in _gameUniqueItemList)
+            {
+                string locationName = $"First Pickup - {ITEM.GetLocationName(item.Name)}";
+                pickupLocationNames.Add(locationName);
+            }
+            ArchipelagoClient.LocationManager.PeekLocationRewards(pickupLocationNames);
         }
 
         /// <summary>
