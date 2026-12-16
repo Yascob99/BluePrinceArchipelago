@@ -30,11 +30,7 @@ namespace BluePrinceArchipelago.Archipelago.Commands
                 DeathLinkHandler.ForceKillPlayer("KillPlayer called from console.");
                 return;
             }
-            List<string> availableLocations = [];
-            foreach (string location in ArchipelagoClient.ServerData.LocationDict.Values)
-            {
-                availableLocations.Add(location);
-            }
+            List<string> availableLocations = ArchipelagoClient.LocationManager.GetAllLocationNames();
             string closestMatch = Algorithm.ClosestMatchingString(locationName, availableLocations);
             ArchipelagoConsole.LogMessage($"Closest match: {closestMatch}");
             ModInstance.ModEventHandler.OnOtherLocation(locationName);

@@ -41,6 +41,21 @@ public class ArchipelagoLocationManager(ArchipelagoSession session)
     private readonly Dictionary<long, ScoutedItemInfo> _scoutedItems = [];
     private readonly List<long> _offlineCompletedLocations = [];
 
+    private ICollection<long> GetAllLocations()
+    {
+        return _locationsHelper.AllLocations;
+    }
+
+    private ICollection<long> GetAllLocationsChecked()
+    {
+        return _locationsHelper.AllLocationsChecked;
+    }
+
+    private ICollection<long> GetAllMissingLocations()
+    {
+        return _locationsHelper.AllMissingLocations;
+    }
+
     public long GetLocationIdFromName(string locationName)
     {
         long id = _locationsHelper.GetLocationIdFromName(BLUE_PRINCE_GAME, locationName);
@@ -327,5 +342,20 @@ public class ArchipelagoLocationManager(ArchipelagoSession session)
             }
             CheckLocation(saved[i]);
         }
+    }
+
+    public List<string> GetAllLocationNames()
+    {
+        return GetNamesFromLocations(GetAllMissingLocations()).ToList();
+    }
+
+    private ICollection<string> GetNamesFromLocations(ICollection<long> locationIds)
+    {
+        List<string> locationNames = [];
+        foreach (long id in locationIds)
+        {
+            locationNames.Add(GetLocationNameFromId(id));
+        }
+        return locationNames;
     }
 }
