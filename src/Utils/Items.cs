@@ -260,6 +260,10 @@ namespace BluePrinceArchipelago
             {
                 return name.ToTitleCase();
             }
+            if (name.Contains("VAULT KEY"))
+            {
+                return name.ToTitleCase();
+            }
             if (name == CABINET_KEY_PATIO)
             {
                 return "File Cabinet Key - Patio";
