@@ -6,6 +6,7 @@ using Il2CppTMPro;
 #endif
 using BluePrinceArchipelago.Items;
 using UnityEngine;
+using BluePrinceArchipelago.Rooms.RoomHandlers;
 
 
 namespace BluePrinceArchipelago.Triggers
@@ -33,6 +34,7 @@ namespace BluePrinceArchipelago.Triggers
         /// </summary>
         public static void OnUpgradeDiskPickedUp() {
             string roomName = GameObject.Find("__SYSTEM/HUD/Room Text").GetComponent<TextMeshPro>().text;
+            if (roomName == ROOM.COMMISSARY) Commissary.RemoveDiskSwirly();
             UpgradeDiskManager.GetUpgradeDiskByRoomName(roomName).OnFind();
         }
     }

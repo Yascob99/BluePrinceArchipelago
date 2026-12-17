@@ -15,6 +15,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using BluePrinceArchipelago.FsmMethods;
+using BluePrinceArchipelago.Patches;
 
 namespace BluePrinceArchipelago.Rooms.RoomHandlers;
 
@@ -24,7 +25,7 @@ public class Commissary : RoomHandler
 
     public static Dictionary<string, Models.ShopItem> LocationMap { get; set; } = [];
     
-    private GameObject _ItemsForSaleGameObject;
+    private static GameObject _ItemsForSaleGameObject;
     private PlayMakerFSM _ItemsForSaleFsm;
     private static readonly string[] ItemsWithAP = ["Shovel", "Magnifying Glasses", "Saltshakers", "Hammers", "Compasses", "Shoes", "Metal Detectors", "Sleeping Mask", "Upgrade Disk"];
     public static Dictionary<string, string> CommissaryStates = new Dictionary<string, string>(){
@@ -112,11 +113,10 @@ public class Commissary : RoomHandler
 
     private void CommissaryDiskAdjustment()
     {
-        if (ArchipelagoOptions.UpgradeDiskSanity)
-        {
-            // Changes makes it check if the location has been found instead of a different check.
-            UpgradeDiskManager.GetUpgradeDisk(ITEM.UPGRADE_DISK_COMMISSARY).ChangeItemDropFSM(ROOM.COMMISSARY, "UPRADE CHECK", "skip", "Spawn Sanctum Key");
-        }
+        if (!ArchipelagoOptions.UpgradeDiskSanity) return;
+        
+        // Changes makes it check if the location has been found instead of a different check.
+        UpgradeDiskManager.GetUpgradeDisk(ITEM.UPGRADE_DISK_COMMISSARY).ChangeItemDropFSM(ROOM.COMMISSARY, "UPRADE CHECK", "skip", "Spawn Sanctum Key");
     }
 
     private void ReplaceModelsWithAP() {
@@ -129,20 +129,28 @@ public class Commissary : RoomHandler
         for (int i = 0; i < itemPoolTransform.childCount; ++i)
         {
             Transform itemType = itemPoolTransform.GetChild(i);
-            if (!HasApItemReplacement(itemType))
-            {
-                continue;
-            }
+            if (!HasApItemReplacement(itemType)) continue;
+            
             for (int j = 0; j < itemType.childCount; j++)
             {
                 GameObject model = itemType.GetChild(j).gameObject;
                 string itemName = GetItemNameFromCommissaryModelName(model.name);
                 try
                 {
-                    GameUniqueItem item = GameItemManager.GetInstance().GetGameUniqueItem(itemName);
-                    if (!item.Found)
+                    if (itemName.Contains("COLOR BOX") || itemName.Contains("FLOPPY")) continue;
+                    
+                    if (itemName.Contains("DISK"))
                     {
-                        item.AddSwirly(model);
+                        UpgradeDisk item = UpgradeDiskManager.GetUpgradeDisk(ITEM.UPGRADE_DISK_COMMISSARY);
+                        if (item.Found) continue;
+                        
+                        AddDiskSwirly(_ItemsForSaleGameObject.gameObject.transform.Find("Items I/Upgrade Disk/Floppy Disk").gameObject);
+                        AddDiskSwirly(_ItemsForSaleGameObject.gameObject.transform.Find("Items I/Upgrade Disk/Upgrade Disk (1)/Floppy Disk").gameObject);
+                    }
+                    else
+                    {
+                        GameUniqueItem item = GameItemManager.GetInstance().GetGameUniqueItem(itemName);
+                        if (!item.Found) item.AddSwirly(model);
                     }
                 }
                 catch
@@ -154,6 +162,26 @@ public class Commissary : RoomHandler
         }
     }
 
+    private void AddDiskSwirly(GameObject model)
+    {
+        GameObject prefab = ModInstance.Prefabs.GetChild("UPGRADE DISK");
+        if (prefab == null) return;
+        
+        GameObject APDiskGameObject = GameObject.Instantiate(prefab, model.transform.position, model.transform.rotation);
+        GameObject APswirly = APDiskGameObject.transform.GetChild(0).gameObject;
+
+        APswirly.transform.parent = model.transform;
+        APswirly.transform.localPosition = new Vector3(0f, 0.085f, 0.02f);
+        APswirly.transform.localRotation = Quaternion.Euler(0f, 90f, 90f);
+        APswirly.transform.localScale = new Vector3(0.5f, 0.5f, 0.5f);
+        GameObject.Destroy(APDiskGameObject);
+    }
+
+    public static void RemoveDiskSwirly()
+    {
+        _ItemsForSaleGameObject.gameObject.transform.Find("Items I/Upgrade Disk/Floppy Disk/AP Swirlie").gameObject.SetActive(false);
+        _ItemsForSaleGameObject.gameObject.transform.Find("Items I/Upgrade Disk/Upgrade Disk (1)").gameObject.SetActive(false);
+    }
     private static string GetItemNameFromCommissaryModelName(string modelName)
     {
         string itemName = modelName.Trim();
@@ -183,65 +211,28 @@ public class Commissary : RoomHandler
 
     private void SetupItemsForSale()
     {
-        FsmState state = _ItemsForSaleFsm.GetState(_ItemsForSaleFsm.ActiveStateName);
-        SetFsmString[] actions = state.GetActionsOfType<SetFsmString>();
-        foreach (SetFsmString action in actions)
+        FsmState itemsForSaleState = _ItemsForSaleFsm.Fsm.ActiveState;
+        SetFsmString[] actions = itemsForSaleState.GetActionsOfType<SetFsmString>();
+        
+        for (int actionNum = 0; actionNum < 8; actionNum += 2)
         {
-            if (action is not SetFsmString setFsmString)
+            string itemName = actions[actionNum].setValue.Value;
+            if (!FSMPatches._commItemPriceDict.ContainsKey(itemName)) continue;
+            
+            actions[actionNum+1].setValue.Value = FSMPatches._commItemPriceDict[itemName].ToString();
+
+            if (itemName == "UPGRADE DISK")
             {
-                Logging.LogError($"'{action.name}' action is not SetFsmString", COMMISSARY_LOG_TAG);
-                continue;
-            }
-            FsmString variableName = setFsmString.variableName;
-            var itemName = setFsmString.setValue.Value;
-            if (!VariableNameDesignatesAnItem(variableName.Value) || !IsCommissaryUniqueItem(itemName))
-            {
-                continue;
-            }
-            GameUniqueItem item = GameItemManager.GetInstance().GetGameUniqueItem(itemName);
-            if (item == null)
-            {
-                Logging.LogError($"Error Getting item {itemName}. No such Unique Item", COMMISSARY_LOG_TAG);
-            }
-            if (IsCommissaryUpgradeDisk(itemName))
-            {
-                itemName += " - Commissary";
+                if (UpgradeDiskManager.GetUpgradeDisk(ITEM.UPGRADE_DISK_COMMISSARY).Found) continue;
+                actions[actionNum].setValue.Value = new ShopItem {Name = "Upgrade Disk - Commissary"}.GetScoutHint();
             }
             else
             {
+                GameUniqueItem item = GameItemManager.GetInstance().GetGameUniqueItem(itemName);
                 SetupBuyingHook(item);
-            }
-            //TODO : Issue #121 - Show hints on commissary shop slots
-            string apName = new ShopItem {Name = itemName}.GetScoutHint();
-            if (RequiresShopTitleUpdate(item, itemName))
-            {
-                //TODO : Issue #121 - Show hints on commissary shop slots
+                if (!item.Found) actions[actionNum].setValue.Value = new ShopItem {Name = itemName}.GetScoutHint();
             }
         }
-    }
-
-    private static bool RequiresShopTitleUpdate(GameUniqueItem item, string itemName)
-    {
-        return (!item.Found) || (IsCommissaryUpgradeDisk(itemName) && !CommissaryUpgradeDiskHasBeenFound());
-    }
-
-    private static bool CommissaryUpgradeDiskHasBeenFound()
-    {
-        return UpgradeDiskManager.GetUpgradeDisk(ITEM.UPGRADE_DISK_COMMISSARY).Found;
-    }
-
-    private static bool IsCommissaryUpgradeDisk(string itemName)
-    {
-        return itemName.Contains("Upgrade Disk");
-    }
-
-    private static bool IsCommissaryUniqueItem(string name)
-    {
-        return CommissaryStates.ContainsKey(name) || name.Contains("Upgrade Disk");
-    }
-
-    private static bool VariableNameDesignatesAnItem(string name)
-    {
-        return name.StartsWith("ITEM") && name.EndsWith("NAME");
+        _ItemsForSaleFsm.SetState(itemsForSaleState.name);
     }
 }
