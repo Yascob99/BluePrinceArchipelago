@@ -256,6 +256,11 @@ namespace BluePrinceArchipelago
 
         public static string GetLocationName(string name)
         {
+            return "First Pickup - " + GetItemNameInLocation(name);
+        }
+
+        private static string GetItemNameInLocation(string name)
+        {
             if (CONTRAPTIONS.Contains(name))
             {
                 return name.ToTitleCase();

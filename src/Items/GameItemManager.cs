@@ -130,7 +130,7 @@ namespace BluePrinceArchipelago.Items
             List<string> pickupLocationNames = [];
             foreach (GameUniqueItem item in _gameUniqueItemList)
             {
-                string locationName = $"First Pickup - {ITEM.GetLocationName(item.Name)}";
+                string locationName = ITEM.GetLocationName(item.Name);
                 pickupLocationNames.Add(locationName);
             }
             ArchipelagoClient.LocationManager.PeekLocationRewards(pickupLocationNames);

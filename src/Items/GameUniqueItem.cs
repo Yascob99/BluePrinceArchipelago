@@ -385,7 +385,7 @@ namespace BluePrinceArchipelago.Items
 
                             //Import the template Text Prefab.  
                             GameObject textPrefab = ModInstance.Prefabs.GetChild("You Found Text Template");
-                            string locationName = $"First Pickup - {ITEM.GetLocationName(_name)}";
+                            string locationName = ITEM.GetLocationName(_name);
                             ScoutedItemInfo scout = ArchipelagoClient.LocationManager.PeekLocationReward(locationName);
                             if (scout == null)
                             {
@@ -680,7 +680,7 @@ namespace BluePrinceArchipelago.Items
 
         private void SendLocation()
         {
-            ArchipelagoClient.LocationManager.CheckLocation($"First Pickup - {ITEM.GetLocationName(_name)}");
+            ArchipelagoClient.LocationManager.CheckLocation(ITEM.GetLocationName(_name));
         }
 
         public void OnFirstFind()
