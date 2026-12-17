@@ -133,7 +133,7 @@ public class ArchipelagoLocationManager(ArchipelagoSession session)
             return locationRewards;
         }
         Dictionary<long, ScoutedItemInfo> serverResult = RequestServerScoutLocation(sendHint, missingLocations);
-        locationRewards.AddRange(serverResult); //SOMETHING BREAKS HERE
+        locationRewards.AddRange(serverResult);
         return locationRewards;
     }
 
