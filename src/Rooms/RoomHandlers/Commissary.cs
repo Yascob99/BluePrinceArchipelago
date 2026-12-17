@@ -113,10 +113,11 @@ public class Commissary : RoomHandler
 
     private void CommissaryDiskAdjustment()
     {
-        if (!ArchipelagoOptions.UpgradeDiskSanity) return;
-        
-        // Changes makes it check if the location has been found instead of a different check.
-        UpgradeDiskManager.GetUpgradeDisk(ITEM.UPGRADE_DISK_COMMISSARY).ChangeItemDropFSM(ROOM.COMMISSARY, "UPRADE CHECK", "skip", "Spawn Sanctum Key");
+        if (ArchipelagoOptions.UpgradeDiskSanity)
+        {
+            // Changes makes it check if the location has been found instead of a different check.
+            UpgradeDiskManager.GetUpgradeDisk(ITEM.UPGRADE_DISK_COMMISSARY).ChangeItemDropFSM(ROOM.COMMISSARY, "UPRADE CHECK", "skip", "Spawn Sanctum Key");
+        }
     }
 
     private void ReplaceModelsWithAP() {
@@ -129,7 +130,10 @@ public class Commissary : RoomHandler
         for (int i = 0; i < itemPoolTransform.childCount; ++i)
         {
             Transform itemType = itemPoolTransform.GetChild(i);
-            if (!HasApItemReplacement(itemType)) continue;
+            if (!HasApItemReplacement(itemType))
+            {
+                continue;
+            }
             
             for (int j = 0; j < itemType.childCount; j++)
             {
@@ -137,20 +141,26 @@ public class Commissary : RoomHandler
                 string itemName = GetItemNameFromCommissaryModelName(model.name);
                 try
                 {
-                    if (itemName.Contains("COLOR BOX") || itemName.Contains("FLOPPY")) continue;
-                    
-                    if (itemName.Contains("DISK"))
+                    if (itemName.Contains("COLOR BOX") || itemName.Contains("FLOPPY")) 
+                    {
+                        continue;
+                    }
+                    else if (itemName.Contains("DISK"))
                     {
                         UpgradeDisk item = UpgradeDiskManager.GetUpgradeDisk(ITEM.UPGRADE_DISK_COMMISSARY);
-                        if (item.Found) continue;
-                        
-                        AddDiskSwirly(_ItemsForSaleGameObject.gameObject.transform.Find("Items I/Upgrade Disk/Floppy Disk").gameObject);
-                        AddDiskSwirly(_ItemsForSaleGameObject.gameObject.transform.Find("Items I/Upgrade Disk/Upgrade Disk (1)/Floppy Disk").gameObject);
+                        if (!item.Found)
+                        {
+                            AddDiskSwirly(_ItemsForSaleGameObject.gameObject.transform.Find("Items I/Upgrade Disk/Floppy Disk").gameObject);
+                            AddDiskSwirly(_ItemsForSaleGameObject.gameObject.transform.Find("Items I/Upgrade Disk/Upgrade Disk (1)/Floppy Disk").gameObject);
+                        }
                     }
                     else
                     {
                         GameUniqueItem item = GameItemManager.GetInstance().GetGameUniqueItem(itemName);
-                        if (!item.Found) item.AddSwirly(model);
+                        if (!item.Found)
+                        {
+                            item.AddSwirly(model);
+                        }
                     }
                 }
                 catch
@@ -165,7 +175,10 @@ public class Commissary : RoomHandler
     private void AddDiskSwirly(GameObject model)
     {
         GameObject prefab = ModInstance.Prefabs.GetChild("UPGRADE DISK");
-        if (prefab == null) return;
+        if (prefab == null)
+        {
+            return;   
+        }
         
         GameObject APDiskGameObject = GameObject.Instantiate(prefab, model.transform.position, model.transform.rotation);
         GameObject APswirly = APDiskGameObject.transform.GetChild(0).gameObject;
@@ -217,20 +230,28 @@ public class Commissary : RoomHandler
         for (int actionNum = 0; actionNum < 8; actionNum += 2)
         {
             string itemName = actions[actionNum].setValue.Value;
-            if (!FSMPatches._commItemPriceDict.ContainsKey(itemName)) continue;
+            if (!FSMPatches._commItemPriceDict.ContainsKey(itemName))
+            {
+                continue;   
+            }
             
             actions[actionNum+1].setValue.Value = FSMPatches._commItemPriceDict[itemName].ToString();
 
             if (itemName == "UPGRADE DISK")
             {
-                if (UpgradeDiskManager.GetUpgradeDisk(ITEM.UPGRADE_DISK_COMMISSARY).Found) continue;
-                actions[actionNum].setValue.Value = new ShopItem {Name = "Upgrade Disk - Commissary"}.GetScoutHint();
+                if (!UpgradeDiskManager.GetUpgradeDisk(ITEM.UPGRADE_DISK_COMMISSARY).Found)
+                {
+                    actions[actionNum].setValue.Value = new ShopItem {Name = "Upgrade Disk - Commissary"}.GetScoutHint();
+                }
             }
             else
             {
                 GameUniqueItem item = GameItemManager.GetInstance().GetGameUniqueItem(itemName);
                 SetupBuyingHook(item);
-                if (!item.Found) actions[actionNum].setValue.Value = new ShopItem {Name = itemName}.GetScoutHint();
+                if (!item.Found)
+                {
+                    actions[actionNum].setValue.Value = new ShopItem {Name = itemName}.GetScoutHint();
+                }
             }
         }
         _ItemsForSaleFsm.SetState(itemsForSaleState.name);

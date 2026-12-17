@@ -1098,7 +1098,10 @@ namespace BluePrinceArchipelago.Patches
                 {
                     string itemName = tagState.Transitions[actionNum].ToState;
                     
-                    if (!_commItemNameDict.ContainsKey(itemName)) continue;
+                    if (!_commItemNameDict.ContainsKey(itemName))
+                    {
+                        continue;
+                    }
                     
                     string itemNameProper = _commItemNameDict[itemName];
                     int itemPrice = _commItemPriceDict[itemNameProper];
@@ -1120,8 +1123,14 @@ namespace BluePrinceArchipelago.Patches
                     tag.rectTransform.sizeDelta = new Vector2(textBounds.size.x/2, textBounds.size.z);
                     tag.rectTransform.localPosition = new Vector3(textBounds.size.x/4 - 0.2f, 0.2f, 0);
 
-                    if (itemPrice < 10) tag.rectTransform.localScale = new Vector3(1, 1.1f, 1);
-                    else tag.rectTransform.localScale = new Vector3(0.7f, 1.2f, 1);
+                    if (itemPrice < 10)
+                    {
+                        tag.rectTransform.localScale = new Vector3(1, 1.1f, 1);
+                    }
+                    else
+                    {
+                        tag.rectTransform.localScale = new Vector3(0.7f, 1.2f, 1);
+                    }
                 }
             }
         }

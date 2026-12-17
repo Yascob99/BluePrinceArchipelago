@@ -34,7 +34,10 @@ namespace BluePrinceArchipelago.Triggers
         /// </summary>
         public static void OnUpgradeDiskPickedUp() {
             string roomName = GameObject.Find("__SYSTEM/HUD/Room Text").GetComponent<TextMeshPro>().text;
-            if (roomName == ROOM.COMMISSARY) Commissary.RemoveDiskSwirly();
+            if (roomName == ROOM.COMMISSARY) 
+            {
+                Commissary.RemoveDiskSwirly();
+            }
             UpgradeDiskManager.GetUpgradeDiskByRoomName(roomName).OnFind();
         }
     }
