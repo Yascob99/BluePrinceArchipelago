@@ -70,8 +70,7 @@ public class Commissary : RoomHandler
         {"Upgrade Disk", "UPGRADE DISK"}
     };
 
-    //This dictionary is meant to be modified by the client for cost sanity
-    public static Dictionary<string, int> commissaryItemPrices = new Dictionary<string, int>()
+    private static Dictionary<string, int> commissaryItemPrices = new Dictionary<string, int>()
     {
         {ITEM.MAGNIFYING_GLASS, 4},
         {ITEM.SHOVEL, 6},
