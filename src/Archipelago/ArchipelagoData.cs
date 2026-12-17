@@ -29,6 +29,10 @@ public class ArchipelagoData (string uri = "localhost:38281", string slotName = 
     public List<string> ReceivedItems = new();
 }
 
+/// <summary>
+///     Handle locations and hints.
+/// </summary>
+/// <param name="session"></param>
 public class ArchipelagoLocationManager(ArchipelagoSession session)
 {
     private const string BLUE_PRINCE_GAME = "Blue Prince";
@@ -63,12 +67,7 @@ public class ArchipelagoLocationManager(ArchipelagoSession session)
     /// <returns></returns>
     public long GetLocationIdFromName(string locationName)
     {
-        long id = _locationsHelper.GetLocationIdFromName(BLUE_PRINCE_GAME, locationName);
-        if (id == LOCATION_NOT_FOUND_ID)
-        {
-            Logging.LogError($"Location not found in APworld: '{locationName}'");
-        }   
-        return id;
+        return _locationsHelper.GetLocationIdFromName(BLUE_PRINCE_GAME, locationName);
     }
 
     private List<long> GetLocationIdsFromNames(List<string> locationNames)
