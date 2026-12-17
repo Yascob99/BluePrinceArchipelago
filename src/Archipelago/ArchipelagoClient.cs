@@ -406,16 +406,24 @@ public class ArchipelagoClient
         }
         foreach (ItemInfo item in session.Items.AllItemsReceived)
         {
-            if (ModRoomManager.GetRoomByName(item.ItemName) == null)
+            if (ModRoomManager.GetRoomByName(item.ItemName) != null)
             {
-                ArchipelagoItemManager.OnItemCheckReceived(item);
+                continue;
             }
+            bool giveItem = !HasItemAlreadyBeenReceived(item);
+            ArchipelagoItemManager.OnItemCheckReceived(item, giveItem);
         }
-        
-        
+
+
         // Handle all the items that are not preserved by the game.
         StateRebuilt = true;
     }
+
+    private static bool HasItemAlreadyBeenReceived(ItemInfo item)
+    {
+        return ServerData.ReceivedItems.Contains(item.ItemName);
+    }
+
     /// <summary>
     ///     Attempts to rebuild the checked location list based on local and server locations.
     /// </summary>
