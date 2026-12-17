@@ -13,7 +13,7 @@ namespace BluePrinceArchipelago.Rooms.RoomHandlers;
 
 class Garage : RoomHandler
 {
-    public override void OnAfterRoomDrafted(GameObject roomGameObject)
+    public override void OnAfterRoomDraftedHook(GameObject roomGameObject)
     {
         if (ArchipelagoOptions.UpgradeDiskSanity)
         {

@@ -56,7 +56,7 @@ class Workshop : RoomHandler
     /// Hook the workshop menu for the possibility to lock crafts and attach the swirly effect to workshop items.
     /// </summary>
     /// <param name="roomGameObject">Unused</param>
-    public override void OnAfterRoomDrafted(GameObject roomGameObject)
+    public override void OnAfterRoomDraftedHook(GameObject roomGameObject)
     {
         ++currentInstance;
         if (!ArchipelagoOptions.WorkshopSanity)

@@ -24,7 +24,7 @@ class LostAndFound : RoomHandler
     {
         ModInstance.ModEventHandler.OnMoraJaiSolved("Lost & Found");
     }
-    public override void OnAfterRoomDrafted(GameObject roomGameObject)
+    public override void OnAfterRoomDraftedHook(GameObject roomGameObject)
     {
         if (ArchipelagoOptions.UpgradeDiskSanity)
         {
