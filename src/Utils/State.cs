@@ -61,7 +61,6 @@ namespace BluePrinceArchipelago.Utils
             InitializeSentLocations();
             InitializeSessionData();
             InitializeServerDetails();
-            InitializeLocationDict();
             InitializeUpgradeDiskData();
         }   
 
@@ -69,7 +68,7 @@ namespace BluePrinceArchipelago.Utils
         ///     Updates all of the non-timing sensitive states.
         /// </summary>
         public static void UpdateAll() {
-            UpdateLocations(ArchipelagoClient.ServerData.CheckedLocations);
+            ArchipelagoClient.LocationManager.SaveLocations();
             SessionData session = new SessionData();
             session.SaveSlot = ModInstance.SaveSlot;
             session.Seed = ArchipelagoClient.ServerData.Seed;
@@ -143,17 +142,6 @@ namespace BluePrinceArchipelago.Utils
             using (var writer = new StreamWriter(TrunkCountsPath))
             {
                 writer.Write(JsonConvert.SerializeObject(ModInstance.TrunkManager.TrunkCounts));
-                writer.Flush();
-            }
-        }
-
-        /// <summary>
-        ///     Updates the location dictionary.
-        /// </summary>
-        public static void UpdateLocationDict() {
-            using (var writer = new StreamWriter(LocationDictPath))
-            {
-                writer.Write(JsonConvert.SerializeObject(ArchipelagoClient.ServerData.LocationDict));
                 writer.Flush();
             }
         }
@@ -331,7 +319,7 @@ namespace BluePrinceArchipelago.Utils
                 {
                     try
                     {
-                        ArchipelagoClient.ServerData.CheckedLocations = JsonConvert.DeserializeObject<List<long>>(jsonData);
+                        ArchipelagoClient.LocationManager.InitialiseFromSave(JsonConvert.DeserializeObject<List<long>>(jsonData));
                     }
                     catch (Exception ex)
                     {
@@ -410,40 +398,6 @@ namespace BluePrinceArchipelago.Utils
                 using (var writer = new StreamWriter(TrunkCountsPath, false))
                 {
                     writer.Write(JsonConvert.SerializeObject(new Dictionary<string, int>()));
-                    writer.Flush();
-                }
-            }
-        }
-
-        /// <summary>
-        ///     Initializes the Location Dictionary data and file.
-        /// </summary>
-        public static void InitializeLocationDict()
-        {
-            if (File.Exists(LocationDictPath))
-            {
-                string jsonData = "";
-                using (var reader = new StreamReader(LocationDictPath))
-                {
-                    jsonData = reader.ReadToEnd();
-                }
-                if (jsonData.Trim().Length > 0)
-                {
-                    try
-                    {
-                        ArchipelagoClient.ServerData.LocationDict = JsonConvert.DeserializeObject<Dictionary<long, string>>(jsonData);
-                    }
-                    catch (Exception ex)
-                    {
-                        Logging.Log($"Error loading Received items: \n{ex.Message}");
-                    }
-                }
-            }
-            else
-            {
-                using (var writer = new StreamWriter(LocationDictPath, false))
-                {
-                    writer.Write(JsonConvert.SerializeObject(new Dictionary<long, string>()));
                     writer.Flush();
                 }
             }
@@ -560,13 +514,6 @@ namespace BluePrinceArchipelago.Utils
             using (var writer = new StreamWriter(TrunkCountsPath, false))
             {
                 writer.Write(JsonConvert.SerializeObject(new Dictionary<string, int>()));
-                writer.Flush();
-            }
-
-            //Location Dict
-            using (var writer = new StreamWriter(LocationDictPath, false))
-            {
-                writer.Write(JsonConvert.SerializeObject(new Dictionary<long, string>()));
                 writer.Flush();
             }
 

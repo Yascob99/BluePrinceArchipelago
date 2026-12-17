@@ -29,14 +29,12 @@ namespace BluePrinceArchipelago.Models
                 if (!Name.Contains("Upgrade Disk"))
                     locationName = $"First Pickup - {Name}";
 
-                long locationid = Plugin.ArchipelagoClient.GetLocationFromName(locationName);
-                if (locationid == -1)
+                ScoutedItemInfo scout = ArchipelagoClient.LocationManager.GetHint(locationName);
+                if (scout == null)
                 {
                     Logging.LogWarning($"Location '{locationName}' not found in Archipelago data.");
                     return Name; // Fallback to the original name if location is not found
                 }
-                Plugin.ArchipelagoClient.ScoutLocationHint([locationid]);
-                ScoutedItemInfo scout = ArchipelagoClient.ServerData.LocationItemMap[locationid];
 
                 string playerName = scout?.Player?.Name ?? "";
                 string itemName = scout?.ItemName ?? "";
@@ -62,14 +60,12 @@ namespace BluePrinceArchipelago.Models
 
                 string locationName = prefix + Name;
 
-                long locationid = Plugin.ArchipelagoClient.GetLocationFromName(locationName);
-                if (locationid == -1)
+                ScoutedItemInfo scout = ArchipelagoClient.LocationManager.GetHint(locationName);
+                if (scout == null) 
                 {
                     Logging.LogWarning($"Location '{locationName}' not found in Archipelago data.");
                     return Name; // Fallback to the original name if location is not found
                 }
-                Plugin.ArchipelagoClient.ScoutLocationHint([locationid]);
-                ScoutedItemInfo scout = ArchipelagoClient.ServerData.LocationItemMap[locationid];
 
                 string playerName = scout?.Player?.Name ?? "";
                 string itemName = scout?.ItemName ?? "";
@@ -101,14 +97,12 @@ namespace BluePrinceArchipelago.Models
                 if (!Name.Contains("Upgrade Disk"))
                     locationName = $"First Pickup - {Name}";
 
-                long locationid = Plugin.ArchipelagoClient.GetLocationFromName(locationName);
-                if (locationid == -1)
+                ScoutedItemInfo scout = ArchipelagoClient.LocationManager.GetHint(locationName);
+                if (scout == null)
                 {
                     Logging.LogWarning($"Location '{locationName}' not found in Archipelago data.");
-                    return [Name, .. DescriptionLines]; // Fallback to the original name and description if location is not found
+                    return [Name, .. DescriptionLines];
                 }
-                Plugin.ArchipelagoClient.ScoutLocationHint([locationid]);
-                ScoutedItemInfo scout = ArchipelagoClient.ServerData.LocationItemMap[locationid];
 
                 string playerName = scout?.Player?.Name ?? "";
                 string itemName = scout?.ItemName ?? "";

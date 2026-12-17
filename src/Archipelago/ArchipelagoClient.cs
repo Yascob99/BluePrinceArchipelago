@@ -40,59 +40,6 @@ public class ArchipelagoClient
     {
     }
 
-
-    /// <summary>
-    ///     Returns the locationid from the name or -1 if It can't be found.
-    ///     Not Case Sensitive.
-    /// </summary>
-    /// <param name="locationName">The name of the location to find.</param>
-    /// <returns>The long location id of an item or -1 if not found.</returns>
-    public long GetLocationFromName(string locationName)
-    {
-        int length = ServerData.LocationDict.Count;
-        foreach (var data in ServerData.LocationDict) {
-            string val = data.Value;
-            if (val.ToLower() == locationName.ToLower()) {
-                return data.Key;
-            }
-        }
-        return -1;
-    }
-
-    /// <summary>
-    ///     Displays information about the seed and settings data of the current seed.
-    /// </summary>
-    public void DisplayServerData()
-    {
-        Logging.Log("Options");
-        foreach (var option in ServerData.Options.AsDictionary()) {
-            if (option.Key != null && option.Value != null)
-            {
-                Logging.Log($"\t{option.Key}: {option.Value.ToString()}");
-            }
-        }
-        Logging.Log("Checked Locations:");
-        foreach (long locationid in ServerData.CheckedLocations)
-        {
-            Logging.Log($"\t{locationid}");
-        }
-        Logging.Log("Location Dict:", "APData");
-        foreach (var entry in ServerData.LocationDict)
-        {
-            Logging.Log($"\t{entry.Key}:{entry.Value}", "APData");
-        }
-        Logging.Log("Item Dict:");
-        foreach (var entry in ServerData.ItemDict)
-        {
-            Logging.Log($"\t{entry.Key}:{entry.Value}");
-        }
-        Logging.Log("Location Item Map:", "APData");
-        foreach (var entry in ServerData.LocationItemMap)
-        {
-            Logging.Log($"\t{entry.Key}:{entry.Value.ItemName}", "APData");
-        }
-    }
-
     /// <summary>
     ///     Call to connect to an Archipelago session. Connection info should already be set up on ServerData
     /// </summary>
@@ -234,11 +181,8 @@ public class ArchipelagoClient
                 ArchipelagoOptions.LoadFromSlotData(ServerData.Options);
                 // Initialize DeathLinkHandler.
                 DeathLinkHandler = new(session.CreateDeathLinkService(), ServerData.SlotName);
-
-                session.Locations.CompleteLocationChecksAsync(ServerData.CheckedLocations.ToArray());
-                // Creates the Locally Stored data for the locations. 
-                CreateLocationDicts(session.Locations.AllLocations.ToArray());
-                State.UpdateLocationDict();
+                LocationManager.CompleteOfflineLocations();
+                ModInstance.TrunkManager.Initialize();
                 ArchipelagoConsole.LogMessage($"Successfully connected to {ServerData.Uri} as {ServerData.SlotName}!");
             }
             session.Items.ItemReceived += OnItemReceived;
@@ -246,8 +190,6 @@ public class ArchipelagoClient
             Authenticated = true;
             // Receives any Queued Items
             DequeueItems();
-            // Debug: Displaying the data from the server.
-            DisplayServerData();
             // Update the locally stored data to match the current state.
             State.UpdateAll();
             // Run any additional code that should be run on a successful connection.
@@ -381,8 +323,7 @@ public class ArchipelagoClient
     private void GameRestart() {
         ArchipelagoConsole.LogMessage("Attemping to reconnect after game restart...");
         Reconnected = true;
-        CreateLocationDicts(session.Locations.AllLocations.ToArray());
-        State.UpdateLocationDict();
+        ModInstance.TrunkManager.Initialize();
         if (ModInstance.IsInRun) {
             ArchipelagoConsole.LogMessage("Rebuilding Archipelago State...");
             
@@ -395,19 +336,8 @@ public class ArchipelagoClient
     ///     Rebuilds the state of the game and mod to match the archipelago and stored data.
     /// </summary>
     public void RebuildState() {
-        long[] locationids = session.Locations.AllLocationsChecked.ToArray();
-        for (int i = 0; i < locationids.Length; i++) {
-            long locationid = locationids[i];
-            string location;
-            try
+        foreach (var location in LocationManager.GetCheckedLocations())
             {
-                location = ServerData.LocationDict[locationid];
-            }
-            catch
-            {
-                Logging.LogError($"Unable to find location name for location with id {locationids[i]}");
-                continue;
-            }
             if (location.StartsWith("First Pickup - "))
             {
                 try 
@@ -434,7 +364,7 @@ public class ArchipelagoClient
                 }
                 catch (Exception error)
                 {
-                    string errorMessage = $"Game item not found for location: {location} with ID {locationid}\n{error}";
+                    string errorMessage = $"Game item not found for location: {location}\n{error}";
                     Logging.LogError(errorMessage);
                     continue;
                 }
@@ -453,7 +383,7 @@ public class ArchipelagoClient
                 ModRoom room = ModRoomManager.GetRoomByName(roomName);
                 if (room == null)
                 {
-                    Logging.LogError($"Room not found for location: {location} with ID {locationid}");
+                    Logging.LogError($"Room not found for location: {location}");
                     continue;
                 }
                 room.IsUnlocked = true;
@@ -468,7 +398,7 @@ public class ArchipelagoClient
                 }
                 catch (Exception error)
                 {
-                    string errorMessage = $"Upgrade Disk not found for location: {location} with ID {locationid}\n{error}";
+                    string errorMessage = $"Upgrade Disk not found for location: {location}\n{error}";
                     Logging.LogError(errorMessage);
                     continue;
                 }
@@ -476,142 +406,35 @@ public class ArchipelagoClient
         }
         foreach (ItemInfo item in session.Items.AllItemsReceived)
         {
-            if (ModRoomManager.GetRoomByName(item.ItemName) == null)
+            if (ModRoomManager.GetRoomByName(item.ItemName) != null)
             {
-                ArchipelagoItemManager.OnItemCheckReceived(item);
+                continue;
             }
+            bool giveItem = !HasItemAlreadyBeenReceived(item);
+            ArchipelagoItemManager.OnItemCheckReceived(item, giveItem);
         }
-        
-        
+
+
         // Handle all the items that are not preserved by the game.
         StateRebuilt = true;
     }
+
+    private static bool HasItemAlreadyBeenReceived(ItemInfo item)
+    {
+        return ServerData.ReceivedItems.Contains(item.ItemName);
+    }
+
     /// <summary>
     ///     Attempts to rebuild the checked location list based on local and server locations.
     /// </summary>
     private void RebuildCheckedLocations()
     {
-        // Make copies of the lists for editing purposes.
-        List<long> serverLocations = [.. session.Locations.AllLocationsChecked];
-        List<long> localLocations = [.. ServerData.CheckedLocations];
-        bool found = false;
-        int i = 0;
-
-        // Check each server location.
-        foreach (long location in serverLocations) {
-            found = false;
-            i = 0;
-            // See if the location has been found locally
-            while (i < localLocations.Count && !found) {
-                if (localLocations[i] == location) { 
-                    found = true;
-                }
-                i++;
-            }
-            if (!found) {
-                // If the server has locations checked that the local game didn't send while disconnected, add them to the checked locationlist.
-                ServerData.CheckedLocations.Add(location);
-            }
-            if (found && i < localLocations.Count) {
-                // Remove the location from the local list.
-                localLocations.RemoveAt(i); 
-            }
-
-        }
-        // Any remaining local locations will not have been sent to the server, so send them to the server.
-        if (localLocations.Count > 0) {
-
-            // If the scene has been loaded and the client is connected, send the locations
-            if (ModInstance.SceneLoaded && ModInstance.HasInitializedRooms && ArchipelagoClient.Authenticated)
-            {
-                // Update the session with any local locations that weren't yet sent due to a disconnection.
-                session.Locations.CompleteLocationChecksAsync(localLocations.ToArray());
-            }
-            // Otherwise add it to the Queue to be sent later.
-            else {
-                ModInstance.QueueManager.AddLocationsToQueue(localLocations);
-            }
+        if (ArchipelagoClient.Authenticated)
+        {
+            // Update the session with any local locations that weren't yet sent due to a disconnection.
+            LocationManager.CompleteOfflineLocations();
         }
     }
-
-    /// <summary>
-    ///     Populates the dictionaries used for looking up location information.  
-    /// </summary>
-    /// <param name="locationIds">A series of known location ids.</param>
-    /// <param name="hint">Whether the location lookups should also be hinted.</param>
-    private void CreateLocationDicts(long[] locationIds, bool hint = false)
-    {
-        long[] serverLocations = [.. locationIds];
-        for (int i = 0; i < serverLocations.Length; i++)
-        {
-            long location = serverLocations[i];
-            string locationName = "";
-            // Only add new data if the old one is not good.
-            if (!ServerData.LocationDict.ContainsKey(location))
-            {
-                locationName = session.Locations.GetLocationNameFromId(location);
-                ServerData.LocationDict[location] = locationName;
-            }
-            else {
-                locationName = ServerData.LocationDict[location];
-            }
-            // Initialize the Max number of Trunks for each room with trunk Objects
-            if (locationName.StartsWith("Locked Trunk - ") && !hint)
-            {
-                string[] nameparts = locationName.Split(" - ");
-                if (nameparts.Length == 3) {
-                    string roomName = nameparts[1].ToUpper();
-                    int count = int.Parse(nameparts[2]);
-                    if (ModInstance.TrunkManager.MaxTrunkCounts.ContainsKey(roomName))
-                    {
-                        if (ModInstance.TrunkManager.MaxTrunkCounts[roomName] < count)
-                        {
-                            Logging.Log($"Setting Max Trunk Count for {roomName} to {count}", "Trunks");
-                            ModInstance.TrunkManager.MaxTrunkCounts[roomName] = count;
-                        }
-                    }
-                    else {
-                        Logging.Log($"Adding Max Trunk Count for {roomName} to {count}", "Trunks");
-                        ModInstance.TrunkManager.MaxTrunkCounts[roomName] = count;
-                        if (!ModInstance.TrunkManager.TrunkCounts.ContainsKey(roomName)) {
-                            ModInstance.TrunkManager.TrunkCounts[roomName] = 0;
-                        }
-                    }
-                }
-            }
-            
-        }
-        State.UpdateTrunkCounts();
-        Task<Dictionary<long, ScoutedItemInfo>> scoutTask = null;
-
-        if (hint)
-        {
-            scoutTask = session.Locations
-                .ScoutLocationsAsync(hint, serverLocations);
-        }
-        else
-        {
-            //Asynchronously gather the data for all items stored in all the active locations, then wait for a response.
-            scoutTask = session.Locations
-                    .ScoutLocationsAsync(hint, [.. ServerData.LocationDict.Keys]);
-        }
-        scoutTask.Wait();
-        Dictionary<long, ScoutedItemInfo> scoutResult = scoutTask.Result;
-        foreach (KeyValuePair<long, ScoutedItemInfo> scout in scoutResult)
-        {
-            long locationId = scout.Key;
-            long itemId = scout.Value.ItemId;
-            string itemName = scout.Value.ItemName ?? $"?Item {itemId}";
-            ServerData.ItemDict[itemId] = itemName;
-            ServerData.LocationItemMap[locationId] = scout.Value;
-        }
-    }
-
-    /// <summary>
-    ///     Scouts a series of locations and hints them.
-    /// </summary>
-    /// <param name="locationIds"></param>
-    public void ScoutLocationHint(long[] locationIds) => CreateLocationDicts(locationIds, true);
 
     /// <summary>
     ///     Something went wrong, or we need to properly disconnect from the server. cleanup and re null our session
@@ -676,46 +499,9 @@ public class ArchipelagoClient
     ///     Whenever a local location(s) are checked remotely (like via a server command)
     /// </summary>
     /// <param name="newCheckedLocations">the ids of the locations that were checked.</param>
-    private void OnRemoteLocationChecked(ReadOnlyCollection<long> newCheckedLocations) { 
+    private void OnRemoteLocationChecked(ReadOnlyCollection<long> newCheckedLocations) 
+    { 
         //TODO: Add code for normalizing the gamestate for those location unlocks.
-    }
-    /// <summary>
-    ///     Sends to the server that the location has been checked.
-    /// </summary>
-    /// <param name="locationName">the name of the location to complete</param>
-    public void CheckLocation(string locationName) {
-        long locationid = GetLocationFromName(locationName);
-        if (locationid > 0)
-        {
-            CheckLocation(locationid);
-            return;
-        }
-        // Shelter backwards Compatibility Fix.
-        else if (locationName == "First Draft - Bomb Shelter") {
-            locationid = GetLocationFromName("First Draft - Shelter");
-            if (locationid > 0)
-            {
-                CheckLocation(locationid);
-                return;
-            }
-        }
-        Logging.Log($"Location '{locationName}' not found in Archipelago data. Unable to send location check.", "Locations");
-    }
-    /// <summary>
-    ///     Sends to the server that the location has been checked.
-    /// </summary>
-    /// <param name="locationid">the id of the location to complete</param>
-    public void CheckLocation(long locationid)
-    {
-        if (!ServerData.CheckedLocations.Contains(locationid))
-        {
-            session.Locations.CompleteLocationChecks([locationid]);
-            ServerData.CheckedLocations.Add(locationid);
-            State.UpdateLocations(ServerData.CheckedLocations);
-        }
-        else if (locationid > 1) {
-            Logging.Log($"Unable to send location for {ServerData.LocationDict[locationid]}. Location has already been sent or is not being used for this seed.", "Locations");
-        }
     }
 
     /// <summary>
@@ -732,7 +518,6 @@ public class ArchipelagoClient
 /// </summary>
 public class ArchipelagoQueueManager {
     private ItemQueue _ReceivedItemQueue = new("Received Item Queue");
-    private LocationQueue _LocationQueue = new("Location Queue");
     private UpgradeDiskUsedQueue _UpgradeUsedQueue = new("Upgrade Disk Used Queue");
 
     /// <summary>
@@ -766,13 +551,6 @@ public class ArchipelagoQueueManager {
     public bool AddUpgradeUsedToQueue(int value) {
         return _UpgradeUsedQueue.Enqueue(value);
     }
-    /// <summary>
-    ///     Replaces the location queue with the provided List.
-    /// </summary>
-    /// <param name="queueList">The List with which to replace the queue.</param>
-    public void SetLocationQueue(List<string> queueList) {
-       _LocationQueue.SetQueueList(queueList);
-    }
 
     /// <summary>
     ///     Returns the Item Queue as a list.
@@ -780,52 +558,6 @@ public class ArchipelagoQueueManager {
     /// <returns>The List of items in the queue.</returns>
     public List<ItemInfo> GetItemQueue() {
         return _ReceivedItemQueue.GetItemQueue();
-    }
-    /// <summary>
-    ///     Returns the location Queue as a list.
-    /// </summary>
-    /// <returns>The list of locations in the queue.</returns>
-    public List<string> GetLocationQueue()
-    {
-        return _LocationQueue.GetLocationQueue();
-    }
-    /// <summary>
-    ///     Adds multiple locations to the Location Queue.
-    /// </summary>
-    /// <param name="locations"></param>
-    public void AddLocationsToQueue(List<long> locations) {
-        List<string> locationNames = new List<string>();
-        foreach (int location in locations) {
-            try
-            {
-                string locationName = ArchipelagoClient.ServerData.LocationDict[location];
-                locationNames.Add(locationName);
-            }
-            catch {
-                Logging.LogWarning($"Error Loading location {location}");
-            }
-        }
-        _LocationQueue.Enqueue(locationNames.ToArray());
-    }
-
-    /// <summary>
-    ///     Releases all the currently queued locations.
-    /// </summary>
-    public void ReleaseAllQueuedLocations() {
-        if (_LocationQueue.Count > 0) {
-            for (int i = 0; i < _LocationQueue.Count; i++)
-            {
-                string item = _LocationQueue.Dequeue();
-                if (!SendLocationCheck())
-                {
-                    _LocationQueue.Enqueue(item);
-                    Logging.LogWarning($"Unable to Dequeue Location: {item}");
-                }
-                else {
-                    Plugin.ArchipelagoClient.CheckLocation(item);
-                }
-            }
-        }
     }
 
     /// <summary>
@@ -927,17 +659,6 @@ public class ArchipelagoQueueManager {
     }
 
     /// <summary>
-    ///     Dequeues the next location in the Queue.
-    /// </summary>
-    public void DequeueLocation() {
-        if (_LocationQueue.Count > 0)
-        {
-            string location = _LocationQueue.Dequeue();
-            Plugin.ArchipelagoClient.CheckLocation(location);
-        }
-    }
-
-    /// <summary>
     ///     Dequeues the next upgrade disk use in the queue.
     /// </summary>
     public void DequeueUsedUpgrade() {
@@ -949,14 +670,6 @@ public class ArchipelagoQueueManager {
                 
             }
         }
-    }
-
-    /// <summary>
-    ///     Adds a location to the queue.
-    /// </summary>
-    /// <param name="name">The name of the location to Dequeue.</param>
-    public void AddLocationToQueue(string name) { 
-        _LocationQueue.Enqueue(name);
     }
 
     /// <summary>
@@ -1003,13 +716,6 @@ public class ArchipelagoQueueManager {
     public void ReceiveLocalItem(ItemInfo item, bool ignoreState = false) {
         ArchipelagoItemManager.OnItemCheckReceived(item);
         //This may need to be moved to a better place once the item code is better implemented.
-    }
-    /// <summary>
-    ///     Checks if a location check can be sent.
-    /// </summary>
-    /// <returns>True if a location can be sent, false if it cannot.</returns>
-    private bool SendLocationCheck() {
-        return ModInstance.SceneLoaded && ModInstance.HasInitializedRooms && ArchipelagoClient.Authenticated;
     }
 }
 
@@ -1101,74 +807,6 @@ public class ItemQueue(string name) {
     {
         return _Queue;
     }
-}
-
-/// <summary>
-///      A class for treating an item list like a Queue.
-/// </summary>
-/// <param name="name">The name of the location Queue.</param>
-public class LocationQueue(string name) {
-    private readonly string _Name = name;
-    public string Name
-    {
-        get { return _Name; }
-    }
-    private List<string> _Queue = new List<string>();
-    public int Count
-    {
-        get { return _Queue.Count; }
-    }
-    /// <summary>
-    ///     Adds a location to the queue.
-    /// </summary>
-    /// <param name="location">The location to add to the queue.</param>
-    public void Enqueue(string location)
-    {
-        _Queue.Add(location);
-    }
-    /// <summary>
-    ///     Adds multiple locations to the queue.
-    /// </summary>
-    /// <param name="locations">The collection of locations to add to the queue.</param>
-    public void Enqueue(string[] locations)
-    {
-        _Queue.AddRange(locations);
-    }
-
-    /// <summary>
-    ///     Dequeues the next location from the queue.
-    /// </summary>
-    /// <returns>The Dequeued location.</returns>
-    public string Dequeue()
-    {
-        if (_Queue.Count == 0)
-        {
-            Logging.LogWarning("No Locations in Queue, cannot Dequeue");
-            return null;
-        }
-        string temp = _Queue[0];
-        _Queue.RemoveAt(0);
-        return temp;
-    }
-
-    /// <summary>
-    ///     Replaces the queue with the given list.
-    /// </summary>
-    /// <param name="queueList">The list to replace the queue with.</param>
-    public void SetQueueList(List<string> queueList)
-    {
-        _Queue = queueList;
-    }
-
-    /// <summary>
-    ///     Returns the LocationQueue as a list.
-    /// </summary>
-    /// <returns>The LocationQueue as a list.</returns>
-    public List<string> GetLocationQueue()
-    {
-        return _Queue;
-    }
-
 }
 
 /// <summary>
