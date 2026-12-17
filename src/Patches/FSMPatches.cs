@@ -1029,3 +1029,4 @@ namespace BluePrinceArchipelago.Patches
         }
     }
 }
+
