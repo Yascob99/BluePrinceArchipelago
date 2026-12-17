@@ -14,6 +14,7 @@ using Il2CppHutongGames.PlayMaker.Actions;
 using Il2CppInterop.Runtime;
 using System.Collections.Generic;
 using BluePrinceArchipelago.Rooms;
+using System;
 
 
 namespace BluePrinceArchipelago.FsmMethods
@@ -152,6 +153,14 @@ namespace BluePrinceArchipelago.FsmMethods
             method.OnRegister();
             return method;
         }
+
+        public static CallMethod DeferInvocation(Action onCallMethod, string methodName)
+        {
+            RegisteredCustomFsmMethod customMethodDeferedInvocation = new DeferInvocation(onCallMethod, methodName);
+            RegisterCustomFsmMethod(methodName, customMethodDeferedInvocation);
+            return GetCallMethod(methodName);
+        }
+
         public static CallMethod GetCallMethod(string methodname)
         {
             if (RegisteredCustomFsmMethods.ContainsKey(methodname))
