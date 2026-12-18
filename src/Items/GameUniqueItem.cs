@@ -190,36 +190,6 @@ namespace BluePrinceArchipelago.Items
                 $"Icon is null: {icon == null}.");
         }
 
-        public void RegisterModel(GameObject gameInstance)
-        {
-            _gameModelInstancesWithSwirly.Add(gameInstance);
-        }
-
-        public void DeleteAllSwirlies()
-        {
-            foreach (GameObject gameInstance in _gameModelInstancesWithSwirly)
-            {
-                if (gameInstance == null)
-                {
-                    Logging.LogError($"Game instance is null for {_name}", "ITEM");
-                    continue;
-                }
-                GameObject swirlyEffect = gameInstance.GetChild("AP Swirlie");
-                if (swirlyEffect == null)
-                {
-                    Logging.LogError($"Swirly effect not found for item {_name} and object {gameInstance.name}", "ITEM");
-                    continue;
-                }
-                GameObject.Destroy(swirlyEffect);
-            }
-            _gameModelInstancesWithSwirly.Clear();
-        }
-
-        public void EndOfDay()
-        {
-            DeleteAllSwirlies();
-        }
-
         public void StartOfDay()
         {
             RemoveFromSpawnPoolIfFoundButNotUnlocked();
@@ -576,54 +546,6 @@ namespace BluePrinceArchipelago.Items
         }
 
         /// <summary>
-        /// Add the swirly effect on an item and replace its pickup notification with the AP item collected.
-        /// </summary>
-        /// <param name="gameInstance">In-game object to add the swirly effect on.</param>
-        public void AddSwirly(GameObject gameInstance)
-        {
-            if (gameInstance == null)
-            {
-                Logging.LogWarning($"Error finding game object for {_name}.");
-                return;
-            }
-            string prefabName = ITEM.GetPrefabName(_name);
-            GameObject prefab = ModInstance.Prefabs.GetChild(prefabName);
-            if (prefab == null)
-            {
-                Logging.LogWarning($"Unable to find prefab for {_name}. Item is either unimplemented or not present in the assets.");
-                return;
-            }
-            //If the Model is not currently already replaced.
-            if (gameInstance.transform.FindChild("AP Swirlie") != null)
-            {
-                // Make sure the notification is changed for persistent items.
-                if (!_isPersistent)
-                {
-                    Logging.LogWarning($"{_name} has already Been Replaced with an AP Item:");
-                    return;
-                }
-                ReplaceAPItemNotifications(gameInstance);
-                return;
-            }
-            //Instantiate a copy of the game object at the location of the spawn pool game object.
-            GameObject APGO = GameObject.Instantiate(prefab, gameInstance.transform.position, gameInstance.transform.rotation);
-            // Get the APswirly Component of the prefab
-            GameObject APswirly = APGO?.transform?.GetChild(0)?.gameObject;
-            if (APswirly == null)
-            {
-                Logging.LogWarning($"Unable to find APSwirly for {_name}.");
-                GameObject.Destroy(APGO);
-                return;
-            }
-            // Reparent the the AP Swirly to the Archipelago Mod GameObject.
-            APswirly.transform.parent = gameInstance.transform;
-            APswirly.layer = 10;
-            RegisterModel(gameInstance);
-            ReplaceAPItemNotifications(gameInstance);
-            GameObject.Destroy(APGO);
-        }
-
-        /// <summary>
         ///     Looks to see if the notification is for a similarly named item.
         /// </summary>
         /// <param name="itemName">Item name.</param>
@@ -727,7 +649,7 @@ namespace BluePrinceArchipelago.Items
             }
             _found = true;
             RemoveUniqueItemAPSwirly();
-            DeleteAllSwirlies();
+            RemoveAllSwirlies();
             SendLocation();
         }
 

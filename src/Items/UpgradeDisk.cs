@@ -215,33 +215,6 @@ namespace BluePrinceArchipelago.Items
             }
         }
 
-        public void AddSwirlyEffect(GameObject prefab)
-        {
-            int id = _index + 1;
-            GameObject spawnObj;
-            // Get the APswirly Component of the Prefab and reparent it to the spawn prefab.
-            if (id < 10)
-            {
-                spawnObj = GameObject.Find($"__SYSTEM/Pickup Spawn Pools/UPGRADE DISK(Clone)00{id}")?.gameObject;
-            }
-            else
-            {
-                spawnObj = GameObject.Find($"__SYSTEM/Pickup Spawn Pools/UPGRADE DISK(Clone)0{id}")?.gameObject;
-            }
-            if (spawnObj == null)
-            {
-                return;
-            }
-            GameObject APGO = GameObject.Instantiate(prefab, spawnObj.transform.position, spawnObj.transform.rotation);
-            // Get the APswirly Component of the prefab
-            GameObject APswirly = APGO?.transform?.GetChild(0)?.gameObject;
-            if (APswirly != null)
-            {
-                APswirly.transform.parent = spawnObj.transform.GetChild(0);
-                GameObject.Destroy(APGO);
-            }
-        }
-
         public void ReplaceUpgradeDiskNotifications()
         {
             // Skips Trading Post Trade Disk, which has no normal pickup location.

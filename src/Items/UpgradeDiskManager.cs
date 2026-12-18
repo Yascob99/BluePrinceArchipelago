@@ -110,15 +110,30 @@ namespace BluePrinceArchipelago.Items
             {
                 return;
             }
-            AddUpgradeDiskSwirlies(prefab);
+            AddUpgradeDiskSwirlies();
             ReplaceUpgradeDisksNotifications();
         }
 
-        private static void AddUpgradeDiskSwirlies(GameObject prefab)
+        private static void AddUpgradeDiskSwirlies()
         {
             foreach (UpgradeDisk disk in _upgradeDisks.Values)
             {
-                disk.AddSwirlyEffect(prefab);
+                int id = disk.Id;
+                GameObject gameInstance;
+                // Get the APswirly Component of the Prefab and reparent it to the spawn prefab.
+                if (id < 10)
+                {
+                    gameInstance = GameObject.Find($"__SYSTEM/Pickup Spawn Pools/UPGRADE DISK(Clone)00{id}")?.gameObject;
+                }
+                else
+                {
+                    gameInstance = GameObject.Find($"__SYSTEM/Pickup Spawn Pools/UPGRADE DISK(Clone)0{id}")?.gameObject;
+                }
+                if (gameInstance == null)
+                {
+                    return;
+                }
+                disk.AddSwirly(gameInstance);
             }
         }
 
