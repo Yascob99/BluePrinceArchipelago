@@ -1,4 +1,6 @@
 using BluePrinceArchipelago.Utils;
+using System.Reflection.Metadata;
+using System.Runtime.CompilerServices;
 namespace BluePrinceArchipelago
 {
     /// <summary>
@@ -106,6 +108,7 @@ namespace BluePrinceArchipelago
             public const string ELECTROMAGNET = "Powerd Electromagnet";
             public const string TORCH = "Self Lighting Torch";
             public const string MORNING_STAR = "Mornign Star";
+            public const string UPGRADE_DISK = "Floppy Disk";
         }
 
         /// <summary>
@@ -163,6 +166,10 @@ namespace BluePrinceArchipelago
         /// <returns>The model name.</returns>
         public static string GetItemModelInNotificationName(string name)
         {
+            if (IsUpgradeDisk(name))
+            {
+                return MODEL_IN_NOTIFICATION.UPGRADE_DISK;
+            }
             return name switch
             {
                 KEY_8 => MODEL_IN_NOTIFICATION.KEY_8,
@@ -209,6 +216,10 @@ namespace BluePrinceArchipelago
         /// </returns>
         public static string GetYouFoundNotificationName(string name)
         {
+            if (IsUpgradeDisk(name))
+            {
+                return "Upgrade Disk - " + name.Replace(UPGRADE_DISK, "").ToTitleCase();
+            }
             return name switch
             {
                 MAGNIFYING_GLASS => YOU_FOUND_NOTIFICATION_NAME.MAGNIFYING_GLASS,
@@ -230,7 +241,7 @@ namespace BluePrinceArchipelago
                 POWER_HAMMER => YOU_FOUND_NOTIFICATION_NAME.POWER_HAMMER,
                 JACK_HAMMER => YOU_FOUND_NOTIFICATION_NAME.JACK_HAMMER,
                 ELECTROMAGNET => YOU_FOUND_NOTIFICATION_NAME.ELECTROMAGNET,
-                KNIGHTS_SHIELD => YOU_FOUND_NOTIFICATION_NAME.KNIGHTS_SHIELD,          
+                KNIGHTS_SHIELD => YOU_FOUND_NOTIFICATION_NAME.KNIGHTS_SHIELD,
                 _ => name.ToTitleCase(),
             };
         }
@@ -253,6 +264,11 @@ namespace BluePrinceArchipelago
                 return PREFAB_NAME.ELECTROMAGNET;
             }
             return name;
+        }
+
+        private static bool IsUpgradeDisk(string name)
+        {
+            return name.StartsWith(UPGRADE_DISK);
         }
     }
 }
