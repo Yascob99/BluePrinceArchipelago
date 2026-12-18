@@ -69,6 +69,7 @@ namespace BluePrinceArchipelago
         public const string VAULT_KEY_370 = "VAULT KEY 370";
         public const string WATERING_CAN = "WATERING CAN";
 
+        public const string UPGRADE_DISK = "UPGRADE DISK";
         public const string UPGRADE_DISK_ARCHIVES = "UPGRADE DISK ARCHIVES";
 		public const string UPGRADE_DISK_TRADING_POST_DYNAMITE = "UPGRADE DISK TRADING POST DYNAMITE";
 		public const string UPGRADE_DISK_TOMB = "UPGRADE DISK TOMB";
@@ -243,6 +244,10 @@ namespace BluePrinceArchipelago
         /// </returns>
         public static string GetPrefabName(string name)
         {
+            if (name.StartsWith(UPGRADE_DISK))
+            {
+                return UPGRADE_DISK;
+            }
             if (name == ELECTROMAGNET)
             {
                 return PREFAB_NAME.ELECTROMAGNET;
