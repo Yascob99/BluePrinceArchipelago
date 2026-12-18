@@ -2,6 +2,37 @@ using UnityEngine;
 
 namespace BluePrinceArchipelago.Items
 {
+    public interface IGameItem
+    {
+        // TODO: Life cycle
+        public void OnSpawn();
+
+        public void OnFind();
+
+        public void OnTrade();
+
+        public void OnUsed();
+
+        public void StartOfDay();
+
+        public void EndOfDay();
+    }
+
+    public interface ISwirlable
+    {
+        public void AddSwirly(); //TODO: The name is terrible as it also adds pickup notifications.
+
+        public void RegisterGameModel();
+
+        public void RemoveAllSwirlies();
+    }
+
+    public interface INotifiable
+    {
+        public void ReplaceNotifications();
+    }
+
+
     public abstract class GameItem : IObtainable
     {
 		protected readonly string _name;
