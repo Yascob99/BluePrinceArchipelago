@@ -148,6 +148,7 @@ namespace BluePrinceArchipelago
             {
                 if (!AppliedHarmony) {
                     Plugin.Harmony.PatchAll(typeof(EventPatches));
+                    Plugin.Harmony.PatchAll(typeof(MoraJaiBoxControllerPatch));
                     //Apply event patches on the main menu to get some data that is not accessible later. 
                     Instance.StartCoroutine(Instance.LoadAllAssets());
                     AppliedHarmony = true;
