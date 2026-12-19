@@ -45,6 +45,7 @@ namespace BluePrinceArchipelago.Triggers
                 GameItemManager.GetInstance().ReloadGameObjects();
             }
 
+            ArchipelagoItemManager.OnDayStart();
             // Initialize the Star HUD so it can be properly updated when needed.
             GameObject.Find("__SYSTEM/HUD/Stars").SetActiveRecursively(true);
             if (ArchipelagoClient.Authenticated)
@@ -58,12 +59,11 @@ namespace BluePrinceArchipelago.Triggers
                         Logging.LogWarning("Rebuilding State");
                         Plugin.ArchipelagoClient.RebuildState();
                     }
-                    ModInstance.TrunkManager.Initialize();
+                    ModInstance.TrunkManager.InitializeFromSave();
                 }
 
                 // Release items that were queued while offline/before the run started
                 ModInstance.QueueManager.ReleaseAllQueuedItems();
-                ModInstance.QueueManager.ReleaseAllQueuedLocations();
 
                 //Reload the Picker Arrays, Resync the room pools with archipelago.
                 PickerManager.ReloadArrays();
@@ -86,10 +86,6 @@ namespace BluePrinceArchipelago.Triggers
                     FSMPatches.PickerOverrides();
                     FSMPatches.OuterDraftOverrides();
                 }
-                Unlocks.AttemptPrePatch(); //Apply patches to the FSMs
-                Unlocks.AppleOrchard.PreventDefault();
-                Unlocks.WestGatePath.PreventDefault();
-                Unlocks.SatelliteDish.PreventDefault();
                 GameItemManager.GetInstance().StartOfDay();
                 ModRoomManager.StartOfDay();
                 

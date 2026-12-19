@@ -216,28 +216,12 @@ namespace BluePrinceArchipelago.Items
 
                 //Import the template Text Prefab.  
                 GameObject textPrefab = ModInstance.Prefabs.GetChild("You Found Text Template");
-                long locationid = Plugin.ArchipelagoClient.GetLocationFromName($"First Pickup - {scoutname.ToTitleCase()}");
-                // Get the location ID of our first pickup.
-                if (scoutname == ITEM.CABINET_KEY_PATIO)
+                string locationName = ITEM.GetLocationName(_name);
+                ScoutedItemInfo scout = ArchipelagoClient.LocationManager.PeekLocationReward(locationName);
+                if (scout == null)
                 {
-                    locationid = Plugin.ArchipelagoClient.GetLocationFromName("First Pickup - File Cabinet Key - Patio");
-                }
-                else if (scoutname == ITEM.CABINET_KEY_LAUNDRY)
-                {
-                    locationid = Plugin.ArchipelagoClient.GetLocationFromName("First Pickup - File Cabinet Key - Laundry Room");
-                }
-                else if (scoutname == ITEM.CABINET_KEY_TUNNEL)
-                {
-                    locationid = Plugin.ArchipelagoClient.GetLocationFromName("First Pickup - File Cabinet Key - Tunnel Area Past Crates");
-                }
-                // Find the the details of the item that will be sent on pickup.
-                ScoutedItemInfo scout = null;
-                if (locationid != -1)
-                {
-                    if (ArchipelagoClient.ServerData.LocationItemMap.ContainsKey(locationid))
-                    {
-                        scout = ArchipelagoClient.ServerData.LocationItemMap[locationid];
-                    }
+                    Logging.LogWarning($"Item {_name} has no location or location has not been found: {locationName}");
+                    return;
                 }
                 // Get the variables for creating our custom pickup message.
                 string playerName = scout?.Player?.Name ?? "";

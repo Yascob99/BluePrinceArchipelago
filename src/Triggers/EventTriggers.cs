@@ -89,7 +89,7 @@ namespace BluePrinceArchipelago.Triggers
                     ModEventHandler.OnLowerFoundationElevator();
                     break;
                 case EventID.Basement_Puzzle_Solved:
-                    ModEventHandler.OnOtherLocation("Open Basement to Reservoir Door", "Solve Basement Puzzle");
+                    ModEventHandler.OnOpenReservoirDoor();
                     break;
                 case EventID.Basement_Door_Unlocked:
                     string currentRoom = GameObject.Find("__SYSTEM/HUD/Room Text")?.GetComponent<TextMeshPro>()?.text ?? "";
@@ -98,7 +98,7 @@ namespace BluePrinceArchipelago.Triggers
                     if (currentRoom == ROOM.THE_GROUNDS || currentRoom == ROOM.UNKNOWN) ModEventHandler.OnUnlockBasementDoor("Tunnel Area");
                     break;
                 case EventID.Garage_Opened:
-                    //TODO possibly handle Garage opening as a separate puzzle check so that gate can be unlocked with just west gate path sent
+                    ModEventHandler.OnOtherLocation("West Gate");
                     break;
                 case EventID.Gas_Orchard:
                     ModEventHandler.OnGasValveTurned("Orchard");
@@ -214,21 +214,7 @@ namespace BluePrinceArchipelago.Triggers
                 case EventID.Ornate_Compass_Purchased:
                     ModEventHandler.OnFirstFound(ArchipelagoItemManager.GetUniqueItem("ORNATE COMPASS"));
                     break;
-                case EventID.Orchard_Unlocked:
-                    PermanentUnlockTriggers.OnAppleOrchardUnlock();
-                    break;
-                case EventID.West_Path_Gate_Unlocked:
-                    PermanentUnlockTriggers.OnWestGatePathUnlock();
-                    break;
-                case EventID.Gemstone_Cavern_Unlocked:
-                    PermanentUnlockTriggers.OnGemstoneCavernsUnlock();
-                    break;
-                case EventID.Satellite_Raised:
-                    PermanentUnlockTriggers.OnSatelliteRaised();
-                    break;
-                case EventID.Blackbridge_Powered:
-                    PermanentUnlockTriggers.OnBlackBridgeGrottoUnlock();
-                    break;
+
                 case EventID.Alzara_1:
                     ModEventHandler.OnOtherLocation("Alzara Fortune 1");
                     break;
@@ -280,7 +266,7 @@ namespace BluePrinceArchipelago.Triggers
         /// <summary>
         ///     Triggers when the Sundial is Scorched.
         /// </summary>
-        public static void OnSundailScorched() {
+        public static void OnSundialScorched() {
             ModInstance.ModEventHandler.OnOtherLocation("Scorch Sundial");
         }
 

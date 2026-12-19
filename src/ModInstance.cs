@@ -160,7 +160,6 @@ namespace BluePrinceArchipelago
             {
                 SceneLoaded = true;
                 RanStartOfDay = false;
-                Unlocks.HasPrepatched = false;
                 LoadCount++;
                 if (LoadCount > 1)
                 {
@@ -246,7 +245,6 @@ namespace BluePrinceArchipelago
             {
                 QueueManager.DequeueUsedUpgrade();
                 QueueManager.DequeueItem();
-                QueueManager.DequeueLocation();
             }
         }
 

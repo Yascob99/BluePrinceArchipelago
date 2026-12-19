@@ -361,22 +361,7 @@ namespace BluePrinceArchipelago.Items
 
         private void SendLocation()
         {
-            if (_name == ITEM.CABINET_KEY_PATIO)
-            {
-                ModInstance.QueueManager.AddLocationToQueue("First Pickup - File Cabinet Key - Patio");
-            }
-            else if (_name == ITEM.CABINET_KEY_LAUNDRY)
-            {
-                ModInstance.QueueManager.AddLocationToQueue("First Pickup - File Cabinet Key - Laundry Room");
-            }
-            else if (_name == ITEM.CABINET_KEY_TUNNEL)
-            {
-                ModInstance.QueueManager.AddLocationToQueue("First Pickup - File Cabinet Key - Tunnel Area Past Crates");
-            }
-            else
-            {
-                ModInstance.QueueManager.AddLocationToQueue($"First Pickup - {_name.ToTitleCase()}");
-            }
+            ArchipelagoClient.LocationManager.CheckLocation(ITEM.GetLocationName(_name));
         }
 
         public override void OnFind()
