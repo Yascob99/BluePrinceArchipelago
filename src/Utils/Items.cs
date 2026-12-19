@@ -220,7 +220,7 @@ namespace BluePrinceArchipelago
         {
             if (IsUpgradeDisk(name))
             {
-                return "Upgrade Disk - " + name.Replace(UPGRADE_DISK + " ", "").ToTitleCase();
+                return "Upgrade Disk - " + RemvoveUpgradeDiskPrefix(name).ToTitleCase();
             }
             return name switch
             {
@@ -273,8 +273,17 @@ namespace BluePrinceArchipelago
             return name.StartsWith(UPGRADE_DISK);
         }
 
+        private static string RemvoveUpgradeDiskPrefix(string name)
+        {
+            return name.Replace(UPGRADE_DISK + " ", "");
+        }
+
         public static string GetLocationName(string name)
         {
+            if (IsUpgradeDisk(name))
+            {
+                return "Upgrade Disk - " + GetItemNameInLocation(name);
+            }
             return "First Pickup - " + GetItemNameInLocation(name);
         }
 
@@ -287,6 +296,10 @@ namespace BluePrinceArchipelago
             if (name.Contains("VAULT KEY"))
             {
                 return name.ToTitleCase();
+            }
+            if (IsUpgradeDisk(name))
+            {
+                return RemvoveUpgradeDiskPrefix(name).Replace("LADYSHIPS", "LADYSHIP\'s").Replace("AND ", "& ").Replace("FOUNDATION", "THE FOUNDATION").ToTitleCase();
             }
             if (name == CABINET_KEY_PATIO)
             {
