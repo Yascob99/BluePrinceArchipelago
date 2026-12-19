@@ -290,6 +290,8 @@ namespace BluePrinceArchipelago.Patches
                 return;
             }
 
+            Logging.LogWarning($"vanilla MoraJai code: {__instance.colorCode}", nameof(MoraJaiBoxControllerPatch));
+
             string path = __instance.gameObject.GetPath();
 
             if (Archipelago.ArchipelagoOptions.MoraJaiBoxColorCodes.Any(kvp => path.Contains(kvp.Key, StringComparison.InvariantCultureIgnoreCase)))
