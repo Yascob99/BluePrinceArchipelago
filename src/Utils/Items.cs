@@ -218,7 +218,7 @@ namespace BluePrinceArchipelago
         {
             if (IsUpgradeDisk(name))
             {
-                return "Upgrade Disk - " + name.Replace(UPGRADE_DISK, "").ToTitleCase();
+                return "Upgrade Disk - " + name.Replace(UPGRADE_DISK + " ", "").ToTitleCase();
             }
             return name switch
             {
