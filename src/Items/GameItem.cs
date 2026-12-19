@@ -14,26 +14,17 @@ namespace BluePrinceArchipelago.Items
 {
     public interface IGameItem : IObtainable, ISwirlable, INotifiable
     {
-        // TODO: Life cycle
-        /*
-        public void OnSpawn();
-
+        public void OnSpawn(GameObject spawnedObject);
         public void OnFind();
-
         public void OnTrade();
-
         public void OnUsed();
-
         public void StartOfDay();
-
         public void EndOfDay();
-        */
     }
 
     public interface ISwirlable
     {
         public void AddSwirly(GameObject gameInstance);
-
         public void RemoveAllSwirlies();
     }
 
@@ -214,21 +205,6 @@ namespace BluePrinceArchipelago.Items
                     Logging.LogWarning($"Unable to find the item model for {_name.ToTitleCase()}");
                     continue;
                 }
-
-
-                // Make a clone of the original gameObject parented under the ModObject for easy editing/retreival later.
-                /*
-                GameObject clone = GameObject.Instantiate(child.gameObject, Plugin.ModObject.transform);
-                clone.SetActive(false); //Make sure the clone is not visible.
-                if (youName == "Cabinet Key 5")
-                {
-                    clone.name = _name.ToTitleCase();
-                }
-                else
-                {
-                    clone.name = child.name;//Make the name match the original so it can be replaced later.
-                }
-                */
 
                 //Instantiate a the AP Object at the original's position
                 GameObject APGO = GameObject.Instantiate(item, itemModel.position, itemModel.rotation, itemModel.parent);
@@ -440,5 +416,18 @@ namespace BluePrinceArchipelago.Items
             }
             return false;
         }
+
+        public abstract void OnSpawn(GameObject spawnedObject);
+        public abstract void OnFind();
+        public virtual void OnTrade() { }
+        public virtual void OnUsed() { }
+        public virtual void StartOfDay() { }
+        public void EndOfDay() 
+        {
+            _gameObjectInstancesWithSwirly.Clear();
+            EndOfDayHook();
+        }
+
+        protected virtual void EndOfDayHook() { }
     }
 }

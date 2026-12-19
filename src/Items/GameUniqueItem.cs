@@ -190,7 +190,7 @@ namespace BluePrinceArchipelago.Items
                 $"Icon is null: {icon == null}.");
         }
 
-        public void StartOfDay()
+        public override void StartOfDay()
         {
             RemoveFromSpawnPoolIfFoundButNotUnlocked();
             OverrideShopAndDigActions();
@@ -310,11 +310,6 @@ namespace BluePrinceArchipelago.Items
             }
         }
 
-
-        
-
-
-
         /// <summary>
         ///     Removes the AP Swirlies from Unique items, for use when the swirlies need to be removed mid-day.
         /// </summary>
@@ -384,7 +379,7 @@ namespace BluePrinceArchipelago.Items
             }
         }
 
-        public void OnFirstFind()
+        public override void OnFind()
         {
             if (_found)
             {
@@ -397,7 +392,7 @@ namespace BluePrinceArchipelago.Items
             SendLocation();
         }
 
-        public void OnSpawn(GameObject spawnedObj)
+        public override void OnSpawn(GameObject spawnedObj)
         {
             Logging.Log($"Item Spawned: {_name}.", "Items");
             // If the item is not already in the inventory

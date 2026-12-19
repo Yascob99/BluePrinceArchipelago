@@ -57,7 +57,7 @@ namespace BluePrinceArchipelago.Items
         /// <summary>
         ///     Handles adding unlocked upgrade disks to the the players inventory until they are used.
         /// </summary>
-        public void StartOfDay()
+        public override void StartOfDay()
         {
             // Skip this Start of Day if it's a reconnect from crash or quit.
             if (!ArchipelagoOptions.UpgradeDiskSanity)
@@ -114,7 +114,7 @@ namespace BluePrinceArchipelago.Items
         /// <summary>
         ///     Handles setting the game state when an upgrade disk is used.
         /// </summary>
-        public void OnUsed()
+        public override void OnUsed()
         {
             int id = _index + 1;
             Logging.Log($"Upgrade With ID {id} used.", "UpgradeDisks");
@@ -141,7 +141,7 @@ namespace BluePrinceArchipelago.Items
         /// <summary>
         ///     Sends the location for the found upgrade disk.   
         /// </summary>
-        public void OnFind()
+        public override void OnFind()
         {
             Logging.LogWarning(_name);
             if (_found)
@@ -153,7 +153,7 @@ namespace BluePrinceArchipelago.Items
             UpgradeDiskVariableUsed();
         }
 
-        public void OnTrade()
+        public override void OnTrade()
         {
             if (!_upgradeDiskName.Contains("TRADING POST TRADE"))
             {
@@ -170,7 +170,7 @@ namespace BluePrinceArchipelago.Items
         ///     A sanity check for despawning Upgrade disks that shouldn't be spawned.
         /// </summary>
         /// <param name="spawnedObj">The spawned object.</param>
-        public void OnSpawn(GameObject spawnedObj)
+        public override void OnSpawn(GameObject spawnedObj)
         {
             if (spawnedObj == null)
             {
