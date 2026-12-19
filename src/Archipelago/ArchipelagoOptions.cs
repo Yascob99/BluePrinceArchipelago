@@ -133,6 +133,16 @@ public static class ArchipelagoOptions
     /// </summary>
     public static int MaxQueuedDeathlinks { get; private set; } = 0;
 
+    /// <summary>
+    /// The prices of each shop item
+    /// </summary>
+    public static Dictionary<string, int> ShopItemPrices { get; private set; } = [];
+
+    /// <summary>
+    /// Mora Jai box color codes
+    /// </summary>
+    public static Dictionary<string, string> MoraJaiBoxColorCodes { get; private set; } = [];
+
     // ============================================================
     // Methods
     // ============================================================
@@ -173,6 +183,8 @@ public static class ArchipelagoOptions
             //WorldVersion = slotData.WorldVersion;
             ExtraTrunkChance = slotData.ExtraTrunkChance;
             MaxQueuedDeathlinks = slotData.MaxQueuedDeathLinks;
+            ShopItemPrices = slotData.ShopItemPrices;
+            MoraJaiBoxColorCodes = slotData.MoraJaiBoxColorCodes;
             IsLoaded = true;
             LogOptions();
         }
@@ -219,6 +231,8 @@ public static class ArchipelagoOptions
             //WorldVersion = GetString(slotData, "world_version", "0.0.0");
             ExtraTrunkChance = GetInt(slotData, "extra_trunk_chance", 0);
             MaxQueuedDeathlinks = GetInt(slotData, "max_queued_deathlinks", 0);
+            ShopItemPrices = GetDictionary<string, int>(slotData, "shop_item_prices");
+            MoraJaiBoxColorCodes = GetDictionary<string, string>(slotData, "morajai_box_color_codes");
             IsLoaded = true;
             LogOptions();
         }
