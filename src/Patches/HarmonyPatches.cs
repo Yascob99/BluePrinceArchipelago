@@ -284,18 +284,13 @@ namespace BluePrinceArchipelago.Patches
         [HarmonyPrefix]
         public static void MoraJaiBoxControllerStartPrefix(MorajaiController __instance)
         {
-            // if (Archipelago.ArchipelagoOptions.MoraJaiBoxColorCodes == null)
-            // {
-            //     return;
-            // }
-
-            string path = __instance.gameObject.GetPath();
-
             if (Archipelago.ArchipelagoOptions.MoraJaiBoxColorCodes == null)
             {
-                Logging.LogWarning($"{path} vanilla MoraJai code: {__instance.colorCode}");
+                Logging.LogWarning($"vanilla MoraJai code: {__instance.colorCode}", nameof(MoraJaiBoxControllerPatch));
                 return;
             }
+
+            string path = __instance.gameObject.GetPath();
 
             if (Archipelago.ArchipelagoOptions.MoraJaiBoxColorCodes.Any(kvp => path.Contains(kvp.Key, StringComparison.InvariantCultureIgnoreCase)))
             {
