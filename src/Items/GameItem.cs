@@ -87,12 +87,7 @@ namespace BluePrinceArchipelago.Items
             }
         }
 
-        protected virtual void OnFindHook() {}
-
-        public void AddSwirly()
-        {
-            throw new System.NotImplementedException();
-        }
+        protected virtual void OnFindHook() { }
 
         private void RegisterSwirlyGameInstance(GameObject gameInstance)
         {
@@ -178,201 +173,258 @@ namespace BluePrinceArchipelago.Items
         /// <summary>
         ///     Replaces an AP Item's notification with the appropriate item data and the UI model with the AP model.
         /// </summary>
-        /// <param name="item">The GameObject of the item.</param>
-        public void ReplaceNotifications(GameObject item)
+        /// <param name="gameInstance">The GameObject of the item.</param>
+        public void ReplaceNotifications(GameObject gameInstance)
         {
-            List<Transform> FoundModels = [];
-            string scoutname = _name;
-            string youName = ITEM.GetYouFoundNotificationName(_name);
-            GameObject You___Text = GameObject.Find("UI OVERLAY CAM/You Found Text")?.gameObject;
-            if (You___Text == null)
+            bool foundModel = false;
+            string youName = GetYouFoundName();
+            GameObject youFoundText = GetYouFoundTextObject();
+            if (youFoundText == null)
             {
                 Logging.LogWarning($"Unable to find the 'You Found Text' GameObject.");
                 return;
             }
-            for (int t = 0; t < You___Text.transform.childCount; t++)
+
+            for (int t = 0; t < youFoundText.transform.childCount; t++)
             {
-                Transform child = You___Text.transform.GetChild(t);
+                Transform child = youFoundText.transform.GetChild(t);
                 // Tries to find all related You___Messages"
-                if (!child.gameObject.name.Contains(youName) || CheckSimilar(_name, child))
+                if (!IsCorrespondingYouFoundObject(youName, child))
                 {
                     continue;
                 }
-                FoundModels.Add(child);
-                Transform itemModel = child.FindRecursive(ITEM.GetItemModelInNotificationName(_name), true);
-                if (itemModel == null)
-                {
-                    Logging.LogWarning($"Unable to find the item model for {_name.ToTitleCase()}");
-                    continue;
-                }
+                foundModel = true;
 
-                //Instantiate a the AP Object at the original's position
-                GameObject APGO = GameObject.Instantiate(item, itemModel.position, itemModel.rotation, itemModel.parent);
-                APGO.transform.localScale = itemModel.localScale;
-                APGO.name = itemModel.name;
-                itemModel.gameObject.DestroyAllChildren();
-                APGO.MoveChildrenTo(itemModel.gameObject);
-                GameObject.Destroy(APGO);
-
-                //Import the template Text Prefab.  
-                GameObject textPrefab = ModInstance.Prefabs.GetChild("You Found Text Template");
-                string locationName = ITEM.GetLocationName(_name);
-                ScoutedItemInfo scout = ArchipelagoClient.LocationManager.PeekLocationReward(locationName);
-                if (scout == null)
+                bool itemModelFound = AddNotificationSwirly(gameInstance, child);
+                if (!itemModelFound)
                 {
-                    Logging.LogWarning($"Item {_name} has no location or location has not been found: {locationName}");
                     return;
                 }
-                // Get the variables for creating our custom pickup message.
+
+                ScoutedItemInfo scout = ScoutLocationReward();
+                if (scout == null)
+                {
+                    return;
+                }
+
                 string playerName = scout?.Player?.Name ?? "";
-                //Check if item is being used.
                 if (playerName == "")
                 {
                     Logging.LogError($"Scouted player name is empty for {_name}");
+                    return;
+                }
+
+                bool flowControl = ReplaceNotificationText(child, scout, playerName);
+                if (!flowControl)
+                {
+                    return;
+                }
+            }
+            if (!foundModel)
+            {
+                Logging.LogWarning($"Unable to find a 'You ___' notification for {_name}.");
+            }
+        }
+
+        private bool IsCorrespondingYouFoundObject(string youName, Transform child)
+        {
+            return child.gameObject.name.Contains(youName) && !CheckSimilar(_name, child);
+        }
+
+        private bool ReplaceNotificationText(Transform child, ScoutedItemInfo scout, string playerName)
+        {
+
+            string scoutItemName = scout?.ItemName ?? "";
+
+            //TODO add logic for the descriptions to be different based on item importance.
+            string description = "";
+            string[] itemWords = scoutItemName.Split(" ");
+            if (itemWords.Length < 4)
+            {
+                scoutItemName = string.Join("\n", itemWords);
+            }
+            else
+            {
+                scoutItemName = scoutItemName.Minragged();
+            }
+            int FirstLetterCount = 0;
+            int ItemNameCount = 0;
+            int DescriptionCount = 0;
+            // Update all the fonts and words to be correct
+            Transform textObjects = GetTextObjectsFromYouFoundTransform(child);
+            GameObject textPrefab = ImportTemplateTextPrefab();
+            GameObject textObject = GameObject.Instantiate(textPrefab, textObjects.position, textObjects.rotation);
+            //Get rid of the original Text.
+            Transform Prescription = textObject.transform.FindChild("Prescription");
+            Transform Description = textObject.transform.FindChild($"Description (2)");
+            List<GameObject> toDestroy = [];
+            for (int i = 0; i < textObjects.transform.childCount; i++)
+            {
+
+                Transform textChild = textObjects.gameObject.transform.GetChild(i);
+
+                if (!textChild.TryGetComponent<TextMeshPro>(out TextMeshPro text))
+                {
+                    toDestroy.Add(textChild.gameObject);
                     continue;
                 }
-                string scoutItemName = scout?.ItemName ?? "";
 
-                //TODO add logic for the descriptions to be different based on item importance.
-                string description = "";
-                string[] itemWords = scoutItemName.Split(" ");
-                if (itemWords.Length < 4)
+                // Add the name of the player who owns the item being spawned.
+                if (textChild.name.Contains("Prescription"))
                 {
-                    scoutItemName = string.Join("\n", itemWords);
-                }
-                else
-                {
-                    scoutItemName = scoutItemName.Minragged();
-                }
-                int FirstLetterCount = 0;
-                int ItemNameCount = 0;
-                int DescriptionCount = 0;
-                // Update all the fonts and words to be correct
-                Transform textObjects = GameObject.Find($"UI OVERLAY CAM/You Found Text/{child.name}/Text/GameObject")?.transform;
-                // Fix for an error in the Prism Key You Bought (and potentially others);
-                if (textObjects == null)
-                {
-                    textObjects = GameObject.Find($"UI OVERLAY CAM/You Found Text/{child.name}/GameObject")?.transform;
-                }
+                    textChild.name = "Prescription";
+                    textChild.SetLocalPositionAndRotation(Prescription.localPosition, Prescription.localRotation);
+                    textChild.transform.localScale = Prescription.transform.localScale;
 
-                GameObject textObject = GameObject.Instantiate(textPrefab, textObjects.position, textObjects.rotation);
-                //Get rid of the original Text.
-                Transform Prescription = textObject.transform.FindChild("Prescription");
-                Transform Description = textObject.transform.FindChild($"Description (2)");
-                List<GameObject> toDestroy = [];
-                for (int i = 0; i < textObjects.transform.childCount; i++)
-                {
-
-                    Transform textChild = textObjects.gameObject.transform.GetChild(i);
-
-                    if (!textChild.TryGetComponent<TextMeshPro>(out TextMeshPro text))
+                    // Handle names ending in s with proper apostrophe convention
+                    if (playerName.ToLower().EndsWith('s'))
                     {
-                        toDestroy.Add(textChild.gameObject);
-                        continue;
-                    }
-
-                    // Add the name of the player who owns the item being spawned.
-                    if (textChild.name.Contains("Prescription"))
-                    {
-                        textChild.name = "Prescription";
-                        textChild.SetLocalPositionAndRotation(Prescription.localPosition, Prescription.localRotation);
-                        textChild.transform.localScale = Prescription.transform.localScale;
-
-                        // Handle names ending in s with proper apostrophe convention
-                        if (playerName.ToLower().EndsWith('s'))
-                        {
-                            text.text = $"{playerName}'";
-                        }
-                        else
-                        {
-                            text.text = $"{playerName}'s";
-                        }
+                        text.text = $"{playerName}'";
                     }
                     else
                     {
+                        text.text = $"{playerName}'s";
+                    }
+                }
+                else
+                {
 
-                        // The first letter of each word in the item name is handled differently.
-                        if (textChild.name.StartsWith("First Letter"))
+                    // The first letter of each word in the item name is handled differently.
+                    if (textChild.name.StartsWith("First Letter"))
+                    {
+
+                        if (FirstLetterCount != 0)
                         {
-
-                            if (FirstLetterCount != 0)
-                            {
-                                toDestroy.Add(textChild.gameObject);
-                            }
-                            else
-                            {
-                                textChild.name = $"First Letter ({FirstLetterCount + 1})";
-                                Transform FirstLetter = textObject.transform.FindChild($"First Letter ({FirstLetterCount + 1})");
-                                textChild.SetLocalPositionAndRotation(FirstLetter.localPosition, FirstLetter.localRotation);
-                                textChild.transform.localScale = FirstLetter.localScale;
-                                text.text = scoutItemName.Substring(0, 1);
-                                FirstLetterCount++;
-                            }
-
+                            toDestroy.Add(textChild.gameObject);
                         }
-                        // The rest of the word in the item name.
-                        else if (textChild.name.StartsWith("Item Name"))
-                        {
-                            if (ItemNameCount != 0)
-                            {
-                                toDestroy.Add(textChild.gameObject);
-                            }
-                            else
-                            {
-
-                                Transform FirstItemName = textChild;
-                                textChild.name = $"Item Name ({ItemNameCount + 1})";
-
-                                Transform ItemName = textObject.transform.FindChild($"Item Name ({ItemNameCount + 1})");
-                                textChild.SetLocalPositionAndRotation(ItemName.localPosition, ItemName.localRotation);
-                                textChild.transform.localScale = ItemName.localScale;
-                                text.text = scoutItemName.ToUpper().Substring(1);
-                                text.horizontalAlignment = HorizontalAlignmentOptions.Left;
-                                ItemNameCount++;
-                            }
-
-                        }
-                        // Handle the item description.
-                        else if (textChild.name.StartsWith("Description"))
-                        {
-
-                            textChild.name = "Description";
-                            textChild.SetLocalPositionAndRotation(Description.transform.localPosition, Description.transform.localRotation);
-                            textChild.transform.localScale = Description.transform.localScale;
-                            if (DescriptionCount == 0)
-                            {
-                                text.text = description;
-                                text.horizontalAlignment = HorizontalAlignmentOptions.Right;
-                            }
-                            else
-                            {
-                                toDestroy.Add(textChild.gameObject);
-                            }
-                        }
-                        //Something else got mixed into the item prefab.
                         else
                         {
-                            Logging.Log($"An extra game object was found, removing object \"{textChild.name}\"");
-                            toDestroy.Add(textChild.gameObject);
+                            textChild.name = $"First Letter ({FirstLetterCount + 1})";
+                            Transform FirstLetter = textObject.transform.FindChild($"First Letter ({FirstLetterCount + 1})");
+                            textChild.SetLocalPositionAndRotation(FirstLetter.localPosition, FirstLetter.localRotation);
+                            textChild.transform.localScale = FirstLetter.localScale;
+                            text.text = scoutItemName.Substring(0, 1);
+                            FirstLetterCount++;
                         }
 
                     }
-                    
-                }
-                //Destroy all the game objects slated to be destroyed.
-                foreach (GameObject desObj in toDestroy)
-                {
-                    GameObject.Destroy(desObj);
-                }
-                GameObject.Destroy(textObject);
+                    // The rest of the word in the item name.
+                    else if (textChild.name.StartsWith("Item Name"))
+                    {
+                        if (ItemNameCount != 0)
+                        {
+                            toDestroy.Add(textChild.gameObject);
+                        }
+                        else
+                        {
+                            textChild.name = $"Item Name ({ItemNameCount + 1})";
 
+                            Transform ItemName = textObject.transform.FindChild($"Item Name ({ItemNameCount + 1})");
+                            textChild.SetLocalPositionAndRotation(ItemName.localPosition, ItemName.localRotation);
+                            textChild.transform.localScale = ItemName.localScale;
+                            text.text = scoutItemName.ToUpper().Substring(1);
+                            text.horizontalAlignment = HorizontalAlignmentOptions.Left;
+                            ItemNameCount++;
+                        }
+
+                    }
+                    // Handle the item description.
+                    else if (textChild.name.StartsWith("Description"))
+                    {
+
+                        textChild.name = "Description";
+                        textChild.SetLocalPositionAndRotation(Description.transform.localPosition, Description.transform.localRotation);
+                        textChild.transform.localScale = Description.transform.localScale;
+                        if (DescriptionCount == 0)
+                        {
+                            text.text = description;
+                            text.horizontalAlignment = HorizontalAlignmentOptions.Right;
+                        }
+                        else
+                        {
+                            toDestroy.Add(textChild.gameObject);
+                        }
+                    }
+                    //Something else got mixed into the item prefab.
+                    else
+                    {
+                        Logging.Log($"An extra game object was found, removing object \"{textChild.name}\"");
+                        toDestroy.Add(textChild.gameObject);
+                    }
+
+                }
 
             }
-            if (FoundModels.Count == 0)
-                {
-                    Logging.LogWarning($"Unable to find a 'You ___' notification for {_name}.");
-                }
-            
+            //Destroy all the game objects slated to be destroyed.
+            foreach (GameObject desObj in toDestroy)
+            {
+                GameObject.Destroy(desObj);
+            }
+            GameObject.Destroy(textObject);
+            return true;
+        }
+
+        private static Transform GetTextObjectsFromYouFoundTransform(Transform child)
+        {
+            Transform textObjects = GameObject.Find($"UI OVERLAY CAM/You Found Text/{child.name}/Text/GameObject")?.transform;
+            // Fix for an error in the Prism Key You Bought (and potentially others);
+            if (textObjects == null)
+            {
+                textObjects = GameObject.Find($"UI OVERLAY CAM/You Found Text/{child.name}/GameObject")?.transform;
+            }
+
+            return textObjects;
+        }
+
+        private static GameObject ImportTemplateTextPrefab()
+        {
+            return ModInstance.Prefabs.GetChild("You Found Text Template");
+        }
+
+        private ScoutedItemInfo ScoutLocationReward()
+        {
+            string locationName = ITEM.GetLocationName(_name);
+            ScoutedItemInfo scout = ArchipelagoClient.LocationManager.PeekLocationReward(locationName);
+            if (scout == null)
+            {
+                Logging.LogWarning($"Item {_name} has no location or location has not been found: {locationName}");
+            }
+            return scout;
+        }
+
+        private bool AddNotificationSwirly(GameObject gameInstance, Transform child)
+        {
+            Transform itemModel = GetItemModelFromYouFoundTransform(child);
+            if (itemModel == null)
+            {
+                Logging.LogError($"Unable to find the item model for {_name.ToTitleCase()}");
+                return false;
+            }
+
+            //TODO : Can be this be part of the same method to add swirly?
+            //Instantiate a the AP Object at the original's position
+            GameObject APGO = GameObject.Instantiate(gameInstance, itemModel.position, itemModel.rotation, itemModel.parent);
+            APGO.transform.localScale = itemModel.localScale;
+            APGO.name = itemModel.name;
+            itemModel.gameObject.DestroyAllChildren();
+            APGO.MoveChildrenTo(itemModel.gameObject);
+            GameObject.Destroy(APGO);
+            return true;
+        }
+
+        private Transform GetItemModelFromYouFoundTransform(Transform child)
+        {
+            return child.FindRecursive(ITEM.GetItemModelInNotificationName(_name), true);
+        }
+
+        private static GameObject GetYouFoundTextObject()
+        {
+            return GameObject.Find("UI OVERLAY CAM/You Found Text")?.gameObject;
+        }
+
+        private string GetYouFoundName()
+        {
+            return ITEM.GetYouFoundNotificationName(_name);
         }
 
         /// <summary>
