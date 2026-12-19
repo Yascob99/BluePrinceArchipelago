@@ -293,7 +293,7 @@ namespace BluePrinceArchipelago.Patches
 
             if (Archipelago.ArchipelagoOptions.MoraJaiBoxColorCodes == null)
             {
-                Logging.Log($"{path} vanilla MoraJai code: {__instance.colorCode}");
+                Logging.LogWarning($"{path} vanilla MoraJai code: {__instance.colorCode}");
                 return;
             }
 
