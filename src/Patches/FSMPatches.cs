@@ -3,20 +3,18 @@ using BluePrinceArchipelago.Items;
 using BluePrinceArchipelago.Rooms;
 using BluePrinceArchipelago.Utils;
 using BluePrinceArchipelago.Resources;
+using BluePrinceArchipelago.Archipelago;
+using UnityEngine;
 #if Bep
 using HutongGames.PlayMaker;
 using HutongGames.PlayMaker.Actions;
-using static HutongGames.PlayMaker.Actions.ConvertStringCase;
-
-using UnityEngine.UI;
-
 #endif
 #if ML
 using Il2Cpp;
 using Il2CppHutongGames.PlayMaker;
 using Il2CppHutongGames.PlayMaker.Actions;
 #endif
-using UnityEngine;
+
 
 namespace BluePrinceArchipelago.Patches
 {
@@ -27,8 +25,9 @@ namespace BluePrinceArchipelago.Patches
     {
 
         /// FSM Patches Naming Guidlines:
-        /// Override(s) - adjusting functionality for mod Purposes.
+        /// Override(s) - Adjusting functionality of an FSM for mod Purposes.
         /// Patch - BugFix for a vanilla bug.
+        /// Hooks - Adding a Hook that the mod wants to use as a trigger with minimal FSM changes.
         /// Skip - A handler for an optional adjustment that allows for skipping a vanilla mechanic or feature for speed/QoL purposes.
         /// Other - Case by Case basis, but usually just default to descriptive names.
 
@@ -644,7 +643,7 @@ namespace BluePrinceArchipelago.Patches
             }
         }
 
-        public static void StaticLocationOverrides()
+        public static void StaticLocationHooks()
         {   
             //Sundial Hooks:
             GameObject Step1 = GameObjectExtensions.FindInHierarchy("TERRAIN/EAST SECTOR/_APPLE ORCHARD/Back Orchard (cull)/BAKE LAYERS/Water - Just cast/STEP 1");
@@ -1041,7 +1040,32 @@ namespace BluePrinceArchipelago.Patches
         }
 
         public static void MorningOrConnectCommonMethods() 
-        { 
+        {
+            if (ArchipelagoOptions.UpgradeDiskSanity)
+            {
+                UpgradeDisksOverride(ModInstance.GlobalManager);
+            }
+            GameItemManager.GetInstance().StartOfDay();
+            GameItemManager.GetInstance().ReplaceItemsWithAP();
+            DraftOverride();
+            DarkRoomUIPatch();
+            StaticLocationHooks();
+            ZeroStepEndingHook();
+            AlzaraOverride();
+            TradingPostOverrides();
+            if (ArchipelagoOptions.RoomDraftSanity)
+            {
+                PickerOverrides();
+                OuterDraftOverrides();
+            }
+            if (!ModInstance.RanStartOfDay)
+            {
+                ArchipelagoItemManager.OnDayStart();
+            }
+            GameItemManager.GetInstance().StartOfDay();
+            ModRoomManager.StartOfDay();
+            BluePrinceArchipelago.Items.AlzaraTrap.Trigger();
+            Plugin.ArchipelagoClient.DeathLinkHandler.KillPlayer();
         }
     }
 }
