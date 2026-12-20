@@ -460,17 +460,11 @@ namespace BluePrinceArchipelago.Patches
             PlayMakerFSM TreasureTroveYesButton = GameObjectExtensions.FindInHierarchy("UI OVERLAY CAM/UI Documents/MINI MENUS/Treasure Trove Find - menu/2 Button Spread (2)/YES BUTTON").GetComponent<PlayMakerFSM>();
             FsmState TreasureTroveAddState = TreasureTroveYesButton.GetState("State 8");
             TreasureTroveAddState.DisableFirstActionOfType<SendEvent>();
-
-            // Attempt to remake the Tunnel Added Event from scratch.
-            CallMethod TunnelPickupEvent = TunnelYesButton.GetState("State 7").GetFirstActionOfType<CallMethod>();
-            FsmVar TunnelEvent = TunnelPickupEvent.parameters[0];
-            Il2CppSystem.Enum il2cppTreasureID = EnumExtensions.EnumToIl2Cpp<EventID>("Treasure_Trove_Floorplan_Found");
-            FsmVar[] parameters = [new FsmVar() { enumType = TunnelEvent.enumType, EnumType = TunnelEvent.EnumType, EnumValue = il2cppTreasureID, namedVar = new FsmEnum() { enumName = "EventID", EnumName = "EventID", enumType = TunnelEvent.enumType, EnumType = TunnelEvent.EnumType, intValue = 403, RawValue= il2cppTreasureID, value = il2cppTreasureID, Value = il2cppTreasureID} }, TunnelPickupEvent.parameters[1]];
-            CallMethod TreasureTrovePickup = new CallMethod()
-            {
-                behaviour = TunnelPickupEvent.behaviour,
-                parameters = parameters
-            };
+            //Deep copy the Tunnel CallMethod, Treasure Trove doesn't disappear on sending the event nor day to day
+            FsmState TunnelPickupEvent = new FsmState(TunnelYesButton.GetState("State 7"));
+            TunnelPickupEvent.LoadActions();
+            CallMethod TreasureTrovePickup = TunnelPickupEvent.GetFirstActionOfType<CallMethod>();
+            TreasureTrovePickup.parameters[0].SetValue(EnumExtensions.EnumToIl2Cpp<EventID>("Treasure_Trove_Floorplan_Found"));
             TreasureTroveYesButton.GetState("State 7").AddFirstAction(TreasureTrovePickup);
 
             //Mechanarium

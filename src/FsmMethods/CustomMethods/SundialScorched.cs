@@ -1,15 +1,4 @@
-﻿using BluePrinceArchipelago.Events;
-using BluePrinceArchipelago.Triggers;
-using BluePrinceArchipelago.Utils;
-#if Bep
-using HutongGames.PlayMaker;
-using HutongGames.PlayMaker.Actions;
-#endif
-#if ML
-using Il2Cpp;
-using Il2CppHutongGames.PlayMaker;
-using Il2CppHutongGames.PlayMaker.Actions;
-#endif
+﻿using BluePrinceArchipelago.Triggers;
 
 namespace BluePrinceArchipelago.FsmMethods.CustomMethods
 {
@@ -19,7 +8,7 @@ namespace BluePrinceArchipelago.FsmMethods.CustomMethods
 
         public override void OnCalled()
         {
-            EventTriggers.OnSundailScorched();
+            EventTriggers.OnSundialScorched();
         }
     }
 }

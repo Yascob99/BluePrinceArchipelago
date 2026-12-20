@@ -1,4 +1,6 @@
 using Archipelago.MultiClient.Net.Models;
+using BluePrinceArchipelago.Archipelago;
+using BluePrinceArchipelago.Rooms.RoomHandlers;
 using System.Collections.Generic;
 
 namespace BluePrinceArchipelago.Items
@@ -13,6 +15,7 @@ namespace BluePrinceArchipelago.Items
         private static readonly List<ArchipelagoUniqueItem> _uniqueItemList = [];
         private static readonly List<ArchipelagoItem> _junkItemList = [];
         private static readonly List<ArchipelagoItem> _trapList = [];
+        private static readonly List<PermanentUnlock> _permanentUnlockList = [];
         private static readonly Dictionary<string, ArchipelagoItem> _itemDict = []; //Item name is the key, the type of item is the value.
 
 
@@ -21,7 +24,7 @@ namespace BluePrinceArchipelago.Items
         ///     Adds a Unique item to the Unique item list if it's not already tracked.
         /// </summary>
         /// <param name="itemToAdd">The item to add.</param>
-        public static void AddItem(ArchipelagoUniqueItem itemToAdd)
+        private static void AddItem(ArchipelagoUniqueItem itemToAdd)
         {
             foreach (ArchipelagoUniqueItem item in _uniqueItemList)
             {
@@ -39,7 +42,7 @@ namespace BluePrinceArchipelago.Items
         ///     Adds a Resource Item to the junk item list.
         /// </summary>
         /// <param name="itemToAdd">The junk item to add.</param>
-        public static void AddItem(ArchipelagoItem itemToAdd)
+        private static void AddItem(ArchipelagoItem itemToAdd)
         {
             if (itemToAdd.IsPermanent())
             {
@@ -54,6 +57,29 @@ namespace BluePrinceArchipelago.Items
             AddItemInList(itemToAdd, _junkItemList);
         }
 
+        private static void AddItem(PermanentUnlock itemToAdd)
+        {
+            foreach (PermanentUnlock item in _permanentUnlockList)
+            {
+                if (item.Name == itemToAdd.Name)
+                {
+                    Logging.LogWarning($"Item {itemToAdd.Name} already added, can't add multiple copies of permanent unlocks.");
+                    return;
+                }
+            }
+            _itemDict[itemToAdd.Name] = itemToAdd;
+            _permanentUnlockList.Add(itemToAdd);
+        }
+
+        public static ArchipelagoItem GetItem(string name)
+        {
+            if (!IsValidItemName(name))
+            {
+                throw new KeyNotFoundException($"Could not find archipelago item {name}");
+            }
+            return _itemDict[name];
+        }
+
         /// <summary>
         ///     Gets a UniqueItem.
         ///     Not case sensitive.
@@ -62,14 +88,7 @@ namespace BluePrinceArchipelago.Items
         /// <returns>The UniqueItem or null if not found.</returns>
         public static ArchipelagoUniqueItem GetUniqueItem(string name)
         {
-            foreach (ArchipelagoUniqueItem item in _uniqueItemList)
-            {
-                if (item.Name.ToLower() == name.ToLower())
-                {
-                    return item;
-                }
-            }
-            return null;
+            return FindItemInList(name, _uniqueItemList);
         }
 
         /// <summary>
@@ -94,6 +113,11 @@ namespace BluePrinceArchipelago.Items
             return FindItemInList(name, _permanentItemList);
         }
 
+        internal static PermanentUnlock GetPermanentUnlock(string itemName)
+        {
+            return FindItemInList(itemName, _permanentUnlockList);
+        }
+
         /// <summary>
         ///     Gets a trap by name
         /// </summary>
@@ -111,11 +135,7 @@ namespace BluePrinceArchipelago.Items
         /// <returns>The type of the item as a string.</returns>
         public static string GetItemType(string itemName)
         {
-            if (!IsValidItemName(itemName))
-            {
-                throw new KeyNotFoundException($"Could not find archipelago item {itemName}");
-            }
-            ArchipelagoItem item = _itemDict[itemName];
+            ArchipelagoItem item = GetItem(itemName);
             if (item.IsUnique())
             {
                 return "Unique";
@@ -140,21 +160,18 @@ namespace BluePrinceArchipelago.Items
         ///     Triggers recieving an item check.
         /// </summary>
         /// <param name="itemInfo">The ItemInfo of the received item.</param>
-        public static void OnItemCheckReceived(ItemInfo itemInfo)
+        /// <param name="giveItem">Whether the item should be given to the player. Set to false when just rebuilding states.</param>
+        public static void OnItemCheckReceived(ItemInfo itemInfo, bool giveItem = true)
         {
             Logging.Log(itemInfo.ItemName);
-            if (!_itemDict.ContainsKey(itemInfo.ItemName))
-            {
-                Logging.LogError($"Unable to give {itemInfo.ItemName} to player. The item doesn't exist or isn't currently handled by the mod.");
-                return;
-            }
-            ArchipelagoItem archipelagoItem = _itemDict[itemInfo.ItemName];
+            ArchipelagoItem archipelagoItem = GetItem(itemInfo.ItemName);
             archipelagoItem.IsUnlocked = true;
             if (archipelagoItem.IsPermanent())
             {
                 archipelagoItem.StackItem();
+                return;
             }
-            else
+            if (giveItem)
             {
                 archipelagoItem.AddToWorld();
             }
@@ -256,6 +273,13 @@ namespace BluePrinceArchipelago.Items
 
             //TODO : Sanctum Keys
 
+            // Permanent Unlocks
+            AddItem(new AppleOrchard("Apple Orchard", ["Orchard Gate"]));
+            AddItem(new WestGatePath("West Gate Path", ["West Gate"]));
+            AddItem(new BlackBridgeGrotto("Blackbridge Grotto", ["Laboratory Puzzle"]));
+            AddItem(new GemstoneCaverns("Gemstone Caverns", ["VAC Controls"]));
+            AddItem(new SatelliteDish("Satellite Dish", ["Scorch Sundial"]));
+
             // Permanent Items
             AddItem(new ResourceItem("1 Permanent Dice", "Dice", 1, true));
             AddItem(new ResourceItem("2 Permanent Dice", "Dice", 2, true));
@@ -315,11 +339,11 @@ namespace BluePrinceArchipelago.Items
             }
         }
 
-        private static ArchipelagoItem FindItemInList(string name, List<ArchipelagoItem> list)
+        private static T FindItemInList<T>(string itemName, List<T> itemList) where T : ArchipelagoItem
         {
-            foreach (ArchipelagoItem listItem in list)
+            foreach (T listItem in itemList)
             {
-                if (name == listItem.Name)
+                if (itemName.ToLower() == listItem.Name.ToLower())
                 {
                     return listItem;
                 }
@@ -342,6 +366,23 @@ namespace BluePrinceArchipelago.Items
                 return;
             }
             itemInList.StackItem();
+        }
+
+        public static void OnDayStart()
+        {
+            RoomHandler.OnDayStart();
+            ArchipelagoClient.LocationManager.OnDayStart();
+            foreach (PermanentUnlock item in _permanentUnlockList)
+            {
+                if (item.IsUnlocked)
+                {
+                    item.AddToWorld();
+                } 
+                else
+                {
+                    item.PreventDefault();
+                }
+            }
         }
     }
 }
