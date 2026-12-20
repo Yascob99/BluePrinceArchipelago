@@ -135,7 +135,6 @@ namespace BluePrinceArchipelago.Triggers
         /// <param name="item">the Unique Item of the item that was picked up.</param>
         public static void OnAfterItemPickup(GameUniqueItem item)
         {
-            Logging.LogWarning($"item picked up: {item.Name}", "debug");
             item.OnFirstFind();
         }
 

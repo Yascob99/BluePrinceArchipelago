@@ -6,7 +6,7 @@ namespace BluePrinceArchipelago.Rooms.RoomHandlers;
 
 class HLC : RoomHandler
 {
-    public override void OnAfterRoomDrafted(GameObject roomGameObject)
+    protected override void OnAfterRoomDraftedHook(GameObject roomGameObject)
     {
         if (ArchipelagoOptions.UpgradeDiskSanity)
         {

@@ -161,7 +161,6 @@ namespace BluePrinceArchipelago
             {
                 SceneLoaded = true;
                 RanStartOfDay = false;
-                Unlocks.HasPrepatched = false;
                 LoadCount++;
                 if (LoadCount > 1)
                 {
