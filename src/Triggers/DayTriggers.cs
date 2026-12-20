@@ -71,14 +71,15 @@ namespace BluePrinceArchipelago.Triggers
                 // Handle Start of day code for Permanent items (and maybe curses later).
                 if (ArchipelagoOptions.UpgradeDiskSanity)
                 {
-                    FSMPatches.UpgradeDiskOverride(ModInstance.GlobalManager);
+                    FSMPatches.UpgradeDisksOverride(ModInstance.GlobalManager);
                 }
                 GameItemManager.GetInstance().StartOfDay();
                 GameItemManager.GetInstance().ReplaceItemsWithAP();
-                FSMPatches.RoomForcer();
-                FSMPatches.StaticLocationHooks();
+                FSMPatches.DraftOverride();
+                FSMPatches.DarkRoomUIPatch();
+                FSMPatches.StaticLocationOverrides();
                 FSMPatches.ZeroStepEndingHook();
-                FSMPatches.Alzara();
+                FSMPatches.AlzaraOverride();
                 FSMPatches.TradingPostOverrides();
                 if (ArchipelagoOptions.RoomDraftSanity)
                 {

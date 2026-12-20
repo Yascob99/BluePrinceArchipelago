@@ -6,6 +6,10 @@ using BluePrinceArchipelago.Resources;
 #if Bep
 using HutongGames.PlayMaker;
 using HutongGames.PlayMaker.Actions;
+using static HutongGames.PlayMaker.Actions.ConvertStringCase;
+
+using UnityEngine.UI;
+
 #endif
 #if ML
 using Il2Cpp;
@@ -22,11 +26,17 @@ namespace BluePrinceArchipelago.Patches
     public static class FSMPatches
     {
 
+        /// FSM Patches Naming Guidlines:
+        /// Override(s) - adjusting functionality for mod Purposes.
+        /// Patch - BugFix for a vanilla bug.
+        /// Skip - A handler for an optional adjustment that allows for skipping a vanilla mechanic or feature for speed/QoL purposes.
+        /// Other - Case by Case basis, but usually just default to descriptive names.
+
         /// <summary>
         ///     A patch that adds the ability to force a room to appear in the next draft.
         ///     This additionally prevents the Day 1 Draft 1 forced draft.
         /// </summary>
-        public static void RoomForcer()
+        public static void DraftOverride()
         {
             PlayMakerFSM fsm = ModInstance.MasterPicker;
             FsmBool isDraftForced = fsm.GetBoolVariable("ForceDraft");
@@ -61,6 +71,14 @@ namespace BluePrinceArchipelago.Patches
             FsmState PickAnother = fsm.GetState("Pick Another ");
             PickAnother.ChangeTransition("FINISHED", "Draft Forced Check");
 
+            
+        }
+
+        /// <summary>
+        ///     Fixes a Vanilla Bug that caused the Archives UI to show be active or inactive some of the time when it shouldn't.
+        /// </summary>
+        public static void DarkRoomUIPatch() 
+        {
             // Darkroom Archives UI Fix
             PlayMakerFSM PlanManagement = GameObjectExtensions.FindInHierarchy("__SYSTEM/THE DRAFT/PLAN MANAGEMENT").GetComponent<PlayMakerFSM>();
             GameObject RoomsInHouse = GameObjectExtensions.FindInHierarchy("__SYSTEM/Room Lists/Rooms in House");
@@ -78,7 +96,7 @@ namespace BluePrinceArchipelago.Patches
         ///     Overrides the UpgradeDisk Pickup logic in the Global FSM so that upgrade disks function as intended.
         /// </summary>
         /// <param name="GlobalFSM">The Global FSM</param>
-        public static void UpgradeDiskOverride(PlayMakerFSM GlobalFSM) {
+        public static void UpgradeDisksOverride(PlayMakerFSM GlobalFSM) {
             // Disable the Global Manager FSM states to not give this item in inventory
             FsmState state = GameItemManager.GetPickupState("Upgrade Disk");
             if (state != null)
@@ -394,7 +412,7 @@ namespace BluePrinceArchipelago.Patches
             wait.time = new FsmFloat(0f);
         }
 
-        public static void MainMenuHooks() {
+        public static void MainMenuOverrides() {
             PlayMakerFSM Layout = GameObject.Find("MAIN MENU").transform.Find("MAINMENU LAYOUT").Find("Layout Setup").GetComponent<PlayMakerFSM>();
             Layout.GetState("No Save Files").DisableActionsOfType<SetPosition>();
             Layout.GetState("No Save Files").InsertAction(CustomFsmMethodManager.GetCallMethod("MainMenuLoaded"), 14);
@@ -632,7 +650,7 @@ namespace BluePrinceArchipelago.Patches
             }
         }
 
-        public static void StaticLocationHooks()
+        public static void StaticLocationOverrides()
         {   
             //Sundial Hooks:
             GameObject Step1 = GameObjectExtensions.FindInHierarchy("TERRAIN/EAST SECTOR/_APPLE ORCHARD/Back Orchard (cull)/BAKE LAYERS/Water - Just cast/STEP 1");
@@ -1016,7 +1034,7 @@ namespace BluePrinceArchipelago.Patches
         /// <summary>
         ///     Adjusts the Video Cam FSM responsible for triggering Alzara cinematics.
         /// </summary>
-        public static void Alzara()
+        public static void AlzaraOverride()
         {
             PlayMakerFSM videoCam = GameObject.Find("VIDEO CAM").GetComponent<PlayMakerFSM>();
 
@@ -1026,6 +1044,10 @@ namespace BluePrinceArchipelago.Patches
                 videoCam.GetState(alzaraClips[clipNum]).DisableActionsOfType<IntAdd>();
                 videoCam.GetState(alzaraClips[clipNum]).GetFirstActionOfType<CallMethod>().parameters[0].SetValue(EnumExtensions.EnumToIl2Cpp<EventID>($"Alzara_{clipNum+1}"));
             } 
+        }
+
+        public static void MorningOrConnectCommonMethods() 
+        { 
         }
     }
 }
