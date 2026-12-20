@@ -37,8 +37,7 @@ public abstract class RoomHandler
         OnAfterRoomDraftedHook(roomGameObject);
     }
 
-    //TODO : Make it protected
-    public virtual void OnAfterRoomDraftedHook(GameObject roomGameObject) {}
+    protected virtual void OnAfterRoomDraftedHook(GameObject roomGameObject) {}
     public virtual void OnAllowanceTokenCollected(string token) {}
     public virtual void OnRoomUnlocked(ModRoom room) {}
     public virtual void OnItemCodeComplete() { }
