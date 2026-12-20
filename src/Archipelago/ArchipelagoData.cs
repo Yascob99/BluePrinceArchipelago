@@ -312,7 +312,11 @@ public class ArchipelagoLocationManager(ArchipelagoSession session)
     /// <returns></returns>
     public bool IsLocationChecked(long locationId)
     {
-        return GetAllLocationsChecked().Contains(locationId);
+        if (GetAllLocationsChecked().Contains(locationId))
+        {
+            return true;
+        }
+        return _offlineCompletedLocations.Contains(locationId);
     }
 
     private bool IsLocationMissing(long locationId)
@@ -320,9 +324,16 @@ public class ArchipelagoLocationManager(ArchipelagoSession session)
         return GetAllMissingLocations().Contains(locationId);
     }
 
+    //TODO: docstring
     public bool IsLocationInPlay(long locationId)
     {
         return (IsLocationChecked(locationId) || IsLocationMissing(locationId));
+    }
+
+    //TODO: docstring
+    public bool IsLocationInPlay(string locationName)
+    {
+        return IsLocationInPlay(GetLocationIdFromName(locationName));
     }
 
     // Public methods

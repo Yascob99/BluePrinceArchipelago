@@ -4,9 +4,11 @@ using BluePrinceArchipelago.Utils;
 using UnityEngine;
 #if Bep
 using PathologicalGames;
+using TMPro;
 #endif
 #if ML
 using Il2CppPathologicalGames;
+using Il2CppTMPro;
 #endif
 using System.Collections.Generic;
 
@@ -66,13 +68,24 @@ namespace BluePrinceArchipelago.Items
         ///     When a trunk is opened.
         /// </summary>
         public void OnTrunkOpen() {
-            string currentRoom = ModInstance.TheGrid.GetStringVariable("CURRENT ROOM").Value;
-            currentRoom = ModRoomManager.GetRoomByName(currentRoom).Name;
-            if (_TrunkCounts.ContainsKey(currentRoom))
+            //string currentRoom = ModInstance.TheGrid.GetStringVariable("CURRENT ROOM").Value;
+            string currentRoom = GameObject.Find("__SYSTEM/HUD/Room Text").GetComponent<TextMeshPro>().text.ToTitleCase();
+            for (int i = 1; i <= 100; ++i) //TODO: extract max trunk count.
             {
-                _TrunkCounts[currentRoom]++;
-                ModInstance.ModEventHandler.OnTrunkOpened(currentRoom, _TrunkCounts[currentRoom]);
-                State.UpdateTrunkCounts();
+                string locationName = $"Locked Trunk - {currentRoom} - {i}";
+                Logging.LogWarning(locationName, "DEBUG");
+                if (!ArchipelagoClient.LocationManager.IsLocationInPlay(locationName))
+                {
+                    Logging.LogWarning("Location not in play, all trunks in this room collected", "DEBUG");
+                    return; //No more trunks in this room
+                }
+                if (!ArchipelagoClient.LocationManager.IsLocationChecked(locationName))
+                {
+                    Logging.LogWarning("Location found, giving", "DEBUG");
+                    ModInstance.ModEventHandler.OnTrunkOpened(currentRoom, i);
+                    return;
+                }
+                Logging.LogWarning("Location already collected, continuing", "DEBUG");
             }
         }
 
