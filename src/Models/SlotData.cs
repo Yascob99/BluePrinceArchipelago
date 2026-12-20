@@ -77,5 +77,11 @@ namespace BluePrinceArchipelago.Models
         [JsonProperty("max_queued_deathlinks")]
         public int MaxQueuedDeathLinks { get; set; }
 
+        [JsonProperty("shop_item_prices")]
+        public Dictionary<string, int> ShopItemPrices { get; set; }
+
+        [JsonProperty("morajai_box_color_codes")]
+        public Dictionary<string, string> MoraJaiBoxColorCodes { get; set; }
+
     }
 }
