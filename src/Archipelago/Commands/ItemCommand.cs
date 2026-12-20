@@ -107,20 +107,12 @@ namespace BluePrinceArchipelago.Archipelago.Commands
 
         private static void GiveItem(string itemName)
         {
-            string insensitiveName = itemName.ToUpper();
-            if (insensitiveName.StartsWith("UPGRADE DISK"))
+            string caseInsensitiveName = itemName.ToUpper();
+            if (caseInsensitiveName == "PRISM KEY")
             {
-                UpgradeDisk disk = UpgradeDiskManager.GetUpgradeDisk(insensitiveName);
-                disk.AddToWorld();
-                return;
+                caseInsensitiveName = ITEM.PRISM_KEY;
             }
-            if (insensitiveName == "PRISM KEY")
-            {
-                insensitiveName = ITEM.PRISM_KEY;
-            }
-            GameUniqueItem item = GameItemManager.GetInstance().GetGameUniqueItem(insensitiveName);
-            item.AddToWorld();
-            return;
+            GameItemManager.GetInstance().GetGameItem(caseInsensitiveName).AddToWorld();
         }
     }
 }

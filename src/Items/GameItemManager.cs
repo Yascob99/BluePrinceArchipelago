@@ -95,6 +95,18 @@ namespace BluePrinceArchipelago.Items
             return itemNames;
         }
 
+        public GameItem GetGameItem(string name)
+        {
+            try
+            {
+                return GetGameUniqueItem(name);
+            }
+            catch (KeyNotFoundException)
+            {
+                return UpgradeDiskManager.GetUpgradeDisk(name);
+            }
+        }
+
         /// <summary>
         ///     Loads all the ArrayLists which the game stores Unique Items in.
         /// </summary>
