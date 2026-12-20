@@ -315,5 +315,33 @@ namespace BluePrinceArchipelago
             }
             return name.ToUpper();
         }
+
+        /// <summary>
+        ///     Returns the Inventory Icon name for various items that differ from their usual name.
+        /// </summary>
+        /// <param name="name">The name of the item.</param>
+        /// <returns>The name of the icon</returns>
+        public static string GetIconName(string name)
+        {
+            return name switch
+            {
+                ITEM.CAR_KEYS => "Car Key Icon",
+                ITEM.CABINET_KEY_PATIO => "Cabinet Key Icon",
+                ITEM.CABINET_KEY_LAUNDRY => "Cabinet Key Icon",
+                ITEM.CABINET_KEY_TUNNEL => "Cabinet Key Icon",
+                ITEM.PRISM_KEY => "Prism Key",
+                ITEM.ELECTROMAGNET => "Powered Electro Magnet Icon",
+                ITEM.KEY_8 => "Key 8",
+                ITEM.LUCKY_RABBITS_FOOT => "Lucky rabbit's foot Icon",
+                ITEM.SALT_SHAKER => "Salt Icon",
+                ITEM.VAULT_KEY_149 => "Vault Key 149 icon",
+                ITEM.VAULT_KEY_233 => "Vault Key 233 icon",
+                ITEM.VAULT_KEY_304 => "Vault Key 304 icon",
+                ITEM.VAULT_KEY_370 => "Vault Key 370 icon",
+                ITEM.LOCK_PICK_KIT => "Lock Pick Icon",
+                ITEM.KEY_OF_ARIES => "Key of A Icon",
+                _ => name.ToTitleCase() + " Icon",
+            };
+        }
     }
 }
