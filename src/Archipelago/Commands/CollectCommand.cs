@@ -32,7 +32,7 @@ namespace BluePrinceArchipelago.Archipelago.Commands
             }
             List<string> availableLocations = ArchipelagoClient.LocationManager.GetAllMissingLocationNames();
             string closestMatch = Algorithm.ClosestMatchingString(locationName, availableLocations);
-            ArchipelagoConsole.LogMessage($"Closest match: {closestMatch}");
+            ArchipelagoConsole.LogMessage($"Closest match: {closestMatch}; warning: this method is case sensitive.");
             ModInstance.ModEventHandler.OnOtherLocation(locationName);
         }
     }
