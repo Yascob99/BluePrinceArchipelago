@@ -107,6 +107,7 @@ namespace BluePrinceArchipelago.Items
         {
             foreach (UpgradeDisk disk in _upgradeDisks.Values)
             {
+                //TODO: ask the disk for its game instance instead of accessing its private Id.
                 int id = disk.Id;
                 GameObject gameInstance;
                 // Get the APswirly Component of the Prefab and reparent it to the spawn prefab.
@@ -123,7 +124,7 @@ namespace BluePrinceArchipelago.Items
                     return;
                 }
                 disk.AddSwirly(gameInstance);
-                disk.ReplaceNotifications(gameInstance.transform.GetChild(0).gameObject);
+                disk.ReplaceNotifications(gameInstance);
             }
         }
     }
