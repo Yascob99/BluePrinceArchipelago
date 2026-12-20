@@ -69,28 +69,9 @@ namespace BluePrinceArchipelago.Triggers
                 PickerManager.ReloadArrays();
                 ModRoomManager.SyncRoomPoolsWithArchipelago();
 
-                // Handle Start of day code for Permanent items (and maybe curses later).
-                if (ArchipelagoOptions.UpgradeDiskSanity)
-                {
-                    FSMPatches.UpgradeDiskOverride(ModInstance.GlobalManager);
-                }
-                GameItemManager.GetInstance().StartOfDay();
-                GameItemManager.GetInstance().ReplaceItemsWithAP();
-                FSMPatches.RoomForcer();
-                FSMPatches.StaticLocationHooks();
-                FSMPatches.ZeroStepEndingHook();
-                FSMPatches.Alzara();
-                FSMPatches.TradingPostOverrides();
-                if (ArchipelagoOptions.RoomDraftSanity)
-                {
-                    FSMPatches.PickerOverrides();
-                    FSMPatches.OuterDraftOverrides();
-                }
-                GameItemManager.GetInstance().StartOfDay();
-                ModRoomManager.StartOfDay();
-                
-                BluePrinceArchipelago.Items.AlzaraTrap.Trigger();
-                Plugin.ArchipelagoClient.DeathLinkHandler.KillPlayer(); // If we have any queued death links, kill the player at the start of the day.
+                FSMPatches.MorningOrConnectCommonPatches();
+
+                // If we have any queued death links, kill the player at the start of the day.
                 GameObject AllowanceEnvelope = GameObject.Find("ROOMS/Entrance Hall/_GAMEPLAY/Allowance Envelope");
                 AllowanceEnvelope.SetActive(true);    
             }
