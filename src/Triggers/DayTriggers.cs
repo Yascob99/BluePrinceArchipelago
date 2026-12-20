@@ -69,7 +69,7 @@ namespace BluePrinceArchipelago.Triggers
                 PickerManager.ReloadArrays();
                 ModRoomManager.SyncRoomPoolsWithArchipelago();
 
-                FSMPatches.MorningOrConnectCommonMethods();
+                FSMPatches.MorningOrConnectCommonPatches();
 
                 // If we have any queued death links, kill the player at the start of the day.
                 GameObject AllowanceEnvelope = GameObject.Find("ROOMS/Entrance Hall/_GAMEPLAY/Allowance Envelope");

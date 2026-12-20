@@ -27,7 +27,7 @@ namespace BluePrinceArchipelago.Patches
         /// FSM Patches Naming Guidlines:
         /// Override(s) - Adjusting functionality of an FSM for mod Purposes.
         /// Patch - BugFix for a vanilla bug.
-        /// Hooks - Adding a Hook that the mod wants to use as a trigger with minimal FSM changes.
+        /// Hook(s) - Adding a Hook that the mod wants to use as a trigger with minimal FSM changes.
         /// Skip - A handler for an optional adjustment that allows for skipping a vanilla mechanic or feature for speed/QoL purposes.
         /// Other - Case by Case basis, but usually just default to descriptive names.
 
@@ -1039,7 +1039,7 @@ namespace BluePrinceArchipelago.Patches
             } 
         }
 
-        public static void MorningOrConnectCommonMethods() 
+        public static void MorningOrConnectCommonPatches() 
         {
             if (ArchipelagoOptions.UpgradeDiskSanity)
             {

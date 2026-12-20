@@ -50,7 +50,7 @@ namespace BluePrinceArchipelago.Triggers
                 if (ModInstance.FirstLoad) {
                     ModInstance.TrunkManager.Initialize();
                 }
-                FSMPatches.MorningOrConnectCommonMethods();
+                FSMPatches.MorningOrConnectCommonPatches();
             }
         }
     }
