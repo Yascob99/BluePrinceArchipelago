@@ -14,6 +14,7 @@ using Il2CppHutongGames.PlayMaker.Actions;
 using Il2CppInterop.Runtime;
 using System.Collections.Generic;
 using BluePrinceArchipelago.Rooms;
+using System;
 
 
 namespace BluePrinceArchipelago.FsmMethods
@@ -22,25 +23,24 @@ namespace BluePrinceArchipelago.FsmMethods
     {
 
         public static Dictionary<string, RegisteredCustomFsmMethod> RegisteredCustomFsmMethods = new Dictionary<string, RegisteredCustomFsmMethod>() {
-            { "AppleOrchardUnlock", new AppleOrchardUnlock() },
-            { "BlackbridgeGrottoUnlock", new BlackBridgeGrottoUnlock() },
-            { "WestGatePathUnlock", new WestGatePathUnlock() },
-            { "GemstoneCavernsUnlock", new GemstoneCavernsUnlock() },
-            { "SatelliteRaised", new SatelliteRaised() },
+            { "RaisedSatellite", new RaisedSatellite() },
+            { "AppleOrchardGateUnlock", new AppleOrchardGateUnlock() },
+            { "LaboratoryPuzzleSolved", new LaboratoryPuzzleSolved() },
+            { "UtilityClosetLeverTriggered", new UtilityClosetLeverTriggered() },
             { "OuterDraftReroll", new OuterDraftReroll() },
-            { "ItemTraded", new ItemTraded()},
-            { "SundialScorched", new SundialScorched()},
+            { "ItemTraded", new ItemTraded() },
+            { "SundialScorched", new SundialScorched() },
             { "GarageOpened", new GarageOpened() },
             { "ShowroomMenuOpened", new ShowroomMenuOpened() },
-            { "BeforeDraftStart", new BeforeDraftStart()},
-            { "EntranceHallVaseBrokenEast", new EntranceHallVaseBroken("East")},
-            { "EntranceHallVaseBrokenWest", new EntranceHallVaseBroken("West")},
-            { "OuterEntranceHallVaseBrokenEast", new EntranceHallVaseBroken("East", true)},
-            { "OuterEntranceHallVaseBrokenWest", new EntranceHallVaseBroken("West", true)},
-            { "ZeroStepEnding", new ZeroStepEnding()},
-            { "AllowanceEnvelopePickedUp", new AllowanceEnvelopePickedUp()},
-            { "MainMenuLoaded", new MainMenuLoaded()},
-            { "AddTrackerUI", new AddTrackerUI()},
+            { "BeforeDraftStart", new BeforeDraftStart() },
+            { "EntranceHallVaseBrokenEast", new EntranceHallVaseBroken("East") },
+            { "EntranceHallVaseBrokenWest", new EntranceHallVaseBroken("West") },
+            { "OuterEntranceHallVaseBrokenEast", new EntranceHallVaseBroken("East", true) },
+            { "OuterEntranceHallVaseBrokenWest", new EntranceHallVaseBroken("West", true) },
+            { "ZeroStepEnding", new ZeroStepEnding() },
+            { "AllowanceEnvelopePickedUp", new AllowanceEnvelopePickedUp() },
+            { "MainMenuLoaded", new MainMenuLoaded() },
+            { "AddTrackerUI", new AddTrackerUI() },
         };
 
 
@@ -152,6 +152,14 @@ namespace BluePrinceArchipelago.FsmMethods
             method.OnRegister();
             return method;
         }
+
+        public static CallMethod DeferInvocation(Action onCallMethod, string methodName)
+        {
+            RegisteredCustomFsmMethod customMethodDeferedInvocation = new DeferInvocation(onCallMethod, methodName);
+            RegisterCustomFsmMethod(methodName, customMethodDeferedInvocation);
+            return GetCallMethod(methodName);
+        }
+
         public static CallMethod GetCallMethod(string methodname)
         {
             if (RegisteredCustomFsmMethods.ContainsKey(methodname))

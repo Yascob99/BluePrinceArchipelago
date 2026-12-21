@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using BluePrinceArchipelago.Items;
 using HarmonyLib;
 #if Bep
 using HutongGames.PlayMaker;
@@ -19,15 +20,46 @@ public abstract class RoomHandler
     public Dictionary<string, HashSet<string>> ObservedFSMStates { get; } = [];
     public HashSet<string> AllowanceTokens { get; } = [];
 
+    private static readonly Dictionary<string, List<PermanentUnlock>> _registeredUnlocks = [];
+
     public virtual void OnRoomDrafted(GameObject roomGameObject) {}
-    public virtual void OnAfterRoomDrafted(GameObject roomGameObject) {}
+
+    public virtual void OnAfterRoomDrafted(GameObject roomGameObject)
+    {
+        string roomName = roomGameObject.name;
+        if (_registeredUnlocks.ContainsKey(roomName))
+        {
+            foreach (PermanentUnlock unlock in _registeredUnlocks[roomName])
+            {
+                unlock.OnRoomDrafted(ModRoomManager.GetRoomInstance(roomName));
+            }
+        }
+        OnAfterRoomDraftedHook(roomGameObject);
+    }
+
+    protected virtual void OnAfterRoomDraftedHook(GameObject roomGameObject) {}
     public virtual void OnAllowanceTokenCollected(string token) {}
     public virtual void OnRoomUnlocked(ModRoom room) {}
-    public virtual void OnDayStart() {}
-
     public virtual void OnItemCodeComplete() { }
     public virtual void SetupEventHooks(){}
     
+    public static void RegisterUnlock(PermanentUnlock unlock, string roomName)
+    {
+        if (_registeredUnlocks.ContainsKey(roomName))
+        {
+            _registeredUnlocks[roomName].Add(unlock);
+        }
+        else
+        {
+            _registeredUnlocks[roomName] = [unlock];
+        }
+    }
+
+    public static void OnDayStart()
+    {
+        _registeredUnlocks.Clear();
+    }
+
     public static readonly Dictionary<string, RoomHandler> RoomHandlers = new Dictionary<string, RoomHandler>()
     {
         {"UNDERPASS", new Underpass()},

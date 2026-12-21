@@ -303,19 +303,7 @@ namespace BluePrinceArchipelago.Tracker
 
         private static string ItemPickupLocations(string roomName)
         {
-            static string itemToLocation(string item)
-            {
-                if (item == ITEM.CABINET_KEY_PATIO)
-                {
-                    return "First Pickup - File Cabinet Key - Patio";
-                }
-                if (item == ITEM.CABINET_KEY_LAUNDRY)
-                {
-                    return "First Pickup - File Cabinet Key - Laundry Room";
-                }
-                return $"First Pickup - {item}";
-            }
-            return GetIndividualLocationsDisplayFromDict(roomName, ITEMS_IN_ROOMS, itemToLocation, ITEM_CATEGORY_TITLE);
+            return GetIndividualLocationsDisplayFromDict(roomName, ITEMS_IN_ROOMS, ITEM.GetLocationName, ITEM_CATEGORY_TITLE);
         }
 
         private static string StudioAdditionsLocations()

@@ -12,6 +12,7 @@ namespace BluePrinceArchipelago.Tracker
 
 		private readonly long _id;
 		private bool _isCompleted = false;
+		private readonly bool _isInPlay;
 		private readonly string _displayName;
 
 		/// <summary>
@@ -21,13 +22,13 @@ namespace BluePrinceArchipelago.Tracker
 		/// <param name="displayName">Alternative name to display in the in game tracker.</param>
 		public TrackerLocation(string locationName, string displayName = "")
 		{
-			_id = Plugin.ArchipelagoClient.GetLocationFromName(locationName);
-			if (_displayName == "")
+			_id = ArchipelagoClient.LocationManager.GetLocationIdFromName(locationName);
+			_isInPlay = ArchipelagoClient.LocationManager.IsLocationInPlay(_id);
+            if (_displayName == "")
 			{
 				_displayName = locationName.ToTitleCase();
 			}
 			_displayName = displayName.ToTitleCase();
-
         }
 
 		/// <summary>
@@ -63,12 +64,12 @@ namespace BluePrinceArchipelago.Tracker
 		/// <returns>A boolean.</returns>
 		public bool IsInPlay()
 		{
-			return (_id != LOCATION_NOT_FOUND);
+			return _isInPlay;
 		}
 
 		private bool CheckCompletion()
 		{
-			return ArchipelagoClient.ServerData.CheckedLocations.Contains(_id);
+			return ArchipelagoClient.LocationManager.IsLocationChecked(_id);
 		}
 	}
 }

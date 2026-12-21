@@ -148,6 +148,7 @@ namespace BluePrinceArchipelago
             {
                 if (!AppliedHarmony) {
                     Plugin.Harmony.PatchAll(typeof(EventPatches));
+                    Plugin.Harmony.PatchAll(typeof(MoraJaiBoxControllerPatch));
                     //Apply event patches on the main menu to get some data that is not accessible later. 
                     Instance.StartCoroutine(Instance.LoadAllAssets());
                     AppliedHarmony = true;
@@ -160,7 +161,6 @@ namespace BluePrinceArchipelago
             {
                 SceneLoaded = true;
                 RanStartOfDay = false;
-                Unlocks.HasPrepatched = false;
                 LoadCount++;
                 if (LoadCount > 1)
                 {
@@ -201,14 +201,16 @@ namespace BluePrinceArchipelago
                 GemResourceManager.GetInstance().StartOfDay();
                 GoldResourceManager.GetInstance().StartOfDay();
                 KeyResourceManager.GetInstance().StartOfDay();
-
+#if DEBUG
+                ResourceManager.GodMode();
+#endif 
                 // Override Original Resource Managers.
                 FSMPatches.StepManagerOverride();
                 FSMPatches.DiceManagerOverride();
                 FSMPatches.GemManagerOverride();
                 FSMPatches.GoldManagerOverride();
                 FSMPatches.KeyManagerOverride();
-
+                
                 PickerManager.LoadArrays();
                 ModRoomManager.Reset(); // Clear stale room state from any previous scene load
                 ModRoomManager.InitializeRooms();
@@ -246,7 +248,6 @@ namespace BluePrinceArchipelago
             {
                 QueueManager.DequeueUsedUpgrade();
                 QueueManager.DequeueItem();
-                QueueManager.DequeueLocation();
             }
         }
 
