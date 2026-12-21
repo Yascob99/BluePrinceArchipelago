@@ -154,18 +154,12 @@ public interface IArchipelagoLocationManager
 public class ArchipelagoLocationManager(ArchipelagoSession session) : IArchipelagoLocationManager
 {
     private const string BLUE_PRINCE_GAME = "Blue Prince";
-    private const int LOCATION_NOT_FOUND_ID = -1;
     private readonly ILocationCheckHelper _locationsHelper = session.Locations;
     private readonly Dictionary<long, List<PermanentUnlock>> _registeredUnlocks = [];
     private readonly Dictionary<long, ScoutedItemInfo> _scoutedItems = [];
     private readonly List<long> _offlineCompletedLocations = [];
 
     //Base methods
-
-    private ICollection<long> GetAllLocations()
-    {
-        return _locationsHelper.AllLocations;
-    }
 
     private ICollection<long> GetAllLocationsChecked()
     {
