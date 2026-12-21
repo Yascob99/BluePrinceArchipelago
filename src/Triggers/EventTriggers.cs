@@ -89,7 +89,7 @@ namespace BluePrinceArchipelago.Triggers
                     ModEventHandler.OnLowerFoundationElevator();
                     break;
                 case EventID.Basement_Puzzle_Solved:
-                    ModEventHandler.OnOtherLocation("Open Basement to Reservoir Door", "Solve Basement Puzzle");
+                    ModEventHandler.OnOpenReservoirDoor();
                     break;
                 case EventID.Basement_Door_Unlocked:
                     string currentRoom = GameObject.Find("__SYSTEM/HUD/Room Text")?.GetComponent<TextMeshPro>()?.text ?? "";
