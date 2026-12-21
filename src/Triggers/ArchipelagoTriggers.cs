@@ -51,9 +51,6 @@ namespace BluePrinceArchipelago.Triggers
                 FSMPatches.StaticLocationHooks();
                 FSMPatches.ZeroStepEndingHook();
                 FSMPatches.Alzara();
-                if (ModInstance.FirstLoad) {
-                    ModInstance.TrunkManager.InitializeFromSave();
-                }
                 if (ArchipelagoOptions.UpgradeDiskSanity)
                 {
                     FSMPatches.UpgradeDiskOverride(ModInstance.GlobalManager);
