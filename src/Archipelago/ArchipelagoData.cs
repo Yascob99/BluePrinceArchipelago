@@ -35,7 +35,7 @@ public interface IArchipelagoLocationManager
     /// <summary>
     ///     Mark the given location as completed.
     /// </summary>
-    /// <param name="locationName"></param>
+    /// <param name="locationName">Location name</param>
     void CheckLocation(string locationName);
 
     /// <summary>
@@ -74,13 +74,13 @@ public interface IArchipelagoLocationManager
     ///     Warning, this is public for optimisation reasons, you may want to use methods with location names in most cases.
     /// </summary>
     /// <param name="locationName"></param>
-    /// <returns></returns>
+    /// <returns>The location ID corresponding to the given name</returns>
     long GetLocationIdFromName(string locationName);
 
     /// <summary>
     ///     Synchronize server and local save file to keep offline completed checks on reconnect.
     /// </summary>
-    /// <param name="saved"></param>
+    /// <param name="saved">The list of saved locations from the local save file</param>
     void InitialiseFromSave(IList<long> saved);
 
 
@@ -88,30 +88,30 @@ public interface IArchipelagoLocationManager
     ///     Indicate whether the given location has been completed or not.
     ///     Warning, this uses location ID for optimisation reasons, you may want to use IsLocationChecked(string) instead.
     /// </summary>
-    /// <param name="locationId"></param>
-    /// <returns></returns>
+    /// <param name="locationId">location ID</param>
+    /// <returns>True if checked, False otherwise</returns>
     bool IsLocationChecked(long locationId);
 
     /// <summary>
     ///     Indicate whether the given location has been completed or not.
     /// </summary>
-    /// <param name="locationName"></param>
-    /// <returns></returns>
+    /// <param name="locationName">location ID</param>
+    /// <returns>True if checked, False otherwise</returns>
     bool IsLocationChecked(string locationName);
 
     /// <summary>
     ///     Indicate whether the location is currently including in the archipelago run or not.
     ///     Warning, this uses location ID for optimisation reasons, you may want to use IsLocationInPlay(string) instead.
     /// </summary>
-    /// <param name="locationId"></param>
-    /// <returns></returns>
+    /// <param name="locationId">Location ID</param>
+    /// <returns>True if in current run, False otherwise</returns>
     bool IsLocationInPlay(long locationId);
 
     /// <summary>
     ///     Indicate whether the location is currently including in the archipelago run or not.
     /// </summary>
-    /// <param name="locationName"></param>
-    /// <returns></returns>
+    /// <param name="locationName">Location name</param>
+    /// <returns>True if in current run, False otherwise</returns>
     bool IsLocationInPlay(string locationName);
 
     /// <summary>
@@ -136,8 +136,8 @@ public interface IArchipelagoLocationManager
     /// <summary>
     ///     Register an ArchipelagoItem with location dependencies to call it later when completed.
     /// </summary>
-    /// <param name="permanentUnlock"></param>
-    /// <param name="locationDependency"></param>
+    /// <param name="permanentUnlock">Item requiring prerequisites</param>
+    /// <param name="locationDependency">Location required before giving the item</param>
     void RegisterUnlock(PermanentUnlock permanentUnlock, string locationDependency);
 
     /// <summary>
@@ -150,7 +150,7 @@ public interface IArchipelagoLocationManager
 /// <summary>
 ///     Handle locations and hints.
 /// </summary>
-/// <param name="session"></param>
+/// <param name="session">Archipelago session</param>
 public class ArchipelagoLocationManager(ArchipelagoSession session) : IArchipelagoLocationManager
 {
     private const string BLUE_PRINCE_GAME = "Blue Prince";
