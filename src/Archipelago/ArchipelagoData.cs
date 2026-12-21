@@ -46,13 +46,13 @@ public interface IArchipelagoLocationManager
     /// <summary>
     ///     Get all missing locations names.
     /// </summary>
-    /// <returns></returns>
+    /// <returns>The list of all mising location names</returns>
     List<string> GetAllMissingLocationNames();
 
     /// <summary>
     ///     Get all checked location names.
     /// </summary>
-    /// <returns></returns>
+    /// <returns>The list of all checked location names</returns>
     List<string> GetCheckedLocations();
 
     /// <summary>
