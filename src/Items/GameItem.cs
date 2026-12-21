@@ -12,14 +12,12 @@ using UnityEngine;
 
 namespace BluePrinceArchipelago.Items
 {
-    public interface IGameItem : IObtainable, ISwirlable, INotifiable
+    public interface IGameItem : IObtainable, ISwirlable, IReplaceableNotification, IStartOfDay, IEndOfDay
     {
         public void OnSpawn(GameObject spawnedObject);
         public void OnFind();
         public void OnTrade();
         public void OnUsed();
-        public void StartOfDay();
-        public void EndOfDay();
     }
 
     public interface ISwirlable
@@ -28,9 +26,21 @@ namespace BluePrinceArchipelago.Items
         public void RemoveAllSwirlies();
     }
 
-    public interface INotifiable
+    public interface IReplaceableNotification
     {
         public void ReplaceNotifications(GameObject gameInstance);
+    }
+
+    //TODO: Move to a dedicated file
+    public interface IStartOfDay
+    {
+        public void StartOfDay();
+    }
+
+    //TODO: Move to a dedicated file
+    public interface IEndOfDay
+    {
+        public void EndOfDay();
     }
 
     public abstract class GameItem : IGameItem
