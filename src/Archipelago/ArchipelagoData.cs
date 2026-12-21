@@ -29,11 +29,129 @@ public class ArchipelagoData (string uri = "localhost:38281", string slotName = 
     public List<string> ReceivedItems = new();
 }
 
+public interface IArchipelagoLocationManager
+{
+
+    /// <summary>
+    ///     Mark the given location as completed.
+    /// </summary>
+    /// <param name="locationName"></param>
+    void CheckLocation(string locationName);
+
+    /// <summary>
+    ///     Attempt to send the locations completed offline to the server.
+    /// </summary>
+    void CompleteOfflineLocations();
+
+    /// <summary>
+    ///     Get all missing locations names.
+    /// </summary>
+    /// <returns></returns>
+    List<string> GetAllMissingLocationNames();
+
+    /// <summary>
+    ///     Get all checked location names.
+    /// </summary>
+    /// <returns></returns>
+    List<string> GetCheckedLocations();
+
+    /// <summary>
+    ///     Hint the given location.
+    /// </summary>
+    /// <param name="locationName">Location name</param>
+    /// <returns>The scout item corresponding to the location</returns>
+    ScoutedItemInfo GetHint(string locationName);
+
+    /// <summary>
+    ///     Hint the given locations.
+    /// </summary>
+    /// <param name="locationNames">List of location names</param>
+    /// <returns>The location completion rewards</returns>
+    Dictionary<long, ScoutedItemInfo> GetHints(List<string> locationNames);
+
+        /// <summary>
+    ///     Get the location ID given its name.
+    ///     Warning, this is public for optimisation reasons, you may want to use methods with location names in most cases.
+    /// </summary>
+    /// <param name="locationName"></param>
+    /// <returns></returns>
+    long GetLocationIdFromName(string locationName);
+
+    /// <summary>
+    ///     Synchronize server and local save file to keep offline completed checks on reconnect.
+    /// </summary>
+    /// <param name="saved"></param>
+    void InitialiseFromSave(IList<long> saved);
+
+
+    /// <summary>
+    ///     Indicate whether the given location has been completed or not.
+    ///     Warning, this uses location ID for optimisation reasons, you may want to use IsLocationChecked(string) instead.
+    /// </summary>
+    /// <param name="locationId"></param>
+    /// <returns></returns>
+    bool IsLocationChecked(long locationId);
+
+    /// <summary>
+    ///     Indicate whether the given location has been completed or not.
+    /// </summary>
+    /// <param name="locationName"></param>
+    /// <returns></returns>
+    bool IsLocationChecked(string locationName);
+
+    /// <summary>
+    ///     Indicate whether the location is currently including in the archipelago run or not.
+    ///     Warning, this uses location ID for optimisation reasons, you may want to use IsLocationInPlay(string) instead.
+    /// </summary>
+    /// <param name="locationId"></param>
+    /// <returns></returns>
+    bool IsLocationInPlay(long locationId);
+
+    /// <summary>
+    ///     Indicate whether the location is currently including in the archipelago run or not.
+    /// </summary>
+    /// <param name="locationName"></param>
+    /// <returns></returns>
+    bool IsLocationInPlay(string locationName);
+
+    /// <summary>
+    ///     Start of day behavior.
+    /// </summary>
+    void OnDayStart();
+
+    /// <summary>
+    ///     Get the location rewards for the given locations.
+    /// </summary>
+    /// <param name="locationName">location name</param>
+    /// <returns>The location completion rewards</returns>
+    ScoutedItemInfo PeekLocationReward(string locationName);
+
+    /// <summary>
+    ///     Get the location rewards for the given locations.
+    /// </summary>
+    /// <param name="locationNames">List of location names</param>
+    /// <returns>The location completion rewards</returns>
+    Dictionary<long, ScoutedItemInfo> PeekLocationRewards(List<string> locationNames);
+
+    /// <summary>
+    ///     Register an ArchipelagoItem with location dependencies to call it later when completed.
+    /// </summary>
+    /// <param name="permanentUnlock"></param>
+    /// <param name="locationDependency"></param>
+    void RegisterUnlock(PermanentUnlock permanentUnlock, string locationDependency);
+
+    /// <summary>
+    ///     Save the current location list to local save file. 
+    /// </summary>
+    void SaveLocations();
+}
+
+
 /// <summary>
 ///     Handle locations and hints.
 /// </summary>
 /// <param name="session"></param>
-public class ArchipelagoLocationManager(ArchipelagoSession session)
+public class ArchipelagoLocationManager(ArchipelagoSession session) : IArchipelagoLocationManager
 {
     private const string BLUE_PRINCE_GAME = "Blue Prince";
     private const int LOCATION_NOT_FOUND_ID = -1;
@@ -59,12 +177,7 @@ public class ArchipelagoLocationManager(ArchipelagoSession session)
         return _locationsHelper.AllMissingLocations;
     }
 
-    /// <summary>
-    ///     Get the location ID given its name.
-    ///     Warning, this is public for optimisation reasons, you may want to use methods with location names in most cases.
-    /// </summary>
-    /// <param name="locationName"></param>
-    /// <returns></returns>
+    /// <inheritdoc/>
     public long GetLocationIdFromName(string locationName)
     {
         return _locationsHelper.GetLocationIdFromName(BLUE_PRINCE_GAME, locationName);
@@ -164,41 +277,25 @@ public class ArchipelagoLocationManager(ArchipelagoSession session)
         return scoutedItems.Values.Single();
     }
 
-    /// <summary>
-    ///     Hint the given locations.
-    /// </summary>
-    /// <param name="locationNames">List of location names</param>
-    /// <returns>The location completion rewards</returns>
+    /// <inheritdoc/>
     public Dictionary<long, ScoutedItemInfo> GetHints(List<string> locationNames)
     {
         return ViewLocationReward(locationNames, true);
     }
 
-    /// <summary>
-    ///     Hint the given location.
-    /// </summary>
-    /// <param name="locationName">Location name</param>
-    /// <returns>The scout item corresponding to the location</returns>
+    /// <inheritdoc/>
     public ScoutedItemInfo GetHint(string locationName)
     {
         return SingleLocationViewLocationReward(locationName, true);
     }
 
-    /// <summary>
-    ///     Get the location rewards for the given locations.
-    /// </summary>
-    /// <param name="locationNames">List of location names</param>
-    /// <returns>The location completion rewards</returns>
+    /// <inheritdoc/>
     public Dictionary<long, ScoutedItemInfo> PeekLocationRewards(List<string> locationNames)
     {
         return ViewLocationReward(locationNames, false);
     }
 
-    /// <summary>
-    ///     Get the location rewards for the given locations.
-    /// </summary>
-    /// <param name="locationName">location name</param>
-    /// <returns>The location completion rewards</returns>
+    /// <inheritdoc/>
     public ScoutedItemInfo PeekLocationReward(string locationName)
     {
         return SingleLocationViewLocationReward(locationName, false);
@@ -206,11 +303,7 @@ public class ArchipelagoLocationManager(ArchipelagoSession session)
 
     // Mark locations as checked
 
-    /// <summary>
-    ///     Register an ArchipelagoItem with location dependencies to call it later when completed.
-    /// </summary>
-    /// <param name="permanentUnlock"></param>
-    /// <param name="locationDependency"></param>
+    /// <inheritdoc/>
     public void RegisterUnlock(PermanentUnlock permanentUnlock, string locationDependency)
     {
 
@@ -235,10 +328,7 @@ public class ArchipelagoLocationManager(ArchipelagoSession session)
         }
     }
 
-    /// <summary>
-    ///     Mark the given location as completed.
-    /// </summary>
-    /// <param name="locationName"></param>
+    /// <inheritdoc/>
     public void CheckLocation(string locationName)
     {
         if (locationName == "First Draft - Bomb Shelter")
@@ -293,23 +383,14 @@ public class ArchipelagoLocationManager(ArchipelagoSession session)
         }
     }
 
-    /// <summary>
-    ///     Indicate whether the given location has been completed or not.
-    /// </summary>
-    /// <param name="locationName"></param>
-    /// <returns></returns>
+    /// <inheritdoc/>
     public bool IsLocationChecked(string locationName)
     {
         long locationId = GetLocationIdFromName(locationName);
         return IsLocationChecked(locationId);
     }
 
-    /// <summary>
-    ///     Indicate whether the given location has been completed or not.
-    ///     Warning, this uses location ID for optimisation reasons, you may want to use IsLocationChecked(string) instead.
-    /// </summary>
-    /// <param name="locationId"></param>
-    /// <returns></returns>
+    /// <inheritdoc/>
     public bool IsLocationChecked(long locationId)
     {
         if (GetAllLocationsChecked().Contains(locationId))
@@ -324,13 +405,13 @@ public class ArchipelagoLocationManager(ArchipelagoSession session)
         return GetAllMissingLocations().Contains(locationId);
     }
 
-    //TODO: docstring
+    /// <inheritdoc/>
     public bool IsLocationInPlay(long locationId)
     {
         return (IsLocationChecked(locationId) || IsLocationMissing(locationId));
     }
 
-    //TODO: docstring
+    /// <inheritdoc/>
     public bool IsLocationInPlay(string locationName)
     {
         return IsLocationInPlay(GetLocationIdFromName(locationName));
@@ -338,58 +419,14 @@ public class ArchipelagoLocationManager(ArchipelagoSession session)
 
     // Public methods
 
-    /// <summary>
-    ///     Count the locations involving opening a trunk and returns a dictionary with rooms and associated trunk counts.
-    /// </summary>
-    /// <returns>A dictionary with rooms and associated trunk counts.</returns>
-    public Dictionary<string, int> GetMaxTrunkForEachRoom()
-    {
-        Dictionary<string, int> trunkLocations = [];
-        foreach (long locationId in GetAllLocations())
-        {
-            if (!IsLocationInPlay(locationId))
-            {
-                continue;
-            }
-            string locationName = GetLocationNameFromId(locationId);
-            if (!locationName.StartsWith("Locked Trunk - "))
-            {
-                continue;
-            }
-            string[] nameparts = locationName.Split(" - ");
-            if (nameparts.Length != 3)
-            {
-                continue;
-            }
-            string roomName = nameparts[1].ToUpper();
-            int count = int.Parse(nameparts[2]);
-            if (trunkLocations.ContainsKey(roomName))
-            {
-                if (trunkLocations[roomName] < count)
-                {
-                    trunkLocations[roomName] = count;
-                }
-            }
-            else
-            {
-                trunkLocations.Add(roomName, count);
-            }
-        }
-        return trunkLocations;
-    }
-
-    /// <summary>
-    ///     Start of day behavior.
-    /// </summary>
+    /// <inheritdoc/>
     public void OnDayStart()
     {
         _registeredUnlocks.Clear();
     }
 
-    /// <summary>
-    ///     Synchronize server and local save file to keep offline completed checks on reconnect.
-    /// </summary>
-    /// <param name="saved"></param>
+
+    /// <inheritdoc/>
     public void InitialiseFromSave(IList<long> saved)
     {
         ICollection<long> allCheckedLocations = GetAllLocationsChecked();
@@ -403,19 +440,13 @@ public class ArchipelagoLocationManager(ArchipelagoSession session)
         }
     }
 
-    /// <summary>
-    ///     Get all checked location names.
-    /// </summary>
-    /// <returns></returns>
+    /// <inheritdoc/>
     public List<string> GetCheckedLocations()
     {
         return GetLocationNamesFromLocationIds(GetAllLocationsChecked()).ToList();
     }
 
-    /// <summary>
-    ///     Get all missing locations names.
-    /// </summary>
-    /// <returns></returns>
+    /// <inheritdoc/>
     public List<string> GetAllMissingLocationNames()
     {
         return GetLocationNamesFromLocationIds(GetAllMissingLocations()).ToList();
