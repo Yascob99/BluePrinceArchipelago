@@ -162,7 +162,7 @@ If your preferred platform/modloader/storefront combination is not listed, it ha
 
 If you prefer a simpler install we do have a [Thunderstore version]([https://thunderstore.io/c/blue-prince/p/BluePrinceArchipelago/BluePrinceArchipelago/](https://thunderstore.io/c/blue-prince/p/BluePrinceArchipelago/BluePrinceArchipelagoBepInEx/)).
 
-1. Install [Bepinex 6 version 755 x64]([BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.755+3fab71a.zip](https://builds.bepinex.dev/projects/bepinex_be/755/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.755%2B3fab71a.zip)
+1. Install [Bepinex 6 version 755 x64 (Direct Link)](https://builds.bepinex.dev/projects/bepinex_be/755/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.755%2B3fab71a.zip)
 Extract the files inside the  Blue Prince folder (Steam default of `C:\Program Files (x86)\Steam\steamapps\common\Blue Prince` )
 
 2. After installing Bepinex, start the game once from Steam. Wait for the game to start as normal then quit out. This will take some extra time only on the first time you do this on a fresh patch.
@@ -214,7 +214,7 @@ If you prefer a simpler install we do have a [Thunderstore version](https://thun
 
 #### Windows BepInEx Xbox GamePass Setup
 
-1. Install [Bepinex 6 version 755 x64]([BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.755+3fab71a.zip](https://builds.bepinex.dev/projects/bepinex_be/755/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.755%2B3fab71a.zip). Extract the files inside the  Blue Prince Installation folder. Xbox Gamepass defaults to  `C:\XboxGames` or `C:\Program Files\WindowsApps`. The folder might not be Named Blue Prince, but instead a meaningless string of numbers and letters.
+1. Install [Bepinex 6 build 788 x64 (Direct Link)](https://builds.bepinex.dev/projects/bepinex_be/788/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.788%2B5b766a3.zip). Extract the files inside the  Blue Prince Installation folder Under the `Content` Subfolder like below. Xbox Gamepass defaults to  `C:\XboxGames` or `C:\Program Files\WindowsApps`. The folder might not be Named Blue Prince, but instead a meaningless string of numbers and letters.
 
 2. After installing Bepinex, start the game once from Steam. Wait for the game to start as normal then quit out. This will take some extra time only on the first time you do this on a fresh patch.
 	- If you are on linux you will need to add the following to your steam launch options `WINEDLLOVERRIDES="winhttp=n,b" %command%`. You can find them by clicking the gear icon on the right side of the game and click properties.
@@ -222,7 +222,8 @@ If you prefer a simpler install we do have a [Thunderstore version](https://thun
 3. Download the Latest mod release from [here](https://github.com/Yascob99/BluePrinceArchipelago/releases) and if you haven't already the APworld Release from [here](https://github.com/BatmenzDW/Archipelago/releases).
 
 4. Extract the contents of the mod to <YourBluePrinceInstallLocationHere>/BepInEx/plugins/BluePrinceArchipelago. Your final folder should look something like this:
-<img width="598" height="149" alt="image" src="https://github.com/user-attachments/assets/9b6a8ec9-44dd-481f-b2f1-07839efcbfcd" />
+<img width="764" height="628" alt="image" src="https://github.com/user-attachments/assets/35304dbd-8018-477a-bd3d-472498d79e18" />
+
 
 5. Start the game. You will notice a new UI at the top. It is best to connect here before starting a new profile. This UI can be shown by pressing "/" and dismissed by pressing "ESC". This also doubles as your game client. Tying /help in the command box will show all the local commands. You can also run archipelago server commands from this console once connected. A lot of the commands are intended for dev usage to allow for progress when there is an issue with the mod.
 

@@ -20,7 +20,7 @@ public abstract class RoomHandler
     public Dictionary<string, HashSet<string>> ObservedFSMStates { get; } = [];
     public HashSet<string> AllowanceTokens { get; } = [];
 
-    private static Dictionary<string, List<PermanentUnlock>> _registeredUnlocks = [];
+    private static readonly Dictionary<string, List<PermanentUnlock>> _registeredUnlocks = [];
 
     public virtual void OnRoomDrafted(GameObject roomGameObject) {}
 
@@ -29,7 +29,7 @@ public abstract class RoomHandler
         string roomName = roomGameObject.name;
         if (_registeredUnlocks.ContainsKey(roomName))
         {
-            foreach (var unlock in _registeredUnlocks[roomName])
+            foreach (PermanentUnlock unlock in _registeredUnlocks[roomName])
             {
                 unlock.OnRoomDrafted(ModRoomManager.GetRoomInstance(roomName));
             }
@@ -37,8 +37,7 @@ public abstract class RoomHandler
         OnAfterRoomDraftedHook(roomGameObject);
     }
 
-    //TODO : Make it protected
-    public virtual void OnAfterRoomDraftedHook(GameObject roomGameObject) {}
+    protected virtual void OnAfterRoomDraftedHook(GameObject roomGameObject) {}
     public virtual void OnAllowanceTokenCollected(string token) {}
     public virtual void OnRoomUnlocked(ModRoom room) {}
     public virtual void OnItemCodeComplete() { }

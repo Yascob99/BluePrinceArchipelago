@@ -60,7 +60,7 @@ public class Armory : RoomHandler
         _ArmoryMenu = GameObject.Find(UI_GAME_OBJECT).transform.Find(ARMORY_MENU_GAME_OBJECT)?.gameObject;
     }
 
-    public override void OnAfterRoomDraftedHook(GameObject roomGameObject)
+    protected override void OnAfterRoomDraftedHook(GameObject roomGameObject)
     {
         ++currentInstance;
         SetupArmoryItems();

@@ -138,7 +138,7 @@ namespace BluePrinceArchipelago.Triggers
                 case EventID.Lost_and_Found_Floorplan_Found:
                     ModEventHandler.OnFloorplanFound("Lost and Found");
                     break;
-                case EventID.Treasure_Trove_Floorplan_Found: // TODO: This is doesn't work in vanilla, will need to re-hook it elsewhere
+                case EventID.Treasure_Trove_Floorplan_Found:
                     ModEventHandler.OnFloorplanFound("Treasure Trove");
                     break;
                 case EventID.Throne_Room_Floorplan_Found:
