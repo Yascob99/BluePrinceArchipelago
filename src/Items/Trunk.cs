@@ -20,12 +20,9 @@ namespace BluePrinceArchipelago.Items
     /// </summary>
     public class TrunkManager
     {
-        private Dictionary<string, int> _TrunkCounts = [];
-        private Dictionary<string, int> _MaxTrunkCounts = [];
-        public Dictionary<string, int> TrunkCounts { 
-            get { return _TrunkCounts; }
-            set { _TrunkCounts = value; }
-        }
+        private const int MAX_TRUNK_COUNT = 100;
+        private const int NO_MORE_TRUNKS = -1;
+        private const string TRUNK_LOG_TAG = "TRUNK";
 
         public Dictionary<string, bool> TrunkHooked { get; set; } = [];
 
@@ -36,85 +33,72 @@ namespace BluePrinceArchipelago.Items
 
         public int TrunkChance { get; set; } = 0;
 
-        public TrunkManager()
-        {
-        }
-
-        /// <summary>
-        ///     Pulls from the saved state to initialize the current trunk counts.
-        /// </summary>
-        public void InitializeFromSave() {
-            if (ArchipelagoClient.Authenticated) {
-                State.InitializeTrunkCounts();
-                return;
-            }
-            
-        }
-
-        public void Initialize()
-        {
-            _MaxTrunkCounts = ArchipelagoClient.LocationManager.GetMaxTrunkForEachRoom();
-            foreach (string room in _MaxTrunkCounts.Keys)
-            {
-                if (!_TrunkCounts.ContainsKey(room))
-                {
-                    _TrunkCounts[room] = 0;
-                }
-            }
-            State.UpdateTrunkCounts();
-        }
-
         /// <summary>
         ///     When a trunk is opened.
         /// </summary>
-        public void OnTrunkOpen() {
-            //string currentRoom = ModInstance.TheGrid.GetStringVariable("CURRENT ROOM").Value;
+        public static void OnTrunkOpen()
+        {
             string currentRoom = GameObject.Find("__SYSTEM/HUD/Room Text").GetComponent<TextMeshPro>().text.ToTitleCase();
-            for (int i = 1; i <= 100; ++i) //TODO: extract max trunk count.
+            int trunkNumber = GetNextTrunkLocationNumber(currentRoom);
+            if (trunkNumber != NO_MORE_TRUNKS)
             {
-                string locationName = $"Locked Trunk - {currentRoom} - {i}";
-                Logging.LogWarning(locationName, "DEBUG");
+                ModInstance.ModEventHandler.OnTrunkOpened(currentRoom, trunkNumber);
+            }
+        }
+
+        private static int GetNextTrunkLocationNumber(string roomName)
+        {
+            for (int i = 1; i <= MAX_TRUNK_COUNT; ++i)
+            {
+                string locationName = GetTrunkLocation(roomName, i);
+                Logging.Log(locationName, TRUNK_LOG_TAG);
                 if (!ArchipelagoClient.LocationManager.IsLocationInPlay(locationName))
                 {
-                    Logging.LogWarning("Location not in play, all trunks in this room collected", "DEBUG");
-                    return; //No more trunks in this room
+                    Logging.Log("Location not in play, all trunks in this room collected", TRUNK_LOG_TAG);
+                    return NO_MORE_TRUNKS; //No more trunks in this room
                 }
                 if (!ArchipelagoClient.LocationManager.IsLocationChecked(locationName))
                 {
-                    Logging.LogWarning("Location found, giving", "DEBUG");
-                    ModInstance.ModEventHandler.OnTrunkOpened(currentRoom, i);
-                    return;
+                    Logging.Log($"Location found, number: {i}", TRUNK_LOG_TAG);
+                    return i;
                 }
-                Logging.LogWarning("Location already collected, continuing", "DEBUG");
+                Logging.Log("Location already collected, continuing", TRUNK_LOG_TAG);
             }
+            // All 100 trunks obtained, impressive!
+            return NO_MORE_TRUNKS;
         }
 
         public void TrySpawnTrunk(ModRoom room) {
             CheckingForTrunkSpawn = false; //Set it to false, just in case.
-            Logging.Log($"Attempting to Spawn Trunk in {room.Name}.\n\tTrunk Spawned: {TrunkSpawned}\n\tTrunk Location Count: {_TrunkCounts.ContainsKey(room.Name)}\n\tTrunk Location Max: {_MaxTrunkCounts.ContainsKey(room.Name)}", "Trunks");
+            Logging.Log($"Attempting to Spawn Trunk in {room.Name}.\n\tTrunk Spawned: {TrunkSpawned}", "Trunks");
             // Check if a trunk was spawned by the item code. If not attempt a trunk spawn.
-            if (_TrunkCounts.ContainsKey(room.Name) && _MaxTrunkCounts.ContainsKey(room.Name) && !TrunkSpawned) {
-                Logging.Log($"Room has trunk locations.\n\tCurrent Trunks: {_TrunkCounts[room.Name]}\n\tMax Trunks: {_MaxTrunkCounts[room.Name]}", "Trunks");
-                if (_TrunkCounts[room.Name] <= _MaxTrunkCounts[room.Name]) {
-
-                    // Check if the player rolled a trunk on the additional trunk chance.
-                    System.Random rng = new();
-                   
-                    int TrunkRNG = rng.Next(100) + 1;
-                    Logging.Log($"Rolling to spawn trunk with {TrunkChance} and Rolled RNG of {TrunkRNG}", "Trunks");
-                    if (TrunkChance >= TrunkRNG)
+            if (RoomHasTrunkLocationLeft(room.Name) && !TrunkSpawned) {
+                Logging.Log($"Room has trunk locations.", "Trunks");
+                // Check if the player rolled a trunk on the additional trunk chance.
+                int TrunkRNG = new System.Random().Next(100) + 1;
+                Logging.Log($"Rolling to spawn trunk with {TrunkChance} and Rolled RNG of {TrunkRNG}", "Trunks");
+                if (TrunkChance >= TrunkRNG)
+                {
+                    if (TryInstantiateTrunk(room))
                     {
-                        if (TryInstantiateTrunk(room))
-                        {
-                            Logging.Log($"Trunk Spawned Successfully in {room.Name}", "Trunks");
-                        }
+                        Logging.Log($"Trunk Spawned Successfully in {room.Name}", "Trunks");
                     }
                 }
             }
             TrunkSpawned = false;
         }
 
-        private bool TryInstantiateTrunk(ModRoom room) {
+        private static string GetTrunkLocation(string roomName, int trunkNumber)
+        {
+            return $"Locked Trunk - {roomName.ToTitleCase()} - {trunkNumber}";
+        }
+
+        private static bool RoomHasTrunkLocationLeft(string roomName)
+        {
+            return (GetNextTrunkLocationNumber(roomName) != NO_MORE_TRUNKS);
+        }
+
+        private static bool TryInstantiateTrunk(ModRoom room) {
             GameObject roomGameObject = ModRoomManager.GetRoomInstance(room.Name.ToTitleCase());
             if (roomGameObject != null) {
                 List<GameObject> TrunkSpawns = roomGameObject.FindChildGameObjectsRecursive("TRUNK SPWN", true);
@@ -132,7 +116,7 @@ namespace BluePrinceArchipelago.Items
             return false;
         }
 
-        public static Transform GetTrunkPrefab() { 
+        private static Transform GetTrunkPrefab() { 
             SpawnPool ItemSpawnPool = GameObjectExtensions.FindInHierarchy("__SYSTEM/Pickup Spawn Pools").GetComponent<SpawnPool>();
             return ItemSpawnPool?.prefabs["TRUNK"] ?? null;
         }
