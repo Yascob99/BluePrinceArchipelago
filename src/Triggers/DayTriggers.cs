@@ -67,6 +67,7 @@ namespace BluePrinceArchipelago.Triggers
                 PickerManager.ReloadArrays();
                 ModRoomManager.SyncRoomPoolsWithArchipelago();
 
+                AlzaraTrap.Trigger();
                 FSMPatches.MorningOrConnectCommonPatches();
 
                 // If we have any queued death links, kill the player at the start of the day.
