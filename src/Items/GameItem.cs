@@ -140,32 +140,8 @@ namespace BluePrinceArchipelago.Items
                 Logging.LogWarning($"{_name} swirly has already been placed on {gameInstance.GetPath()}.");
                 return;
             }
-            PlaceSwirlyOnGameInstance(gameInstance);
-        }
-
-        private void PlaceSwirlyOnGameInstance(GameObject gameInstance)
-        {
-            GameObject prefab = GetPrefab();
-            if (prefab == null)
-            {
-                Logging.LogWarning($"Unable to find prefab for {_name}. Item is either unimplemented or not present in the assets.");
-                return;
-            }
-            //Instantiate a copy of the game object at the location of the spawn pool game object.
-            GameObject swirlyPrefabGameObject = GameObject.Instantiate(prefab, gameInstance.transform.position, gameInstance.transform.rotation);
-            // Get the APswirly Component of the prefab
-            GameObject swirlyGameObject = swirlyPrefabGameObject?.transform?.GetChild(0)?.gameObject;
-            if (swirlyGameObject == null)
-            {
-                Logging.LogWarning($"Unable to find APSwirly for {_name}.");
-                GameObject.Destroy(swirlyPrefabGameObject);
-                return;
-            }
-            // Reparent the the AP Swirly to the Archipelago Mod GameObject.
-            swirlyGameObject.transform.parent = gameInstance.transform;
-            swirlyGameObject.layer = 10;
+            PlaceSwirly(gameInstance.transform, false);
             RegisterSwirlyGameInstance(gameInstance);
-            GameObject.Destroy(swirlyPrefabGameObject);
         }
 
         private GameObject GetPrefab()
@@ -210,8 +186,7 @@ namespace BluePrinceArchipelago.Items
                     Logging.LogError($"Unable to find the item model for {_name.ToTitleCase()}");
                     return;
                 }
-                AddNotificationSwirly(itemModel);
-
+                PlaceSwirly(itemModel, true);
                 ScoutedItemInfo scout = ScoutLocationReward();
                 if (scout == null)
                 {
@@ -397,7 +372,7 @@ namespace BluePrinceArchipelago.Items
             return scout;
         }
 
-        private void AddNotificationSwirly(Transform itemModel)
+        private void PlaceSwirly(Transform instance, bool inNotification)
         {
             GameObject prefab = GetPrefab();
             if (prefab == null)
@@ -405,14 +380,29 @@ namespace BluePrinceArchipelago.Items
                 Logging.LogWarning($"Unable to find prefab for {_name}. Item is either unimplemented or not present in the assets.");
                 return;
             }
-            //TODO : Can be this be part of the same method to add swirly?
-            //Instantiate a the AP Object at the original's position
-            GameObject APGO = GameObject.Instantiate(prefab, itemModel.position, itemModel.rotation, itemModel.parent);
-            APGO.transform.localScale = itemModel.localScale;
-            APGO.name = itemModel.name;
-            itemModel.gameObject.DestroyAllChildren();
-            APGO.MoveChildrenTo(itemModel.gameObject);
-            GameObject.Destroy(APGO);
+            if (inNotification)
+            {
+                GameObject archipelagoGameObject = GameObject.Instantiate(prefab, instance.position, instance.rotation, instance.parent);
+                archipelagoGameObject.transform.localScale = instance.localScale;
+                archipelagoGameObject.name = instance.name;
+                instance.gameObject.DestroyAllChildren();
+                archipelagoGameObject.MoveChildrenTo(instance.gameObject);
+                GameObject.Destroy(archipelagoGameObject);
+            }
+            else
+            {
+                GameObject archipelagoGameObject = GameObject.Instantiate(prefab, instance.position, instance.rotation);
+                GameObject swirlyGameObject = archipelagoGameObject?.transform?.GetChild(0)?.gameObject;
+                if (swirlyGameObject == null)
+                {
+                    Logging.LogWarning($"Unable to find APSwirly for {_name}.");
+                    GameObject.Destroy(archipelagoGameObject);
+                    return;
+                }
+                swirlyGameObject.transform.parent = instance;
+                swirlyGameObject.layer = 10;
+                GameObject.Destroy(archipelagoGameObject);
+            }
         }
 
         private Transform GetItemModelFromYouFoundTransform(Transform child)
