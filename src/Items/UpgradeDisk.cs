@@ -2,7 +2,6 @@ using BluePrinceArchipelago.Archipelago;
 using BluePrinceArchipelago.Utils;
 using System.Collections.Generic;
 using UnityEngine;
-using Archipelago.MultiClient.Net.Models;
 using BluePrinceArchipelago.Rooms;
 using System;
 #if Bep
@@ -242,6 +241,16 @@ namespace BluePrinceArchipelago.Items
         public static string DiskNameToLocationName(string diskName)
         {
             return diskName.Replace("LADYSHIPS", "LADYSHIP\'s").Replace("AND ", "& ").Replace("FOUNDATION", "THE FOUNDATION");
+        }
+
+        public GameObject GetGameInstance()
+        {
+            int id = _index + 1;
+            if (id < 10)
+            {
+                return GameObject.Find($"__SYSTEM/Pickup Spawn Pools/UPGRADE DISK(Clone)00{id}")?.gameObject;
+            }
+            return GameObject.Find($"__SYSTEM/Pickup Spawn Pools/UPGRADE DISK(Clone)0{id}")?.gameObject;
         }
 
         private static GameObject GetItemDropObject(string location, GameObject roomInstance)

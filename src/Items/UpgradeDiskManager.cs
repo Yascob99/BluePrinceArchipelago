@@ -107,18 +107,7 @@ namespace BluePrinceArchipelago.Items
         {
             foreach (UpgradeDisk disk in _upgradeDisks.Values)
             {
-                //TODO: ask the disk for its game instance instead of accessing its private Id.
-                int id = disk.Id;
-                GameObject gameInstance;
-                // Get the APswirly Component of the Prefab and reparent it to the spawn prefab.
-                if (id < 10)
-                {
-                    gameInstance = GameObject.Find($"__SYSTEM/Pickup Spawn Pools/UPGRADE DISK(Clone)00{id}")?.gameObject;
-                }
-                else
-                {
-                    gameInstance = GameObject.Find($"__SYSTEM/Pickup Spawn Pools/UPGRADE DISK(Clone)0{id}")?.gameObject;
-                }
+                GameObject gameInstance = disk.GetGameInstance();
                 if (gameInstance == null)
                 {
                     return;
