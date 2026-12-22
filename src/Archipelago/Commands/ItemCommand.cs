@@ -53,9 +53,9 @@ namespace BluePrinceArchipelago.Archipelago.Commands
                     {
                         GiveItem(itemName);
                     }
-                    catch (Exception e)
+                    catch (KeyNotFoundException)
                     {
-                        Logging.LogError($"Error receiving {itemName}.\n{e}");
+                        Logging.LogError($"Error receiving {itemName}. No match found.");
                         List<string> itemList = GameItemManager.GetInstance().GetGameItemList();
                         itemList.AddRange(UpgradeDiskManager.GetUpgradeDiskNames());
                         string closestMatch = Algorithm.ClosestMatchingString(itemName, itemList);

@@ -51,12 +51,12 @@ class Workshop : RoomHandler
     private const string WORKSHOP_FSM_SUBPATH = "ICONS TEXT";
 
     private static int currentInstance = 0;
-    
+
     /// <summary>
     /// Hook the workshop menu for the possibility to lock crafts and attach the swirly effect to workshop items.
     /// </summary>
     /// <param name="roomGameObject">Unused</param>
-    public override void OnAfterRoomDraftedHook(GameObject roomGameObject)
+    protected override void OnAfterRoomDraftedHook(GameObject roomGameObject)
     {
         ++currentInstance;
         if (!ArchipelagoOptions.WorkshopSanity)

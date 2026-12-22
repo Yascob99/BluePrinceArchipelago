@@ -31,11 +31,6 @@ namespace BluePrinceArchipelago.Rooms.RoomHandlers
             }
         }
 
-        private static void UpdateFloorplanVariable(string boolVariable, string roomName)
-        {
-            ModInstance.GlobalManager.GetBoolVariable(boolVariable).Value = ModRoomManager.GetRoomByName(roomName).IsUnlocked;
-        }
-
         private static void GetHints()
         {
             List<string> floorplanLocations = ["Floorplan - Dovecote", "Floorplan - Kennel", "Floorplan - Clock Tower", "Floorplan - Solarium", "Floorplan - Dormitory", "Floorplan - Vestibule", "Floorplan - Casino", "Floorplan - Classroom"];

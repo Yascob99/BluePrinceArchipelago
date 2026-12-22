@@ -5,7 +5,7 @@ namespace BluePrinceArchipelago.Rooms.RoomHandlers
 {
     public class UtilityCloset : RoomHandler
     {
-        public override void OnAfterRoomDraftedHook(GameObject roomGameObject)
+        protected override void OnAfterRoomDraftedHook(GameObject roomGameObject)
         {
             //Important to run the prevent default code of Gemstone Caverns. Don't remove yet.
         }

@@ -1,9 +1,11 @@
-﻿namespace BluePrinceArchipelago.Triggers
+﻿using BluePrinceArchipelago.Items;
+
+namespace BluePrinceArchipelago.Triggers
 {
     public static class TrunkTriggers
     {
         public static void OnTrunkOpened() {
-            ModInstance.TrunkManager.OnTrunkOpen();
+            TrunkManager.OnTrunkOpen();
         }
     }
 }

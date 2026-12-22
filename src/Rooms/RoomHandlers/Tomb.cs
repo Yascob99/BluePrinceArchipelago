@@ -14,7 +14,7 @@ class Tomb : RoomHandler
     {
         ModInstance.ModEventHandler.OnMoraJaiSolved("Tomb");
     }
-    public override void OnAfterRoomDraftedHook(GameObject roomGameObject)
+    protected override void OnAfterRoomDraftedHook(GameObject roomGameObject)
     {
         if (ArchipelagoOptions.UpgradeDiskSanity)
         {

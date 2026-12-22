@@ -13,6 +13,7 @@ using Il2CppHutongGames.PlayMaker;
 using Il2CppHutongGames.PlayMaker.Actions;
 #endif
 using System;
+using System.Linq;
 using UnityEngine;
 
 namespace BluePrinceArchipelago.Patches
@@ -98,28 +99,6 @@ namespace BluePrinceArchipelago.Patches
         public static int depth = 0;
 
         public static int steamDepth = 0;
-
-        // TODO: Find a hook that works for Mora Jai Boxes
-        // [HarmonyPatch(typeof(MorajaiController), nameof(MorajaiController.CheckCorners))]
-        // [HarmonyPostfix]
-        // static void MorajaiPostfix(MorajaiController __instance)
-        // {
-        //     if (__instance == null) return;
-        //     var gameObject = __instance.gameObject?.transform?.parent?.gameObject;
-        //     if (gameObject == null) return;
-
-        //     var value = __instance.hasSolved;
-
-        //     Logging.Log($"Morajai Puzzle {gameObject.name} solved: {value}");
-
-        //     foreach (var roomHandler in RoomHandler.RoomHandlers.Values)
-        //     {
-        //         if (roomHandler.MorajaiPuzzles.Contains(gameObject.name) && value)
-        //         {
-        //             roomHandler.OnMorajaiPuzzleSolved(gameObject.name);
-        //         }
-        //     }
-        // }
 
         [HarmonyPatch(typeof(SendEvent), "OnEnter")]
         [HarmonyPrefix]
@@ -296,6 +275,29 @@ namespace BluePrinceArchipelago.Patches
             }
             __instance.Finish();
             return false;
+        }
+    }
+
+    static class MoraJaiBoxControllerPatch
+    {
+        [HarmonyPatch(typeof(MorajaiController), "Start")]
+        [HarmonyPrefix]
+        public static void MoraJaiBoxControllerStartPrefix(MorajaiController __instance)
+        {
+            if (Archipelago.ArchipelagoOptions.MoraJaiBoxColorCodes == null)
+            {
+                Logging.LogWarning($"vanilla MoraJai code: {__instance.colorCode}", nameof(MoraJaiBoxControllerPatch));
+                return;
+            }
+
+            Logging.LogWarning($"vanilla MoraJai code: {__instance.colorCode}", nameof(MoraJaiBoxControllerPatch));
+
+            string path = __instance.gameObject.GetPath();
+
+            if (Archipelago.ArchipelagoOptions.MoraJaiBoxColorCodes.Any(kvp => path.Contains(kvp.Key, StringComparison.InvariantCultureIgnoreCase)))
+            {
+                __instance.colorCode = Archipelago.ArchipelagoOptions.MoraJaiBoxColorCodes.First(kvp => path.Contains(kvp.Key, StringComparison.InvariantCultureIgnoreCase)).Value;
+            }
         }
     }
 }

@@ -270,7 +270,7 @@ namespace BluePrinceArchipelago.Resources
         {
             AdjustGems(100);
             AdjustGold(500);
-            AdjustSteps(500);
+            StepResourceManager.SetSteps(500);
             AdjustDice(200);
             AdjustKeys(100);
         }

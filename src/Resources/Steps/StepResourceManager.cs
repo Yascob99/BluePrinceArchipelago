@@ -2,6 +2,7 @@ using BluePrinceArchipelago.Items;
 using BluePrinceArchipelago.Utils;
 using System;
 using UnityEngine;
+
 #if Bep
 using HutongGames.PlayMaker.Actions;
 using HutongGames.PlayMaker;
@@ -135,19 +136,13 @@ namespace BluePrinceArchipelago.Resources
             float waitTime = 0.2f;
             if (stepChange > 0)
             {
-                if (stepChange < 11)
-                {
-                    waitTime = (0.2f / stepChange);
-                }
+                waitTime = GetVariableWaitTime(stepChange);
                 _oldSteps++;
                 
             }
             else if (stepChange < 0)
             {
-                if (-stepChange < 11)
-                {
-                    waitTime = (0.2f / -stepChange);
-                }
+                waitTime = GetVariableWaitTime(-stepChange);
                 _oldSteps--;
             }
             string textSteps = Math.Clamp(_oldSteps, 0, int.MaxValue).ToString();
@@ -156,6 +151,19 @@ namespace BluePrinceArchipelago.Resources
             return waitTime;
         }
 
+        /// <summary>
+        ///     Returns a wait time scaled by the number of steps that were updated, maxing out at 10+
+        /// </summary>
+        /// <param name="stepChange">The difference between old steps and current steps.</param>
+        /// <returns>A float waitTime</returns>
+        private static float GetVariableWaitTime(int stepChange) {
+            float waitTime = 0.02f;
+            if (stepChange < 10)
+            {
+                waitTime = (0.2f / stepChange);
+            }
+            return waitTime;
+        }
 
         /// <summary>
         ///     Runs the IEnumerator if it meets the correct condition.
@@ -163,17 +171,10 @@ namespace BluePrinceArchipelago.Resources
         private void RunUpdater()
         {
             // If the MB is initialized
-            if (_initialized)
+            if (!_isRunning && _initialized)
             {
-                if (!ModInstance.IsInRun) {
-                    _initialized = false;
-                }
-                else if (!_isRunning)
-                {
-                    Logging.Log("Starting Step Updater", "Resources");
-                    _isRunning = true;
-                    _instance.StartCoroutine(_instance.UpdateSteps());
-                }
+                _isRunning = true;
+                this.StartCoroutine(UpdateSteps());
             }
         }
 
@@ -182,17 +183,10 @@ namespace BluePrinceArchipelago.Resources
         ///     Runs the IEnumerator if it meets the correct conditions.
         /// </summary>
         private void RunWaitUntilUnfrozen() {
-            if (_initialized)
+            if (!_waitingForUnfreeze && ModInstance.IsInRun && _initialized)
             {
-                if (!ModInstance.IsInRun)
-                {
-                    _initialized = false;
-                }
-                else if (!_waitingForUnfreeze)
-                {
-                    Logging.Log("Starting Wait Until Unfrozen", "Resources");
-                    _instance.StartCoroutine(_instance.WaitUntilUnfrozen());
-                }
+                Logging.Log("Starting Wait Until Unfrozen", "Resources");
+                this.StartCoroutine(WaitUntilUnfrozen());
             }
         }
 
@@ -399,6 +393,7 @@ namespace BluePrinceArchipelago.Resources
             _bedUISlide = GameObject.Find("__SYSTEM/HUD/Steps/Steps Icon/Bed UI Slide");
             _stepTimeDelete = GameObject.Find("__SYSTEM/HUD/Steps/Step Time delete (and gloabl variable)");
             _dareEngine = GameObjectExtensions.FindInHierarchy("DAY/DARE ENGINE");
+            ModInstance.StepManager.SendEvent("Update");
             _initialized = true;
         }
 

@@ -5,7 +5,7 @@ namespace BluePrinceArchipelago.Rooms.RoomHandlers
 {
     public class Laboratory : RoomHandler
     {
-        public override void OnAfterRoomDraftedHook(GameObject roomGameObject)
+        protected override void OnAfterRoomDraftedHook(GameObject roomGameObject)
         {
             // Runs the code to prevent Gemstone Cavern from being unlocked normally. Don't remove yet.
         }

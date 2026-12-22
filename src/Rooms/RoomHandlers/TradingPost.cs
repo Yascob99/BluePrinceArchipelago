@@ -27,7 +27,7 @@ namespace BluePrinceArchipelago.Rooms.RoomHandlers
             ModInstance.ModEventHandler.OnMoraJaiSolved("Trading Post");
         }
 
-        public override void OnAfterRoomDraftedHook(GameObject roomGameObject)
+        protected override void OnAfterRoomDraftedHook(GameObject roomGameObject)
         {
             if (ArchipelagoOptions.UpgradeDiskSanity)
             {
