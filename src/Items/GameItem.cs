@@ -130,6 +130,10 @@ namespace BluePrinceArchipelago.Items
         /// <param name="gameInstance">In-game object to add the swirly effect on.</param>
         public void AddSwirly(GameObject gameInstance)
         {
+            if (_found)
+            {
+                return;
+            }
             if (gameInstance == null)
             {
                 Logging.LogWarning($"Error finding game object for {_name}.");
@@ -161,51 +165,60 @@ namespace BluePrinceArchipelago.Items
         /// </summary>
         public void ReplaceNotifications()
         {
-            bool foundModel = false;
+            if (_found)
+            {
+                return;
+            }
+            ScoutedItemInfo scout = ScoutLocationReward();
+            if (scout == null)
+            {
+                return;
+            }
+            string playerName = scout?.Player?.Name ?? "";
+            if (playerName == "")
+            {
+                Logging.LogError($"Scouted player name is empty for {_name}");
+                return;
+            }
+            ICollection<Transform> youFoundTransforms = GetYouFoundTransforms();
+            if (youFoundTransforms.Count == 0)
+            {
+                Logging.LogWarning($"Unable to find a 'You ___' notification for {_name}.");
+                return;
+            }
+            foreach (Transform youFoundTransform in youFoundTransforms)
+            {
+                Transform itemModel = GetItemModelFromYouFoundTransform(youFoundTransform);
+                if (itemModel == null)
+                {
+                    Logging.LogError($"Unable to find the item model for {_name}");
+                    continue;
+                }
+                PlaceSwirly(itemModel, true);        
+                ReplaceNotificationText(youFoundTransform, scout, playerName);
+            }
+        }
+
+        private ICollection<Transform> GetYouFoundTransforms()
+        {
+            List<Transform> foundModels = [];
             string youName = GetYouFoundName();
             GameObject youFoundText = GetYouFoundTextObject();
             if (youFoundText == null)
             {
                 Logging.LogWarning($"Unable to find the 'You Found Text' GameObject.");
-                return;
+                return [];
             }
-
             for (int t = 0; t < youFoundText.transform.childCount; t++)
             {
                 Transform child = youFoundText.transform.GetChild(t);
                 // Tries to find all related You___Messages"
-                if (!IsCorrespondingYouFoundObject(youName, child))
+                if (IsCorrespondingYouFoundObject(youName, child))
                 {
-                    continue;
+                    foundModels.Add(child);
                 }
-                foundModel = true;
-
-                Transform itemModel = GetItemModelFromYouFoundTransform(child);
-                if (itemModel == null)
-                {
-                    Logging.LogError($"Unable to find the item model for {_name.ToTitleCase()}");
-                    return;
-                }
-                PlaceSwirly(itemModel, true);
-                ScoutedItemInfo scout = ScoutLocationReward();
-                if (scout == null)
-                {
-                    return;
-                }
-
-                string playerName = scout?.Player?.Name ?? "";
-                if (playerName == "")
-                {
-                    Logging.LogError($"Scouted player name is empty for {_name}");
-                    return;
-                }
-
-                ReplaceNotificationText(child, scout, playerName);
             }
-            if (!foundModel)
-            {
-                Logging.LogWarning($"Unable to find a 'You ___' notification for {_name}.");
-            }
+            return foundModels;
         }
 
         private bool IsCorrespondingYouFoundObject(string youName, Transform child)
