@@ -113,7 +113,7 @@ namespace BluePrinceArchipelago.Items
                     return;
                 }
                 disk.AddSwirly(gameInstance);
-                disk.ReplaceNotifications(gameInstance);
+                disk.ReplaceNotifications();
             }
         }
     }

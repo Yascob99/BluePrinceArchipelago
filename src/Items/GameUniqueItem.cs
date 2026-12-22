@@ -272,7 +272,7 @@ namespace BluePrinceArchipelago.Items
         {
             GameObject spawnObj = FindSpawnObject() ?? _inventoryGameObject;
             AddSwirly(spawnObj);
-            ReplaceNotifications(spawnObj);
+            ReplaceNotifications();
         }
 
         private void ChangePickUpAction()

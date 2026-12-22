@@ -28,7 +28,7 @@ namespace BluePrinceArchipelago.Items
 
     public interface IReplaceableNotification
     {
-        public void ReplaceNotifications(GameObject gameInstance);
+        public void ReplaceNotifications();
     }
 
     //TODO: Move to a dedicated file
@@ -140,17 +140,17 @@ namespace BluePrinceArchipelago.Items
                 Logging.LogWarning($"{_name} swirly has already been placed on {gameInstance.GetPath()}.");
                 return;
             }
+            PlaceSwirlyOnGameInstance(gameInstance);
+        }
+
+        private void PlaceSwirlyOnGameInstance(GameObject gameInstance)
+        {
             GameObject prefab = GetPrefab();
             if (prefab == null)
             {
                 Logging.LogWarning($"Unable to find prefab for {_name}. Item is either unimplemented or not present in the assets.");
                 return;
             }
-            PlaceSwirlyOnGameInstance(gameInstance, prefab);
-        }
-
-        private void PlaceSwirlyOnGameInstance(GameObject gameInstance, GameObject prefab)
-        {
             //Instantiate a copy of the game object at the location of the spawn pool game object.
             GameObject swirlyPrefabGameObject = GameObject.Instantiate(prefab, gameInstance.transform.position, gameInstance.transform.rotation);
             // Get the APswirly Component of the prefab
@@ -183,8 +183,7 @@ namespace BluePrinceArchipelago.Items
         /// <summary>
         ///     Replaces an AP Item's notification with the appropriate item data and the UI model with the AP model.
         /// </summary>
-        /// <param name="gameInstance">The GameObject of the item.</param>
-        public void ReplaceNotifications(GameObject gameInstance)
+        public void ReplaceNotifications()
         {
             bool foundModel = false;
             string youName = GetYouFoundName();
@@ -205,11 +204,13 @@ namespace BluePrinceArchipelago.Items
                 }
                 foundModel = true;
 
-                bool itemModelFound = AddNotificationSwirly(gameInstance, child);
-                if (!itemModelFound)
+                Transform itemModel = GetItemModelFromYouFoundTransform(child);
+                if (itemModel == null)
                 {
+                    Logging.LogError($"Unable to find the item model for {_name.ToTitleCase()}");
                     return;
                 }
+                AddNotificationSwirly(itemModel);
 
                 ScoutedItemInfo scout = ScoutLocationReward();
                 if (scout == null)
@@ -224,11 +225,7 @@ namespace BluePrinceArchipelago.Items
                     return;
                 }
 
-                bool flowControl = ReplaceNotificationText(child, scout, playerName);
-                if (!flowControl)
-                {
-                    return;
-                }
+                ReplaceNotificationText(child, scout, playerName);
             }
             if (!foundModel)
             {
@@ -241,7 +238,7 @@ namespace BluePrinceArchipelago.Items
             return child.gameObject.name.Contains(youName) && !CheckSimilar(_name, child);
         }
 
-        private bool ReplaceNotificationText(Transform child, ScoutedItemInfo scout, string playerName)
+        private static void ReplaceNotificationText(Transform child, ScoutedItemInfo scout, string playerName)
         {
 
             string scoutItemName = scout?.ItemName ?? "";
@@ -371,7 +368,6 @@ namespace BluePrinceArchipelago.Items
                 GameObject.Destroy(desObj);
             }
             GameObject.Destroy(textObject);
-            return true;
         }
 
         private static Transform GetTextObjectsFromYouFoundTransform(Transform child)
@@ -382,7 +378,6 @@ namespace BluePrinceArchipelago.Items
             {
                 textObjects = GameObject.Find($"UI OVERLAY CAM/You Found Text/{child.name}/GameObject")?.transform;
             }
-
             return textObjects;
         }
 
@@ -402,24 +397,22 @@ namespace BluePrinceArchipelago.Items
             return scout;
         }
 
-        private bool AddNotificationSwirly(GameObject gameInstance, Transform child)
+        private void AddNotificationSwirly(Transform itemModel)
         {
-            Transform itemModel = GetItemModelFromYouFoundTransform(child);
-            if (itemModel == null)
+            GameObject prefab = GetPrefab();
+            if (prefab == null)
             {
-                Logging.LogError($"Unable to find the item model for {_name.ToTitleCase()}");
-                return false;
+                Logging.LogWarning($"Unable to find prefab for {_name}. Item is either unimplemented or not present in the assets.");
+                return;
             }
-
             //TODO : Can be this be part of the same method to add swirly?
             //Instantiate a the AP Object at the original's position
-            GameObject APGO = GameObject.Instantiate(gameInstance, itemModel.position, itemModel.rotation, itemModel.parent);
+            GameObject APGO = GameObject.Instantiate(prefab, itemModel.position, itemModel.rotation, itemModel.parent);
             APGO.transform.localScale = itemModel.localScale;
             APGO.name = itemModel.name;
             itemModel.gameObject.DestroyAllChildren();
             APGO.MoveChildrenTo(itemModel.gameObject);
             GameObject.Destroy(APGO);
-            return true;
         }
 
         private Transform GetItemModelFromYouFoundTransform(Transform child)
