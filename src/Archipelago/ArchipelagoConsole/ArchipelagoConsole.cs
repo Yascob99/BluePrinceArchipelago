@@ -19,11 +19,13 @@ namespace BluePrinceArchipelago.Archipelago;
 /// </summary>
 public static class ArchipelagoConsole
 {
+    public static bool isApplyingFilters;
     private static bool _hidden = true;
     private static bool _hideall = true;
     private static bool _showOnlyRelevantMessages = true;
-
-    private static List<string> _logLines = new();
+    public static List<ArchipelagoConsoleMessage> messages;
+    public static List<string> logLines = new();
+    public static int consoleLines = 0;
     private static Vector2 _scrollView;
     private static Rect _window;
     private static Rect _scroll;
@@ -37,13 +39,20 @@ public static class ArchipelagoConsole
     private static int _previousEnd = 0;
     private static float _lastUpdateTime = Time.time;
     private const float _hideTimeout = 15f;
-    private const int _maxLogLines = 5000;
+    public const int maxLogLines = 5000;
     private static List<string> filters = new List<string>();
     private static string _commandText = "/help";
     private static Rect _commandTextRect;
     private static Rect _sendCommandButton;
     private static List<string> _previousCommands = [];
-    private static string[] _appliedFilters = [];
+
+    /// <summary>
+    ///     Possible filters:
+    ///     One of Local, Server, or All
+    ///     Relevant - Apply to show only messages related to the player and other important server messages.
+    ///     Deathlink - Whether to show Deathlink messages.
+    /// </summary>
+    public static string[] appliedFilters = [];
     private static List<ArchipelagoConsoleMessage> _messages = [];
     private static int _previousCommandPointer = -1;
     private static List<string> _textFieldNames = ["URI", "SlotName", "Password", "CommandText"];
@@ -98,13 +107,13 @@ public static class ArchipelagoConsole
         {
             foreach (string submessage in submessages)
             {
-                _logLines.Add(submessage);
+                logLines.Add(submessage);
             }
             _lastUpdateTime = Time.time;
             UpdateWindow();
             return;
         }
-        _logLines.Add(message);
+        logLines.Add(message);
         _lastUpdateTime = Time.time;
         UpdateWindow();
     }
@@ -334,15 +343,15 @@ public static class ArchipelagoConsole
     public static void UpdateWindow()
     {
         _scrollText = "";
-        int currentLogLines = _logLines.Count;
+        int currentLogLines = logLines.Count;
         // Create a behind the scenes text form of the log that is cached;
-        int start = Math.Max(0, currentLogLines - _maxLogLines);
+        int start = Math.Max(0, currentLogLines - maxLogLines);
         // If the scrolltext has not been initialized.
         if (_previousScrollText == "")
         {
             for (var i = start; i < currentLogLines; i++)
             {
-                _previousScrollText += _logLines[i];
+                _previousScrollText += logLines[i];
                 _previousScrollText += "\n";
             }
             _previousStart = start;
@@ -379,7 +388,7 @@ public static class ArchipelagoConsole
             {
                 for (int i = 0; i < lengthDiff; i++)
                 {
-                    newLines += _logLines[_previousEnd + i];
+                    newLines += logLines[_previousEnd + i];
                     newLines += '\n';
                 }
                 _previousEnd += lengthDiff;
@@ -391,7 +400,7 @@ public static class ArchipelagoConsole
         {
             if (currentLogLines > 0)
             {
-                _scrollText = _logLines[^1];
+                _scrollText = logLines[^1];
             }
         }
         else
