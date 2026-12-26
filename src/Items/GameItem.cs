@@ -396,26 +396,37 @@ namespace BluePrinceArchipelago.Items
             if (inNotification)
             {
                 GameObject archipelagoGameObject = GameObject.Instantiate(prefab, instance.position, instance.rotation, instance.parent);
-                archipelagoGameObject.transform.localScale = instance.localScale;
-                archipelagoGameObject.name = instance.name;
-                instance.gameObject.DestroyAllChildren();
-                archipelagoGameObject.MoveChildrenTo(instance.gameObject);
+                PlaceSwirlyInNotification(instance, archipelagoGameObject);
                 GameObject.Destroy(archipelagoGameObject);
             }
             else
             {
                 GameObject archipelagoGameObject = GameObject.Instantiate(prefab, instance.position, instance.rotation);
-                GameObject swirlyGameObject = archipelagoGameObject?.transform?.GetChild(0)?.gameObject;
-                if (swirlyGameObject == null)
-                {
-                    Logging.LogWarning($"Unable to find APSwirly for {_name}.");
-                    GameObject.Destroy(archipelagoGameObject);
-                    return;
-                }
-                swirlyGameObject.transform.parent = instance;
-                swirlyGameObject.layer = 10;
+                PlaceSwirlyOnGameInstance(instance, archipelagoGameObject);
                 GameObject.Destroy(archipelagoGameObject);
             }
+        }
+
+        protected virtual void PlaceSwirlyOnGameInstance(Transform instance, GameObject archipelagoGameObject)
+        {
+            GameObject swirlyGameObject = archipelagoGameObject?.transform?.GetChild(0)?.gameObject;
+            if (swirlyGameObject == null)
+            {
+                Logging.LogWarning($"Unable to find APSwirly for {_name}.");
+                GameObject.Destroy(archipelagoGameObject);
+                return;
+            }
+            swirlyGameObject.transform.parent = instance;
+            swirlyGameObject.layer = 10;
+        }
+
+        //TODO: This one works well on Unique items but not on upgrade disks.
+        protected virtual void PlaceSwirlyInNotification(Transform instance, GameObject archipelagoGameObject)
+        {
+            archipelagoGameObject.transform.localScale = instance.localScale;
+            archipelagoGameObject.name = instance.name;
+            instance.gameObject.DestroyAllChildren();
+            archipelagoGameObject.MoveChildrenTo(instance.gameObject);
         }
 
         private Transform GetItemModelFromYouFoundTransform(Transform child)
