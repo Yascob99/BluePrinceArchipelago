@@ -14,33 +14,48 @@ namespace BluePrinceArchipelago.Items
 {
     public interface IGameItem : IObtainable, ISwirlable, IReplaceableNotification, IStartOfDay, IEndOfDay
     {
+        /// <summary>
+        ///     Triggered when the item spawns.
+        /// </summary>
+        /// <param name="spawnedObject">Game instance spawned.</param>
         public void OnSpawn(GameObject spawnedObject);
+
+        /// <summary>
+        ///     Triggered when the item is found.
+        /// </summary>
         public void OnFind();
+
+        /// <summary>
+        ///     Triggers when the item is traded (in trading post).
+        /// </summary>
         public void OnTrade();
+
+        /// <summary>
+        ///     Triggers when the item is used.
+        /// </summary>
         public void OnUsed();
     }
 
     public interface ISwirlable
     {
+        /// <summary>
+        ///     Add the swirly effect on an item and replace its pickup notification with the AP item collected.
+        /// </summary>
+        /// <param name="gameInstance">In-game object to add the swirly effect on.</param>
         public void AddSwirly(GameObject gameInstance);
+
+        /// <summary>
+        ///     Destroys all currently placed swirlies.
+        /// </summary>
         public void RemoveAllSwirlies();
     }
 
     public interface IReplaceableNotification
     {
+        /// <summary>
+        ///     Replaces item's notification with the appropriate item data. Also replaces the UI model with the archipelago model.
+        /// </summary>
         public void ReplaceNotifications();
-    }
-
-    //TODO: Move to a dedicated file
-    public interface IStartOfDay
-    {
-        public void StartOfDay();
-    }
-
-    //TODO: Move to a dedicated file
-    public interface IEndOfDay
-    {
-        public void EndOfDay();
     }
 
     public abstract class GameItem(string name) : IGameItem
@@ -67,16 +82,21 @@ namespace BluePrinceArchipelago.Items
             }
         }
 
-        
-
         private readonly List<GameObject> _gameObjectInstancesWithSwirly = [];
+        public abstract void OnSpawn(GameObject spawnedObject);
+        public abstract void OnFind();
+        public virtual void OnTrade() { }
+        public virtual void OnUsed() { }
+        public virtual void StartOfDay() { }
+        public abstract void AddToWorld();
 
+        /// <summary>
+        ///     Triggers when associated AP item has been received.
+        /// </summary>
         public void Received()
         {
             _received = true;
         }
-
-        public abstract void AddToWorld();
 
         /// <summary>
         ///     Preserve normal behavior for the item.
@@ -117,10 +137,6 @@ namespace BluePrinceArchipelago.Items
             _gameObjectInstancesWithSwirly.Clear();
         }
 
-        /// <summary>
-        ///     Add the swirly effect on an item and replace its pickup notification with the AP item collected.
-        /// </summary>
-        /// <param name="gameInstance">In-game object to add the swirly effect on.</param>
         public void AddSwirly(GameObject gameInstance)
         {
             if (_found)
@@ -153,9 +169,6 @@ namespace BluePrinceArchipelago.Items
             return gameInstance.transform.FindChild("AP Swirlie") != null;
         }
 
-        /// <summary>
-        ///     Replaces an AP Item's notification with the appropriate item data and the UI model with the AP model.
-        /// </summary>
         public void ReplaceNotifications()
         {
             if (_found)
@@ -413,7 +426,6 @@ namespace BluePrinceArchipelago.Items
             swirlyGameObject.layer = 10;
         }
 
-        //TODO: This one works well on Unique items but not on upgrade disks.
         protected virtual void PlaceSwirlyInNotification(Transform instance, GameObject archipelagoGameObject)
         {
             archipelagoGameObject.transform.localScale = instance.localScale;
@@ -463,11 +475,6 @@ namespace BluePrinceArchipelago.Items
             return false;
         }
 
-        public abstract void OnSpawn(GameObject spawnedObject);
-        public abstract void OnFind();
-        public virtual void OnTrade() { }
-        public virtual void OnUsed() { }
-        public virtual void StartOfDay() { }
         public void EndOfDay() 
         {
             _gameObjectInstancesWithSwirly.Clear();
