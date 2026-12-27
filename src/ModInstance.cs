@@ -12,7 +12,6 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using Unity.IO.LowLevel.Unsafe;
 
 #if ML
 using Il2Cpp;
@@ -143,13 +142,13 @@ namespace BluePrinceArchipelago
         /// </summary>
         /// <param name="filters">A list of filters to apply to the console.</param>
         /// <returns>The current message it's processing.</returns>
-        public System.Collections.IEnumerator ApplyFilters(string[] filters) {
+        public System.Collections.IEnumerator ApplyConsoleFilters(string[] filters) {
             int attempts = 0;
             // Prevent this from running when the current filter application hasn't quite ended. 
             // Check again for the next 3 frames and exit if it fails.
             while (ArchipelagoConsole.isApplyingFilters)
             {
-                yield return null;
+                yield return null; // Causes an ~1 frame delay
                 attempts++;
                 if (attempts > 2) {
                     yield break;
@@ -159,7 +158,6 @@ namespace BluePrinceArchipelago
             int i = ArchipelagoConsole.messages.Count -1;
             int maxPerFrame = 100;
             int curr = 0;
-            int lines = 0;
             ArchipelagoConsole.consoleLines = 0;
             ArchipelagoConsole.logLines = [];
             // Exit if the filters changed, or the 
@@ -168,16 +166,15 @@ namespace BluePrinceArchipelago
                 if (message.ApplyFilters(filters)) {
                     ArchipelagoConsole.consoleLines += message.count;
                     if (ArchipelagoConsole.consoleLines <= ArchipelagoConsole.maxLogLines)
-                    ArchipelagoConsole.logLines.Add(message.message);
-                    
-                    lines += message.count;
+                    {
+                        ArchipelagoConsole.logLines.Add(message.message);
+                    }
                 }
                 i--;
                 curr++;
-                if (lines > 9 && curr >= maxPerFrame)
+                if (ArchipelagoConsole.consoleLines > 9 && curr >= maxPerFrame)
                 {
                     curr =  0;
-                    lines = 0;
                     yield return message;
                 }
             }

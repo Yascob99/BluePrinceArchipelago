@@ -187,8 +187,7 @@ namespace BluePrinceArchipelago.Archipelago.Commands
                         return;
                     }
                 }
-                string closestMatch = Algorithm.ClosestMatchingString(subcommand, ["Gems", "Gold", "Steps", "Dice", "Keys", "Stars", "Luck", "Allowance"]);
-                ArchipelagoConsole.LogMessage($"Error Running Command {Name}: invalid subcommand {subcommand}. Closest match: {closestMatch}");
+                ArchipelagoConsole.LogMessage($"Error Running Command {Name}: invalid subcommand {subcommand}");
                 return;
             }
             ArchipelagoConsole.LogMessage($"Error Running Command {Name}: no parameters provided.");

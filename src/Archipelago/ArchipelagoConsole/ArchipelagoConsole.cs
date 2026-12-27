@@ -10,6 +10,7 @@ using BluePrinceArchipelago.Models;
 using BluePrinceArchipelago.Utils;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace BluePrinceArchipelago.Archipelago;
@@ -40,10 +41,18 @@ public static class ArchipelagoConsole
     private static float _lastUpdateTime = Time.time;
     private const float _hideTimeout = 15f;
     public const int maxLogLines = 5000;
-    private static List<string> filters = new List<string>();
     private static string _commandText = "/help";
     private static Rect _commandTextRect;
     private static Rect _sendCommandButton;
+    private static Rect _filtersRect;
+    private static Rect _filtersLabel;
+    private static Rect _filterButton1;
+    private static int _filter1 = 0;
+    private static string[] _filter1Names = ["All", "Server", "Local"];
+    private static bool _filter2 = false;
+    private static bool _filter3 = false;
+    private static Rect _filterButton2;
+    private static Rect _filterButton3;
     private static List<string> _previousCommands = [];
 
     /// <summary>
@@ -77,10 +86,13 @@ public static class ArchipelagoConsole
     {
         if (string.IsNullOrWhiteSpace(message)) return;
 
-        List<string> filters = [];
+        HashSet<string> filters = [];
         if (message.Contains(ArchipelagoClient.ServerData.SlotName)){
             Logging.Log(message, logTag);
-            filters.Add("Player");
+            filters.Add("Relevant");
+        }
+        if (logTag == "DeathLink") {
+            filters.Add("DeathLink");
         }
         if (isServerMessage)
         {
@@ -93,6 +105,7 @@ public static class ArchipelagoConsole
         if (IsRelevantMessage(message))
         {
             Logging.Log(message, logTag);
+            filters.Add("Relevant");
         }
         string[] submessages = message.Split("\n");
 
@@ -100,8 +113,8 @@ public static class ArchipelagoConsole
         ArchipelagoConsoleMessage msg = new ArchipelagoConsoleMessage(message, filters, submessages.Length);
         _messages.Add(msg);
 
-        // 
-        if (!ApplyFilters(filters)) return;
+        // Prevents message from being logged to console if it doesn't match the filters.
+        if (!msg.ApplyFilters(filters)) return;
 
         if (message.Contains('\n'))
         {
@@ -116,17 +129,6 @@ public static class ArchipelagoConsole
         logLines.Add(message);
         _lastUpdateTime = Time.time;
         UpdateWindow();
-    }
-
-    private static bool ApplyFilters(List<string> filters) {
-        foreach (string filter in filters)
-        {
-            if (_appliedFilters.Contains(filter))
-            {
-                return true;
-            }
-        }
-        return false;
     }
 
     /// <summary>
@@ -205,6 +207,43 @@ public static class ArchipelagoConsole
             GUI.Box(_text, "");
             GUI.Box(_text, _scrollText, _textStyle);
             GUI.EndScrollView();
+            GUI.Box(_filtersRect, "");
+            GUI.Label(_filtersLabel, "Filters:");
+            if (GUI.Button(_filterButton1, _filter1Names[_filter1])) {
+                _filter1 = _filter1 + 1 % 3;
+                if (_filter1 > 0)
+                {
+                    appliedFilters = [.. appliedFilters, _filter1Names[_filter1]];
+                }
+                else {
+                    appliedFilters = appliedFilters.Where(filter => filter != "Server" && filter != "Local").ToArray();
+                }
+                ModInstance.Instance.StartCoroutine(ModInstance.Instance.ApplyConsoleFilters(appliedFilters));
+            }
+            if (GUI.Button(_filterButton2, _filter2 ? "Relevant: Off" : "Relevant: On")) {
+                if (_filter2)
+                {
+                    _filter2 = !_filter2;
+                    appliedFilters = appliedFilters.Where(filter => filter != "Relevant").ToArray();
+                }
+                else {
+                    appliedFilters = [.. appliedFilters, "Relevant"];
+                }
+                ModInstance.Instance.StartCoroutine(ModInstance.Instance.ApplyConsoleFilters(appliedFilters));
+            }
+            if (GUI.Button(_filterButton3, _filter3 ? "Hide DeathLink: Off" : "Hide DeathLink On"))
+            {
+                if (_filter3)
+                {
+                    _filter3 = !_filter3;
+                    appliedFilters = appliedFilters.Where(filter => filter != "HideDeathLink").ToArray();
+                }
+                else
+                {
+                    appliedFilters = [.. appliedFilters, "HideDeathLink"];
+                }
+                ModInstance.Instance.StartCoroutine(ModInstance.Instance.ApplyConsoleFilters(appliedFilters));
+            }
         }
         if (GUI.Button(_hideShowButton, _hidden ? "Show" : "Hide"))
         {
@@ -234,15 +273,11 @@ public static class ArchipelagoConsole
         // show the Archipelago Version and whether we're connected or not
         if (ArchipelagoClient.Authenticated)
         {
-            // if your game doesn't usually show the cursor this line may be necessary
-
             statusMessage = " Status: Connected";
             GUI.Label(new Rect(16, 150, 300, 20), Plugin.APDisplayInfo + statusMessage);
         }
         else
         {
-            // if your game doesn't usually show the cursor this line may be necessary
-
             statusMessage = " Status: Disconnected";
             GUI.Label(new Rect(16, 150, 300, 20), Plugin.APDisplayInfo + statusMessage);
             GUI.Label(new Rect(16, 170, 150, 20), "Host: ");
@@ -349,7 +384,7 @@ public static class ArchipelagoConsole
         // If the scrolltext has not been initialized.
         if (_previousScrollText == "")
         {
-            for (var i = start; i < currentLogLines; i++)
+            for (int i = start; i < currentLogLines; i++)
             {
                 _previousScrollText += logLines[i];
                 _previousScrollText += "\n";
@@ -410,10 +445,10 @@ public static class ArchipelagoConsole
         // Set the defaults and base values
         int height = (int)(Screen.height * 0.3f);
         int scrollDepth = height;
-        var width = (int)(Screen.width * 0.4f);
-        var scrollWidth = width * 0.9f;
-        var xPadding = (int)(Screen.width * 0.01f);
-        var yPadding = (int)(Screen.height * 0.01f);
+        int width = (int)(Screen.width * 0.4f);
+        int scrollWidth = (int)(width * 0.9f);
+        int xPadding = (int)(Screen.width * 0.01f);
+        int yPadding = (int)(Screen.height * 0.01f);
 
         // Set the styling
         _textStyle.alignment = TextAnchor.LowerLeft;
@@ -435,18 +470,27 @@ public static class ArchipelagoConsole
 
             scrollDepth = Mathf.Max(height, Mathf.CeilToInt(calculatedHeight));
         }
-        _window = new Rect(Screen.width / 2 - width / 2, 0, width, height);
+        int xPos = Screen.width / 2 - width / 2;
+        int yPos = 0;
+        _window = new Rect(xPos, yPos, width, height);
         _scroll = new Rect(0, 0, scrollWidth, scrollDepth);
         _text = new Rect(0, 0, scrollWidth, scrollDepth);
         _scrollView = new Vector2(0, Mathf.Max(0, scrollDepth - height));
 
-        var buttonWidth = (int)(Screen.width * 0.12f);
-        var buttonHeight = (int)(Screen.height * 0.03f);
+        int buttonWidth = (int)(Screen.width * 0.12f);
+        int buttonHeight = (int)(Screen.height * 0.03f);
         _hideShowButton = new Rect(Screen.width / 2 + width / 2 + buttonWidth / 3, Screen.height * 0.004f, buttonWidth, buttonHeight);
 
-        var xPos = (int)(Screen.width / 2.0f - width / 2.0f);
-        var yPos = (int)(Screen.height * 0.307f);
-        var cmdHeight = (int)(Screen.height * 0.022f);
+        xPos += width;
+        _filtersRect = new Rect(xPos, yPos, 150, (int)(Screen.height * 0.3));
+        _filtersLabel = new Rect(xPos + 75, yPos, 150, 20);
+        _filterButton1 = new Rect(xPos + 10, yPos - 20, 150, 20);
+        _filterButton2 = new Rect(xPos + 10, yPos - 40, 150, 20);
+        _filterButton3 = new Rect(xPos + 10, yPos - 50, 150, 20);
+
+        xPos = (int)(Screen.width / 2.0f - width / 2.0f);
+        yPos = (int)(Screen.height * 0.307f);
+        int cmdHeight = (int)(Screen.height * 0.022f);
 
         _commandTextRect = new Rect(xPos, yPos, width, cmdHeight);
 
