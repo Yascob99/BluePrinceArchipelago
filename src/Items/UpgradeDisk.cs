@@ -257,12 +257,6 @@ namespace BluePrinceArchipelago.Items
             APswirly.transform.localScale = new Vector3(0.5f, 0.5f, 0.5f);
         }
 
-        //TODO: Delete if unused
-        public static string DiskNameToLocationName(string diskName)
-        {
-            return diskName.Replace("LADYSHIPS", "LADYSHIP\'s").Replace("AND ", "& ").Replace("FOUNDATION", "THE FOUNDATION");
-        }
-
         public GameObject GetGameInstance()
         {
             int id = _index + 1;
