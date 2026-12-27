@@ -43,9 +43,9 @@ namespace BluePrinceArchipelago.Items
         public void EndOfDay();
     }
 
-    public abstract class GameItem : IGameItem
+    public abstract class GameItem(string name) : IGameItem
     {
-		protected readonly string _name;
+		protected readonly string _name = name;
 		public string Name { get { return _name; } }
 
 		protected bool _received = false;
@@ -67,16 +67,9 @@ namespace BluePrinceArchipelago.Items
             }
         }
 
-        protected GameObject _inventoryGameObject;
+        
 
         private readonly List<GameObject> _gameObjectInstancesWithSwirly = [];
-
-        public GameItem(string name, GameObject inventoryGameObject)
-        {
-            _name = name;
-            _inventoryGameObject = inventoryGameObject;
-		}
-
 
         public void Received()
         {

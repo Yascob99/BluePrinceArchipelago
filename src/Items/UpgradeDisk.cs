@@ -45,7 +45,7 @@ namespace BluePrinceArchipelago.Items
             get { return _roomName; }
         }
 
-        public UpgradeDisk(string name) : base(name, GameObject.Find("__SYSTEM/Upgrade Disks"))
+        public UpgradeDisk(string name) : base(name)
         {
             _upgradeDiskName = name.Replace("UPGRADE DISK ", "");
             _index = _itemNames.IndexOf(_upgradeDiskName);

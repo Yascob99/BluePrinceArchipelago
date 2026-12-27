@@ -26,7 +26,7 @@ namespace BluePrinceArchipelago.Items
         private readonly bool _isPrespawn;
         private readonly bool _isPersistent = false;
 
-        private readonly List<GameObject> _gameModelInstancesWithSwirly = [];
+        protected GameObject _inventoryGameObject;
 
         private readonly bool _isCommissary = false;
         private readonly bool _isDig = false;
@@ -79,10 +79,11 @@ namespace BluePrinceArchipelago.Items
         /// <param name="isPreSpawn">If the item is usually in the prespawn list. Defualts to true.</param>
         /// <param name="isPersistent">If the item is persists across scene transitions.</param>
         /// <param name="shopTags">What shops the item can be in.</param>
-        public GameUniqueItem(string name, bool isPreSpawn = true, bool isPersistent = false, List<string> shopTags = null) : base(name, GameItemManager.GetInventoryItem(name))
+        public GameUniqueItem(string name, bool isPreSpawn = true, bool isPersistent = false, List<string> shopTags = null) : base(name)
         {
             _isPrespawn = isPreSpawn;
             _isPersistent = isPersistent;
+            _inventoryGameObject = GameItemManager.GetInventoryItem(name);
             List<string> shopTagList = shopTags ?? [];
             foreach (string tag in shopTagList)
             {
