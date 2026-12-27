@@ -377,7 +377,7 @@ namespace BluePrinceArchipelago.Items
             }
         }
 
-        protected override void OnFindHook()
+        protected override void SetToFoundHook()
         {
             UpgradeDiskFound(false);
         }

@@ -78,7 +78,7 @@ namespace BluePrinceArchipelago.Items
                     return;
                 }
                 _found = value;
-                OnFindHook();
+                SetToFoundHook();
             }
         }
 
@@ -110,7 +110,10 @@ namespace BluePrinceArchipelago.Items
             }
         }
 
-        protected virtual void OnFindHook() { }
+        /// <summary>
+        ///     Triggers when an item is manually set to found (e.g. when rebuilding). 
+        /// </summary>
+        protected virtual void SetToFoundHook() { }
 
         private void RegisterSwirlyGameInstance(GameObject gameInstance)
         {
