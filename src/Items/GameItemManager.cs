@@ -71,6 +71,7 @@ namespace BluePrinceArchipelago.Items
             {
                 UpgradeDiskManager.StartOfDay();
             }
+            ReplaceItemsWithAP();
         }
 
         public GameUniqueItem GetGameUniqueItem(string itemName)
@@ -150,7 +151,7 @@ namespace BluePrinceArchipelago.Items
         /// <summary>
         ///     Replaces all the Unique Item with their AP versions if applicable.
         /// </summary>
-        public void ReplaceItemsWithAP()
+        private void ReplaceItemsWithAP()
         {
             ReplaceUniqueItemsWithAP();
             if (ArchipelagoOptions.UpgradeDiskSanity)

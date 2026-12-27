@@ -1060,7 +1060,6 @@ namespace BluePrinceArchipelago.Patches
                 UpgradeDisksOverride(ModInstance.GlobalManager);
             }
             GameItemManager.GetInstance().StartOfDay();
-            GameItemManager.GetInstance().ReplaceItemsWithAP();
             DraftOverride();
             DarkRoomUIPatch();
             StaticLocationHooks();
@@ -1077,7 +1076,6 @@ namespace BluePrinceArchipelago.Patches
             {
                 ArchipelagoItemManager.OnDayStart();
             }
-            GameItemManager.GetInstance().StartOfDay();
             ModRoomManager.StartOfDay();
             Plugin.ArchipelagoClient.DeathLinkHandler.KillPlayer();
         }

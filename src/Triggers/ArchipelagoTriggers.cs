@@ -44,8 +44,6 @@ namespace BluePrinceArchipelago.Triggers
                 GameItemManager.LoadInventories();
                 GameObject.Find("__SYSTEM/HUD/Stars").SetActiveRecursively(true);
                 // Handle Start of day code for Permanent items (and maybe curses later).
-                GameItemManager.GetInstance().StartOfDay();
-                GameItemManager.GetInstance().ReplaceItemsWithAP();
                 FSMPatches.MorningOrConnectCommonPatches();
             }
         }
