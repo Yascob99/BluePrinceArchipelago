@@ -237,15 +237,24 @@ namespace BluePrinceArchipelago.Items
         {
             if (_name == ITEM.UPGRADE_DISK_COMMISSARY)
             {
-                GameObject APswirly = archipelagoGameObject.transform.GetChild(0).gameObject;
-
-                APswirly.transform.parent = instance.transform;
-                APswirly.transform.localPosition = new Vector3(0f, 0.085f, 0.02f);
-                APswirly.transform.localRotation = Quaternion.Euler(0f, 90f, 90f);
-                APswirly.transform.localScale = new Vector3(0.5f, 0.5f, 0.5f);
+                SwirlyInFrontOfTheDisk(instance, archipelagoGameObject);
                 return;
             }
             base.PlaceSwirlyOnGameInstance(instance, archipelagoGameObject);
+        }
+
+        protected override void PlaceSwirlyInNotification(Transform instance, GameObject archipelagoGameObject)
+        {
+            SwirlyInFrontOfTheDisk(instance, archipelagoGameObject);
+        }
+
+        private static void SwirlyInFrontOfTheDisk(Transform instance, GameObject archipelagoGameObject)
+        {
+            GameObject APswirly = archipelagoGameObject.transform.GetChild(0).gameObject;
+            APswirly.transform.parent = instance.transform;
+            APswirly.transform.localPosition = new Vector3(0f, 0.085f, 0.02f);
+            APswirly.transform.localRotation = Quaternion.Euler(0f, 90f, 90f);
+            APswirly.transform.localScale = new Vector3(0.5f, 0.5f, 0.5f);
         }
 
         //TODO: Delete if unused
