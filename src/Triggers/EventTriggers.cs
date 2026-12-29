@@ -251,6 +251,11 @@ namespace BluePrinceArchipelago.Triggers
                 //TODO: Implement room 8 token
                 return;
             }
+            if (currentRoom == ROOM.ENTRANCE_HALL)
+            {
+                //TODO: Implement Entrance Hall token
+                return;
+            }
         }
 
         /// <summary>
