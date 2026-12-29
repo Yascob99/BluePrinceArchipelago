@@ -310,7 +310,7 @@ namespace BluePrinceArchipelago.Patches
                 return;
             }
             Logging.LogWarning($"Mora Jai Box solved", "DEBUG");
-            //EventTriggers.MoraJaiBoxSolved(__instance.colorCode);
+            EventTriggers.MoraJaiBoxSolved(__instance.colorCode);
         }
     }
 }
