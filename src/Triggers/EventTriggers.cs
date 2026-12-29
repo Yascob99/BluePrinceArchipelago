@@ -290,6 +290,9 @@ namespace BluePrinceArchipelago.Triggers
         }
     }
 
+    /// <summary>
+    ///     Handles Mora Jai box color codes.
+    /// </summary>
     public static class MoraJaiBoxManager
     {
         private static readonly Dictionary<string, string> _moraJaiBoxColorCodeToLocation = new()
@@ -321,6 +324,11 @@ namespace BluePrinceArchipelago.Triggers
             {"0000024000999", "Aries Court Monk Statue 8"},
         };
 
+        /// <summary>
+        ///     Update the color code of a Mora Jai Box. Used when shuffling Mora Jai Boxes.
+        /// </summary>
+        /// <param name="oldColorCode">Current Mora Jai box color code</param>
+        /// <param name="newColorCode">New Mora Jai box code</param>
         public static void UpdateMoraJaiBoxColorCode(string oldColorCode, string newColorCode)
         {
             string updatedLocation = _moraJaiBoxColorCodeToLocation[oldColorCode];
@@ -328,6 +336,11 @@ namespace BluePrinceArchipelago.Triggers
             _moraJaiBoxColorCodeToLocation.Add(newColorCode, updatedLocation);
         }
 
+        /// <summary>
+        ///     Get a Mora Jai box location name from a Mora Jai Box color code.
+        /// </summary>
+        /// <param name="colorCode"></param>
+        /// <returns></returns>
         public static string GetLocation(string colorCode)
         {
             return _moraJaiBoxColorCodeToLocation[colorCode];
