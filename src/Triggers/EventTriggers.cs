@@ -4,7 +4,6 @@ using BluePrinceArchipelago.Items;
 using BluePrinceArchipelago.Utils;
 using UnityEngine;
 using System.Collections.Generic;
-
 #if Bep
 using TMPro;
 #endif
@@ -263,7 +262,6 @@ namespace BluePrinceArchipelago.Triggers
             {"0000024000999", "Aries Court Monk Statue 8"},
         };
 
-        //TODO: Update and Keep that for cloister/Room 8 tokens
         /// <summary>
         ///     Triggers on the AllowanceToken Being picked up.
         /// </summary>
@@ -272,7 +270,17 @@ namespace BluePrinceArchipelago.Triggers
         {
             string path = owner.gameObject.GetPath();
             Logging.LogWarning($"Allowance Token Pickup event sent from {owner.gameObject.name} with path {path}", "Events");
-            //TODO: Get room, give associated check if cloister
+            string currentRoom = Algorithm.GetCurrentRoomName();
+            if (currentRoom.Contains(ROOM.CLOISTER))
+            {
+                ModInstance.ModEventHandler.OnAllowanceCollected("Cloister Statue");
+                return;
+            }
+            if (currentRoom == ROOM.ROOM_8)
+            {
+                //TODO: Implement room 8 token
+                return;
+            }
         }
 
         public static void MoraJaiBoxSolved(string moraJaiBoxColorCode)
