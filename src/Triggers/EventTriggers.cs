@@ -10,7 +10,6 @@ using TMPro;
 #if ML
 using Il2Cpp;
 using Il2CppTMPro;
-using MelonLoader;
 #endif
 
 namespace BluePrinceArchipelago.Triggers
@@ -233,35 +232,6 @@ namespace BluePrinceArchipelago.Triggers
             }
         }
 
-        private static readonly Dictionary<string, string> MORA_JAI_BOX_LOCATIONS = new()
-        {
-            {"1111505515505", "Closed Exhibit"},
-            {"7777777797999", "Lost & Found"},
-            {"8888898899998", "Master Bedroom"},
-            {"2222294242492", "Solarium"},
-            {"3333023333699", "Throne of the Blue Prince"},
-            {"6666969979666", "Tomb"},
-            {"4444799944944", "Trading Post"},
-            {"5555057555755", "Tunnel"},
-            {"0000000909494", "Underpass"},
-            {"4444049424940", "Arch Aries Sanctum"},
-            {"5555505555626", "Corarica Sanctum"},
-            {"6666464210666", "Eraja Sanctum"},
-            {"1111929515820", "Fenn Aries Sanctum"},
-            {"8888444878999", "Mora Jai Sanctum"},
-            {"0000202000242", "Orinda Aries Sanctum"},
-            {"7777779999555", "Verra Sanctum"},
-            {"2222292955906", "Nuance Sanctum"},
-            {"0000000209997", "Aries Court Monk Statue 1"},
-            {"0000596596000", "Aries Court Monk Statue 2"},
-            {"0000000999765", "Aries Court Monk Statue 3"},
-            {"0000000595494", "Aries Court Monk Statue 4"},
-            {"0000597090295", "Aries Court Monk Statue 5"},
-            {"0000060999525", "Aries Court Monk Statue 6"},
-            {"0000555020626", "Aries Court Monk Statue 7"},
-            {"0000024000999", "Aries Court Monk Statue 8"},
-        };
-
         /// <summary>
         ///     Triggers on the AllowanceToken Being picked up.
         /// </summary>
@@ -291,7 +261,8 @@ namespace BluePrinceArchipelago.Triggers
         {
             try
             {
-                ModInstance.ModEventHandler.OnMoraJaiSolved(MORA_JAI_BOX_LOCATIONS[moraJaiBoxColorCode]);
+                string locationName = MoraJaiBoxManager.GetLocation(moraJaiBoxColorCode);
+                ModInstance.ModEventHandler.OnMoraJaiSolved(locationName);
             }
             catch (KeyNotFoundException)
             {
@@ -316,6 +287,50 @@ namespace BluePrinceArchipelago.Triggers
         public static void OnEntranceHallVaseBroken(string location)
         {
             ModInstance.ModEventHandler.OnVaseBroken(location);
+        }
+    }
+
+    public static class MoraJaiBoxManager
+    {
+        private static readonly Dictionary<string, string> _moraJaiBoxColorCodeToLocation = new()
+        {
+            {"1111505515505", "Closed Exhibit"},
+            {"7777777797999", "Lost & Found"},
+            {"8888898899998", "Master Bedroom"},
+            {"2222294242492", "Solarium"},
+            {"3333023333699", "Throne of the Blue Prince"},
+            {"6666969979666", "Tomb"},
+            {"4444799944944", "Trading Post"},
+            {"5555057555755", "Tunnel"},
+            {"0000000909494", "Underpass"},
+            {"4444049424940", "Arch Aries Sanctum"},
+            {"5555505555626", "Corarica Sanctum"},
+            {"6666464210666", "Eraja Sanctum"},
+            {"1111929515820", "Fenn Aries Sanctum"},
+            {"8888444878999", "Mora Jai Sanctum"},
+            {"0000202000242", "Orinda Aries Sanctum"},
+            {"7777779999555", "Verra Sanctum"},
+            {"2222292955906", "Nuance Sanctum"},
+            {"0000000209997", "Aries Court Monk Statue 1"},
+            {"0000596596000", "Aries Court Monk Statue 2"},
+            {"0000000999765", "Aries Court Monk Statue 3"},
+            {"0000000595494", "Aries Court Monk Statue 4"},
+            {"0000597090295", "Aries Court Monk Statue 5"},
+            {"0000060999525", "Aries Court Monk Statue 6"},
+            {"0000555020626", "Aries Court Monk Statue 7"},
+            {"0000024000999", "Aries Court Monk Statue 8"},
+        };
+
+        public static void UpdateMoraJaiBoxColorCode(string oldColorCode, string newColorCode)
+        {
+            string updatedLocation = _moraJaiBoxColorCodeToLocation[oldColorCode];
+            _moraJaiBoxColorCodeToLocation.Remove(oldColorCode);
+            _moraJaiBoxColorCodeToLocation.Add(newColorCode, updatedLocation);
+        }
+
+        public static string GetLocation(string colorCode)
+        {
+            return _moraJaiBoxColorCodeToLocation[colorCode];
         }
     }
 }

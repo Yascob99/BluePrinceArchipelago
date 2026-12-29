@@ -291,13 +291,14 @@ namespace BluePrinceArchipelago.Patches
             }
 
             Logging.LogWarning($"vanilla MoraJai code: {__instance.colorCode}", nameof(MoraJaiBoxControllerPatch));
-
+            string vanillaColorCode = __instance.colorCode;
             string path = __instance.gameObject.GetPath();
 
             if (Archipelago.ArchipelagoOptions.MoraJaiBoxColorCodes.Any(kvp => path.Contains(kvp.Key, StringComparison.InvariantCultureIgnoreCase)))
             {
-                __instance.colorCode = Archipelago.ArchipelagoOptions.MoraJaiBoxColorCodes.First(kvp => path.Contains(kvp.Key, StringComparison.InvariantCultureIgnoreCase)).Value;
-                //TODO: Update color code in MoraJaiBoxManager
+                string newColorCode = Archipelago.ArchipelagoOptions.MoraJaiBoxColorCodes.First(kvp => path.Contains(kvp.Key, StringComparison.InvariantCultureIgnoreCase)).Value;
+                __instance.colorCode = newColorCode;
+                MoraJaiBoxManager.UpdateMoraJaiBoxColorCode(vanillaColorCode, newColorCode);
             }
         }
 
