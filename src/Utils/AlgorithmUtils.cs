@@ -1,6 +1,8 @@
 
 using System;
 using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
 
 namespace BluePrinceArchipelago.Utils
 {
@@ -69,5 +71,14 @@ namespace BluePrinceArchipelago.Utils
 			}
 			return closestAnswer;
 		}
+
+		/// <summary>
+		///		Reads on screen HUD text to return the name of the current room.
+		/// </summary>
+		/// <returns></returns>
+		public static string GetCurrentRoomName()
+		{
+            return GameObject.Find("__SYSTEM/HUD/Room Text").GetComponent<TextMeshPro>().text;
+        }
 	}
 }
