@@ -1,7 +1,12 @@
 
 using System;
 using System.Collections.Generic;
+#if Bep
 using TMPro;
+#endif
+#if ML
+using Il2CppTMPro;
+#endif
 using UnityEngine;
 
 namespace BluePrinceArchipelago.Utils
