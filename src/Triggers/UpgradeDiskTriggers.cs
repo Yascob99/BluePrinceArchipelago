@@ -6,8 +6,6 @@ using Il2CppTMPro;
 #endif
 using BluePrinceArchipelago.Items;
 using UnityEngine;
-using BluePrinceArchipelago.Rooms.RoomHandlers;
-
 
 namespace BluePrinceArchipelago.Triggers
 {
