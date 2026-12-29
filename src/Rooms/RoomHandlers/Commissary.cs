@@ -32,14 +32,14 @@ public class Commissary : RoomHandler
     private PlayMakerFSM _itemsForSaleFsm;
     private static readonly string[] ITEMS_WITH_ARCHIPELAGO_REPLACEMENT = ["Shovel", "Magnifying Glasses", "Saltshakers", "Hammers", "Compasses", "Shoes", "Metal Detectors", "Sleeping Mask", "Upgrade Disk"];
     public static Dictionary<string, string> CommissaryStates = new Dictionary<string, string>(){
-            {"MAGNIFYING GLASS", "Mag Glass" },
-            {"SHOVEL", "Shovel Purchase"},
-            {"SALT SHAKER", "Salt Shaker Purchase"},
-            {"COMPASS", "Compass Purchase"},
-            {"SLEDGE HAMMER", "Sledge Hammer Purchase"},
-            {"SLEEPING MASK", "Sleep Mask Purchase"},
-            {"RUNNING SHOES", "Running Shoes Purchase"},
-            {"METAL DETECTOR", "MEtal Detector Purchase"}
+            {ITEM.MAGNIFYING_GLASS, "Mag Glass" },
+            {ITEM.SHOVEL, "Shovel Purchase"},
+            {ITEM.SALT_SHAKER, "Salt Shaker Purchase"},
+            {ITEM.COMPASS, "Compass Purchase"},
+            {ITEM.SLEDGE_HAMMER, "Sledge Hammer Purchase"},
+            {ITEM.SLEEPING_MASK, "Sleep Mask Purchase"},
+            {ITEM.RUNNING_SHOES, "Running Shoes Purchase"},
+            {ITEM.METAL_DETECTOR, "MEtal Detector Purchase"}
          };
 
     public static List<string> CanStock = new();
@@ -54,7 +54,7 @@ public class Commissary : RoomHandler
         {ITEM.SLEEPING_MASK, "Sleeping Mask"},
         {ITEM.RUNNING_SHOES,"Running SHoes"},
         {ITEM.METAL_DETECTOR, "Metal Detector"},
-        {"UPGRADE DISK", "Upgrade Disk"}
+        {ITEM.UPGRADE_DISK, "Upgrade Disk"}
     };
     
     private static readonly Dictionary<string, string> COMMISSARY_ITEM_NAMES = new Dictionary<string, string>()
@@ -67,7 +67,7 @@ public class Commissary : RoomHandler
         {"Sleeping Mask", ITEM.SLEEPING_MASK},
         {"Running SHoes", ITEM.RUNNING_SHOES},
         {"Metal Detector", ITEM.METAL_DETECTOR},
-        {"Upgrade Disk", "UPGRADE DISK"}
+        {"Upgrade Disk", ITEM.UPGRADE_DISK}
     };
 
     private static Dictionary<string, int> _commissaryItemPrices = new Dictionary<string, int>()
@@ -80,7 +80,7 @@ public class Commissary : RoomHandler
         {ITEM.SLEEPING_MASK, 8},
         {ITEM.RUNNING_SHOES, 8},
         {ITEM.METAL_DETECTOR, 10},
-        {"UPGRADE DISK", 15}
+        {ITEM.UPGRADE_DISK, 15}
     };
 
     public Commissary()
@@ -253,7 +253,7 @@ public class Commissary : RoomHandler
             
             actions[actionNum+1].setValue.Value = _commissaryItemPrices[itemName].ToString();
 
-            if (itemName == "UPGRADE DISK")
+            if (itemName == ITEM.UPGRADE_DISK)
             {
                 if (!UpgradeDiskManager.GetUpgradeDisk(ITEM.UPGRADE_DISK_COMMISSARY).Found)
                 {
