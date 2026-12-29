@@ -297,7 +297,20 @@ namespace BluePrinceArchipelago.Patches
             if (Archipelago.ArchipelagoOptions.MoraJaiBoxColorCodes.Any(kvp => path.Contains(kvp.Key, StringComparison.InvariantCultureIgnoreCase)))
             {
                 __instance.colorCode = Archipelago.ArchipelagoOptions.MoraJaiBoxColorCodes.First(kvp => path.Contains(kvp.Key, StringComparison.InvariantCultureIgnoreCase)).Value;
+                //TODO: Update color code in MoraJaiBoxManager
             }
+        }
+
+        [HarmonyPatch(typeof(MorajaiController), "CheckCorners")]
+        [HarmonyPostfix]
+        public static void OnMoraJaiBoxCornerCheckPostfix(MorajaiController __instance)
+        {
+            if (!__instance.hasSolved)
+            {
+                return;
+            }
+            Logging.LogWarning($"Mora Jai Box solved", "DEBUG");
+            //EventTriggers.MoraJaiBoxSolved(__instance.colorCode);
         }
     }
 }
