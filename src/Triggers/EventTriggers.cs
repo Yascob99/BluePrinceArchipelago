@@ -283,6 +283,10 @@ namespace BluePrinceArchipelago.Triggers
             }
         }
 
+        /// <summary>
+        ///     Triggers on Mora Jai box opened.
+        /// </summary>
+        /// <param name="moraJaiBoxColorCode">The unique Mora Jai box initial pattern code</param>
         public static void MoraJaiBoxSolved(string moraJaiBoxColorCode)
         {
             try
