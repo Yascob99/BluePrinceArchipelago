@@ -300,7 +300,7 @@ namespace BluePrinceArchipelago.Triggers
     /// </summary>
     public static class MoraJaiBoxManager
     {
-        private static readonly Dictionary<string, string> _moraJaiBoxColorCodeToLocation = new()
+        private static readonly Dictionary<string, string> MORA_JAI_BOX_VANILLA_COLOR_CODES = new()
         {
             {"1111505515505", "Closed Exhibit"},
             {"7777777797999", "Lost & Found"},
@@ -329,6 +329,8 @@ namespace BluePrinceArchipelago.Triggers
             {"0000024000999", "Aries Court Monk Statue 8"},
         };
 
+        private static readonly Dictionary<string, string> _moraJaiBoxColorCodes = [];
+
         /// <summary>
         ///     Update the color code of a Mora Jai Box. Used when shuffling Mora Jai Boxes.
         /// </summary>
@@ -336,9 +338,12 @@ namespace BluePrinceArchipelago.Triggers
         /// <param name="newColorCode">New Mora Jai box code</param>
         public static void UpdateMoraJaiBoxColorCode(string oldColorCode, string newColorCode)
         {
-            string updatedLocation = _moraJaiBoxColorCodeToLocation[oldColorCode];
-            _moraJaiBoxColorCodeToLocation.Remove(oldColorCode);
-            _moraJaiBoxColorCodeToLocation.Add(newColorCode, updatedLocation);
+            if (_moraJaiBoxColorCodes.ContainsKey(newColorCode))
+            {
+                return; //Already changed
+            }
+            string updatedLocation = MORA_JAI_BOX_VANILLA_COLOR_CODES[oldColorCode];
+            _moraJaiBoxColorCodes.Add(newColorCode, updatedLocation);
         }
 
         /// <summary>
@@ -348,7 +353,11 @@ namespace BluePrinceArchipelago.Triggers
         /// <returns></returns>
         public static string GetLocation(string colorCode)
         {
-            return _moraJaiBoxColorCodeToLocation[colorCode];
+            if (_moraJaiBoxColorCodes.ContainsKey(colorCode))
+            {
+                return _moraJaiBoxColorCodes[colorCode];
+            }
+            return MORA_JAI_BOX_VANILLA_COLOR_CODES[colorCode];
         }
     }
 }
