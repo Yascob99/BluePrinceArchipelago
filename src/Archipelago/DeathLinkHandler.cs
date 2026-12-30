@@ -48,7 +48,8 @@ public class DeathLinkHandler
     private readonly Queue<DeathLink> deathLinks = new();
     public static int BlockedDeathLinks = 0;
     public static bool processingDeathLink = false;
-    public static bool room46Entered = false;
+    private static bool room46Entered = false;
+    private static bool room46PreviouslyEntered = false;
 
     // 0 = Off, any other is the max number that can be queued at once.
     public static int MaxQueuedDeathLinks = 0;
@@ -175,7 +176,11 @@ public class DeathLinkHandler
     /// </summary>
     public static void OnRoom46FirstEntered()
     {
-        room46Entered = true;
+        if (room46PreviouslyEntered)
+        {
+            room46Entered = true;
+            room46PreviouslyEntered = true;
+        }
     }
 
     /// <summary>
