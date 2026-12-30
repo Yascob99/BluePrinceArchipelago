@@ -4,7 +4,6 @@ using TMPro;
 #endif
 #if ML
 using Il2CppTMPro;
-using MelonLoader;
 #endif
 using BluePrinceArchipelago.Utils;
 using System;
@@ -106,6 +105,11 @@ public class DeathLinkHandler
         Logging.Log(string.IsNullOrWhiteSpace(deathLink.Cause)
             ? $"Received DeathLink from: {deathLink.Source}"
             : deathLink.Cause, "DeathLink");
+        if (ArchipelagoOptions.DeathLinkMonkException && ModInstance.GlobalPersistentManager.GetStringVariable("Blessing").Value == "Monk")
+        {
+            ArchipelagoConsole.LogMessage("Received DeathLink was prevented by having the Blessing of the Monk.", "DeathLink");
+            return;
+        }
         if (MaxQueuedDeathLinks > 0 && deathLinks.Count >= MaxQueuedDeathLinks) 
         {
             Logging.Log("Skipping DeathLink due to exceeding the maximum number of queued DeathLinks.", "Deathlink");
@@ -134,7 +138,7 @@ public class DeathLinkHandler
             {
                 BlockedDeathLinks++;
                 State.UpdateDeathLinkData();
-                ArchipelagoConsole.LogMessage($"{cause}. DeathLink protection is active. Deaths until next DeathLink will be received: {ArchipelagoOptions.DeathLinkProtection - BlockedDeathLinks}", "DeathLink");
+                ArchipelagoConsole.LogMessage($"{cause}. DeathLink protection is active. {ArchipelagoOptions.DeathLinkProtection - BlockedDeathLinks} deaths until the next DeathLink will be received.", "DeathLink");
                 return;
             }
             else
@@ -207,6 +211,9 @@ public class DeathLinkHandler
     /// </summary>
     public void SendStepsDeathLink()
     {
+        // if DeathLink is not enabled, prevent it.
+        if (!deathLinkEnabled) return;
+        
         // if the DeathLink is not based on steps, prevent it.
         if (deathLinkType != DeathLinkType.option_steps) return;
 
@@ -224,9 +231,6 @@ public class DeathLinkHandler
             return;
         }
 
-        // if DeathLink is not enabled, prevent it.
-        if (!deathLinkEnabled) return;
-
         SendDeathLink();
     }
 
@@ -235,6 +239,10 @@ public class DeathLinkHandler
     /// </summary>
     public void SendEndOfDayDeathLink()
     {
+        // if DeathLink is not enabled, prevent it.
+        if (!deathLinkEnabled) return;
+        
+        // if DeathLink is based on steps, prevent it.
         if (deathLinkType == DeathLinkType.option_steps) return;
 
         Logging.Log("End of Day: Checking for DeathLink send.", "DeathLink");
@@ -245,15 +253,13 @@ public class DeathLinkHandler
             Logging.Log($"End of Day: DeathLink prevented due to local death in progress.", "DeathLink");
             return;
         }
-        Logging.Log($"DeathLink Enabled: {deathLinkEnabled}");
-        if (!deathLinkEnabled) return;
 
-        if (deathLinkType != DeathLinkType.option_steps) SendDeathLink();
+        SendDeathLink();
     }
     
     private static readonly string[] _bedroomStrings = ["Nurse's Station", "Nursery", "Dormitory", "Quest Bedroom", "Bedroom", "Aquarium", "Boudoir", "Bunk Room", "Master Bedroom", "Hovel", "Maid's Chamber", "Spare Bedroom",
                                                         "Spare Master Bedroom", "Starfish Aquarium", "Electric Eel Aquarium", "Goldfish Aquarium", "Servant's Spare Quarters", "Servant's Quarters", "Campsite", "Geist Bedroom",
-                                                        "Guess Bedroom", "Guest Bedroom", "Her Ladyship's Chamber", "Her Ladyship's Spare Room", "Break Room"];
+                                                        "Guess Bedroom", "Guest Bedroom", "Her Ladyship's Chamber", "Her Ladyship's Spare Room", "Break Room", "Planetarium"];
 
     /// <summary>
     ///     Called to send a DeathLink to the multiworld
@@ -264,23 +270,35 @@ public class DeathLinkHandler
         {
             if (!deathLinkEnabled) return;
 
+            // if the DeathLink would be caused by goaling Room 46, prevent it.
+            if (room46Entered && ArchipelagoOptions.GoalType == GoalType.option_room46) 
+            {
+                Logging.Log($"DeathLink prevented due to goaling Room 46.", "DeathLink");
+                room46Entered = false;
+                return;
+            }
+
             string currentRoom = CurrentRoom();
             if (_bedroomStrings.Contains(currentRoom) && deathLinkType == DeathLinkType.option_bedroom)
             {
-                Logging.Log($"DeathLink was prevented by sleeping in a bedroom or at the Campsite.", "DeathLink");
+                if (currentRoom.Substring(0, 3) != "Her")
+                {
+                    currentRoom = $"the {currentRoom}";
+                }
+                Logging.Log($"DeathLink was prevented by sleeping in {currentRoom}.", "DeathLink");
                 return;
             }
 
             if (ArchipelagoOptions.DeathLinkMonkException && ModInstance.GlobalPersistentManager.GetStringVariable("Blessing").Value == "Monk")
             {
-                ArchipelagoConsole.LogMessage("DeathLink was prevented by having the Blessing of the Monk.", "DeathLink");
+                ArchipelagoConsole.LogMessage("DeathLink send was prevented by having the Blessing of the Monk.", "DeathLink");
                 return;
             }
 
             if (ArchipelagoOptions.DeathLinkGrace > DeathLinkCount)
             {
                 DeathLinkCount++;
-                ArchipelagoConsole.LogMessage($"DeathLink grace is active. Deaths until next DeathLink will be sent: {ArchipelagoOptions.DeathLinkGrace - DeathLinkCount}", "DeathLink");
+                ArchipelagoConsole.LogMessage($"DeathLink grace is active. {ArchipelagoOptions.DeathLinkGrace - DeathLinkCount} deaths until the next DeathLink will be sent.", "DeathLink");
                 return;
             }
 
