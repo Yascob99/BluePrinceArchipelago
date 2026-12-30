@@ -176,7 +176,7 @@ public class DeathLinkHandler
     /// </summary>
     public static void OnRoom46FirstEntered()
     {
-        if (room46PreviouslyEntered)
+        if (!room46PreviouslyEntered)
         {
             room46Entered = true;
             room46PreviouslyEntered = true;
