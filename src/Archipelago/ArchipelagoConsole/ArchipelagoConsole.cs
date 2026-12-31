@@ -151,17 +151,17 @@ public static class ArchipelagoConsole
         Event e = Event.current;
         //Shows the Input Window
 #if Bep
-        if (_hidden && Input.GetKeyInt(BepInEx.Unity.IL2CPP.UnityEngine.KeyCode.Slash))
+        if (_hidden && BepInEx.Unity.IL2CPP.UnityEngine.Input.GetKeyInt(BepInEx.Unity.IL2CPP.UnityEngine.KeyCode.Slash))
         {
             _hidden = !_hidden;
             UpdateWindow();
         }
-        if (!_hidden && Input.GetKeyInt(BepInEx.Unity.IL2CPP.UnityEngine.KeyCode.Escape))
+        if (!_hidden && BepInEx.Unity.IL2CPP.UnityEngine.Input.GetKeyInt(BepInEx.Unity.IL2CPP.UnityEngine.KeyCode.Escape))
         {
             _hidden = !_hidden;
             UpdateWindow();
         }
-        if (Input.GetKeyInt(BepInEx.Unity.IL2CPP.UnityEngine.KeyCode.F7)) {
+        if (BepInEx.Unity.IL2CPP.UnityEngine.Input.GetKeyInt(BepInEx.Unity.IL2CPP.UnityEngine.KeyCode.F7)) {
             _hideall = !_hideall;
             UpdateWindow();
         }
