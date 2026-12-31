@@ -178,7 +178,7 @@ public class DeathLinkHandler
     /// </summary>
     public static void OnRoom46FirstEntered()
     {
-        FsmBool room46PreviouslyEntered = ModInstance.GlobalPersistentManager.GetFsmBool("Room 46 Reached");
+        FsmBool room46PreviouslyEntered = ModInstance.GlobalPersistentManager.GetBoolVariable("Room 46 Reached");
         if (!room46PreviouslyEntered.Value && deathLinkEnabled)
         {
             room46Entered = true;
