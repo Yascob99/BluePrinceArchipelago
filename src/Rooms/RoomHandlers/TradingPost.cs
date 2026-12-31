@@ -17,16 +17,6 @@ namespace BluePrinceArchipelago.Rooms.RoomHandlers
 {
     public class TradingPost : RoomHandler
     {
-        public TradingPost()
-        {
-            AllowanceTokens.Add("Trading Post");
-        }
-
-        public override void OnAllowanceTokenCollected(string token)
-        {
-            ModInstance.ModEventHandler.OnMoraJaiSolved("Trading Post");
-        }
-
         protected override void OnAfterRoomDraftedHook(GameObject roomGameObject)
         {
             if (ArchipelagoOptions.UpgradeDiskSanity)

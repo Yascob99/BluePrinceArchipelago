@@ -2,7 +2,6 @@ using BluePrinceArchipelago.Archipelago;
 using BluePrinceArchipelago.Utils;
 using System.Collections.Generic;
 using UnityEngine;
-using Archipelago.MultiClient.Net.Models;
 using BluePrinceArchipelago.Rooms;
 using System;
 #if Bep
@@ -46,7 +45,7 @@ namespace BluePrinceArchipelago.Items
             get { return _roomName; }
         }
 
-        public UpgradeDisk(string name) : base(name, GameObject.Find("__SYSTEM/Upgrade Disks"))
+        public UpgradeDisk(string name) : base(name)
         {
             _upgradeDiskName = name.Replace("UPGRADE DISK ", "");
             _index = _itemNames.IndexOf(_upgradeDiskName);
@@ -57,7 +56,7 @@ namespace BluePrinceArchipelago.Items
         /// <summary>
         ///     Handles adding unlocked upgrade disks to the the players inventory until they are used.
         /// </summary>
-        public void StartOfDay()
+        public override void StartOfDay()
         {
             // Skip this Start of Day if it's a reconnect from crash or quit.
             if (!ArchipelagoOptions.UpgradeDiskSanity)
@@ -114,7 +113,7 @@ namespace BluePrinceArchipelago.Items
         /// <summary>
         ///     Handles setting the game state when an upgrade disk is used.
         /// </summary>
-        public void OnUsed()
+        public override void OnUsed()
         {
             int id = _index + 1;
             Logging.Log($"Upgrade With ID {id} used.", "UpgradeDisks");
@@ -141,7 +140,7 @@ namespace BluePrinceArchipelago.Items
         /// <summary>
         ///     Sends the location for the found upgrade disk.   
         /// </summary>
-        public void OnFind()
+        public override void OnFind()
         {
             Logging.LogWarning(_name);
             if (_found)
@@ -150,10 +149,11 @@ namespace BluePrinceArchipelago.Items
                 return;
             }
             UpgradeDiskFound();
+            RemoveAllSwirlies();
             UpgradeDiskVariableUsed();
         }
 
-        public void OnTrade()
+        public override void OnTrade()
         {
             if (!_upgradeDiskName.Contains("TRADING POST TRADE"))
             {
@@ -170,7 +170,7 @@ namespace BluePrinceArchipelago.Items
         ///     A sanity check for despawning Upgrade disks that shouldn't be spawned.
         /// </summary>
         /// <param name="spawnedObj">The spawned object.</param>
-        public void OnSpawn(GameObject spawnedObj)
+        public override void OnSpawn(GameObject spawnedObj)
         {
             if (spawnedObj == null)
             {
@@ -210,238 +210,6 @@ namespace BluePrinceArchipelago.Items
             }
         }
 
-        public void AddSwirlyEffect(GameObject prefab)
-        {
-            int id = _index + 1;
-            GameObject spawnObj;
-            // Get the APswirly Component of the Prefab and reparent it to the spawn prefab.
-            if (id < 10)
-            {
-                spawnObj = GameObject.Find($"__SYSTEM/Pickup Spawn Pools/UPGRADE DISK(Clone)00{id}")?.gameObject;
-            }
-            else
-            {
-                spawnObj = GameObject.Find($"__SYSTEM/Pickup Spawn Pools/UPGRADE DISK(Clone)0{id}")?.gameObject;
-            }
-            if (spawnObj == null)
-            {
-                return;
-            }
-            GameObject APGO = GameObject.Instantiate(prefab, spawnObj.transform.position, spawnObj.transform.rotation);
-            // Get the APswirly Component of the prefab
-            GameObject APswirly = APGO?.transform?.GetChild(0)?.gameObject;
-            if (APswirly != null)
-            {
-                APswirly.transform.parent = spawnObj.transform.GetChild(0);
-                GameObject.Destroy(APGO);
-            }
-        }
-
-        public void ReplaceUpgradeDiskNotifications()
-        {
-            // Skips Trading Post Trade Disk, which has no normal pickup location.
-            if (_name == ITEM.UPGRADE_DISK_TRADING_POST_TRADE)
-            {
-                return;
-            }
-            int id = _index + 1;
-            GameObject item;
-            if (id < 10)
-            {
-                item = GameObject.Find($"__SYSTEM/Pickup Spawn Pools/UPGRADE DISK(Clone)00{id}")?.gameObject;
-            }
-            else
-            {
-                item = GameObject.Find($"__SYSTEM/Pickup Spawn Pools/UPGRADE DISK(Clone)0{id}")?.gameObject;
-            }
-            string scoutname = $"Upgrade Disk - {DiskNameToLocationName(_upgradeDiskName).ToTitleCase()}"; 
-            GameObject You___Message = GameObject.Find("UI OVERLAY CAM/You Found Text/You Found Upgrade Disk - " + _upgradeDiskName.ToTitleCase());
-            if (_name == ITEM.UPGRADE_DISK_COMMISSARY)
-            {
-                You___Message = GameObject.Find("UI OVERLAY CAM/You Found Text/You Bought Upgrade Disk - " + _upgradeDiskName.ToTitleCase());
-            }
-            if (You___Message == null)
-            {
-                Logging.LogWarning($"Unable to find You___ Notification for {scoutname.ToTitleCase()}");
-                return;
-            }
-            Transform itemModel = You___Message.transform.FindRecursive("Floppy Disk", true);
-            if (itemModel == null)
-            {
-                Logging.LogWarning($"Unable to find the item model for Upgrade Disk - {_upgradeDiskName.ToTitleCase()}");
-                return;
-            }
-
-            //Instantiate a the AP Object at the original's position
-            GameObject APGO = GameObject.Instantiate(item.transform.GetChild(0).gameObject, itemModel.position, itemModel.rotation, itemModel.parent);
-            APGO.transform.localScale = itemModel.localScale;
-            APGO.name = itemModel.name;
-            itemModel.gameObject.DestroyAllChildren();
-            APGO.MoveChildrenTo(itemModel.gameObject);
-
-            GameObject.Destroy(APGO);
-
-            //Import the template Text Prefab.  
-            GameObject textPrefab = ModInstance.Prefabs.GetChild("You Found Text Template");
-
-            // Get the location ID of our first pickup.
-            long locationid = Plugin.ArchipelagoClient.GetLocationFromName(scoutname);
-            // Find the the details of the item that will be sent on pickup.
-            ScoutedItemInfo scout = null;
-
-
-            if (locationid != -1 && ArchipelagoClient.ServerData.LocationItemMap.ContainsKey(locationid))
-            {
-                scout = ArchipelagoClient.ServerData.LocationItemMap[locationid];
-            }
-
-
-            // Get the variables for creating our custom pickup message.
-            string playerName = scout?.Player?.Name ?? "";
-            //Check if item is being used.
-            if (playerName == "")
-            {
-                Logging.LogWarning($"Unable to scout location for Upgrade Disk - {_upgradeDiskName.ToTitleCase()}");
-                return;
-            }
-
-            string scoutItemName = scout?.ItemName ?? "";
-            //TODO add logic for the descriptions to be different based on item importance.
-            Logging.Log($"scoutItemName");
-            string description = "";
-
-            string[] itemWords = scoutItemName.Split(" ");
-            if (itemWords.Length < 4)
-            {
-                scoutItemName = string.Join("\n", itemWords);
-            }
-            else
-            {
-                scoutItemName = scoutItemName.Minragged();
-            }
-            int FirstLetterCount = 0;
-            int ItemNameCount = 0;
-            int DescriptionCount = 0;
-            // Update all the fonts and words to be correct
-
-            Transform textObjects = You___Message.transform.Find("Text/GameObject");
-
-            GameObject textObject = GameObject.Instantiate(textPrefab, textObjects.position, textObjects.rotation);
-            Transform FirstFirstLetter = null;
-            Transform FirstItemName = null;
-            //Get rid of the original Text.
-            Transform Prescription = textObject.transform.FindChild("Prescription");
-            Transform Description = textObject.transform.FindChild($"Description (2)");
-            List<GameObject> toDestroy = new List<GameObject>();
-            for (int i = 0; i < textObjects.transform.childCount; i++)
-            {
-
-                Transform textChild = textObjects.gameObject.transform.GetChild(i);
-
-                TextMeshPro text;
-                if (!textChild.TryGetComponent<TextMeshPro>(out text))
-                {
-                    toDestroy.Add(textChild.gameObject);
-                    continue;
-                }
-
-                // Add the name of the player who owns the item being spawned.
-                if (textChild.name.Contains("Prescription"))
-                {
-                    textChild.name = "Prescription";
-                    textChild.SetLocalPositionAndRotation(Prescription.localPosition, Prescription.localRotation);
-                    textChild.transform.localScale = Prescription.transform.localScale;
-
-                    // Handle names ending in s with proper apostrophe convention
-                    if (playerName.ToLower().EndsWith('s'))
-                    {
-                        text.text = $"{playerName}'";
-                    }
-                    else
-                    {
-                        text.text = $"{playerName}'s";
-                    }
-                }
-                else
-                {
-
-                    // The first letter of each word in the item name is handled differently.
-                    if (textChild.name.StartsWith("First Letter"))
-                    {
-
-                        if (FirstLetterCount != 0)
-                        {
-                            toDestroy.Add(textChild.gameObject);
-                        }
-                        else
-                        {
-                            textChild.name = $"First Letter ({FirstLetterCount + 1})";
-                            Transform FirstLetter = textObject.transform.FindChild($"First Letter ({FirstLetterCount + 1})");
-                            textChild.SetLocalPositionAndRotation(FirstLetter.localPosition, FirstLetter.localRotation);
-                            textChild.transform.localScale = FirstLetter.localScale;
-                            FirstFirstLetter = textChild;
-                            text.text = scoutItemName.Substring(0, 1);
-                            FirstLetterCount++;
-                        }
-
-                    }
-                    // The rest of the word in the item name.
-                    else if (textChild.name.StartsWith("Item Name"))
-                    {
-                        if (ItemNameCount != 0)
-                        {
-                            toDestroy.Add(textChild.gameObject);
-                        }
-                        else
-                        {
-
-                            FirstItemName = textChild;
-                            textChild.name = $"Item Name ({ItemNameCount + 1})";
-
-                            Transform ItemName = textObject.transform.FindChild($"Item Name ({ItemNameCount + 1})");
-                            textChild.SetLocalPositionAndRotation(ItemName.localPosition, ItemName.localRotation);
-                            textChild.transform.localScale = ItemName.localScale;
-                            text.text = scoutItemName.ToUpper().Substring(1);
-                            text.horizontalAlignment = HorizontalAlignmentOptions.Left;
-                            ItemNameCount++;
-                        }
-
-                    }
-                    // Handle the item description.
-                    else if (textChild.name.StartsWith("Description"))
-                    {
-
-                        textChild.name = "Description";
-                        textChild.SetLocalPositionAndRotation(Description.transform.localPosition, Description.transform.localRotation);
-                        textChild.transform.localScale = Description.transform.localScale;
-                        if (DescriptionCount == 0)
-                        {
-                            text.text = description;
-                            text.horizontalAlignment = HorizontalAlignmentOptions.Right;
-                        }
-                        else
-                        {
-                            toDestroy.Add(textChild.gameObject);
-                        }
-                    }
-                    //Something else got mixed into the item prefab.
-                    else
-                    {
-                        Logging.Log($"An extra game object was found, removing object \"{textChild.name}\"");
-                        toDestroy.Add(textChild.gameObject);
-                    }
-
-                }
-            }
-
-            //Destroy all the game objects slated to be destroyed.
-            foreach (GameObject desObj in toDestroy)
-            {
-                GameObject.Destroy(desObj);
-            }
-            GameObject.Destroy(textObject);
-        }
-
         /// <summary>
         /// Update upgrade disk state without updating local save. To use ONLY when reading local save.
         /// Otherwise you want to use the Found property.
@@ -465,9 +233,38 @@ namespace BluePrinceArchipelago.Items
             return locationName.Replace("Upgrade Disk - ", "UPGRADE DISK ").Replace("'", "").Replace("&", "AND").Replace("The Foundation", "FOUNDATION").ToUpper();
         }
 
-        public static string DiskNameToLocationName(string diskName)
+        protected override void PlaceSwirlyOnGameInstance(Transform instance, GameObject archipelagoGameObject)
         {
-            return diskName.Replace("LADYSHIPS", "LADYSHIP\'s").Replace("AND ", "& ").Replace("FOUNDATION", "THE FOUNDATION");
+            if (_name == ITEM.UPGRADE_DISK_COMMISSARY)
+            {
+                SwirlyInFrontOfTheDisk(instance, archipelagoGameObject);
+                return;
+            }
+            base.PlaceSwirlyOnGameInstance(instance, archipelagoGameObject);
+        }
+
+        protected override void PlaceSwirlyInNotification(Transform instance, GameObject archipelagoGameObject)
+        {
+            SwirlyInFrontOfTheDisk(instance, archipelagoGameObject);
+        }
+
+        private static void SwirlyInFrontOfTheDisk(Transform instance, GameObject archipelagoGameObject)
+        {
+            GameObject APswirly = archipelagoGameObject.transform.GetChild(0).gameObject;
+            APswirly.transform.parent = instance.transform;
+            APswirly.transform.localPosition = new Vector3(0f, 0.085f, 0.02f);
+            APswirly.transform.localRotation = Quaternion.Euler(0f, 90f, 90f);
+            APswirly.transform.localScale = new Vector3(0.5f, 0.5f, 0.5f);
+        }
+
+        public GameObject GetGameInstance()
+        {
+            int id = _index + 1;
+            if (id < 10)
+            {
+                return GameObject.Find($"__SYSTEM/Pickup Spawn Pools/UPGRADE DISK(Clone)00{id}")?.gameObject;
+            }
+            return GameObject.Find($"__SYSTEM/Pickup Spawn Pools/UPGRADE DISK(Clone)0{id}")?.gameObject;
         }
 
         private static GameObject GetItemDropObject(string location, GameObject roomInstance)
@@ -580,7 +377,7 @@ namespace BluePrinceArchipelago.Items
             }
         }
 
-        protected override void OnFindHook()
+        protected override void SetToFoundHook()
         {
             UpgradeDiskFound(false);
         }

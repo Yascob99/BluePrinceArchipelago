@@ -58,17 +58,16 @@ namespace BluePrinceArchipelago.Triggers
                         Logging.LogWarning("Rebuilding State");
                         Plugin.ArchipelagoClient.RebuildState();
                     }
-                    ModInstance.TrunkManager.Initialize();
                 }
 
                 // Release items that were queued while offline/before the run started
                 ModInstance.QueueManager.ReleaseAllQueuedItems();
-                ModInstance.QueueManager.ReleaseAllQueuedLocations();
 
                 //Reload the Picker Arrays, Resync the room pools with archipelago.
                 PickerManager.ReloadArrays();
                 ModRoomManager.SyncRoomPoolsWithArchipelago();
 
+                AlzaraTrap.Trigger();
                 FSMPatches.MorningOrConnectCommonPatches();
 
                 // If we have any queued death links, kill the player at the start of the day.

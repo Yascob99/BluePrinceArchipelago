@@ -284,20 +284,32 @@ namespace BluePrinceArchipelago.Patches
         [HarmonyPrefix]
         public static void MoraJaiBoxControllerStartPrefix(MorajaiController __instance)
         {
+            Logging.LogWarning($"vanilla MoraJai code: {__instance.colorCode}", nameof(MoraJaiBoxControllerPatch));
             if (Archipelago.ArchipelagoOptions.MoraJaiBoxColorCodes == null)
             {
-                Logging.LogWarning($"vanilla MoraJai code: {__instance.colorCode}", nameof(MoraJaiBoxControllerPatch));
                 return;
             }
 
-            Logging.LogWarning($"vanilla MoraJai code: {__instance.colorCode}", nameof(MoraJaiBoxControllerPatch));
-
+            string vanillaColorCode = __instance.colorCode;
             string path = __instance.gameObject.GetPath();
-
             if (Archipelago.ArchipelagoOptions.MoraJaiBoxColorCodes.Any(kvp => path.Contains(kvp.Key, StringComparison.InvariantCultureIgnoreCase)))
             {
-                __instance.colorCode = Archipelago.ArchipelagoOptions.MoraJaiBoxColorCodes.First(kvp => path.Contains(kvp.Key, StringComparison.InvariantCultureIgnoreCase)).Value;
+                string newColorCode = Archipelago.ArchipelagoOptions.MoraJaiBoxColorCodes.First(kvp => path.Contains(kvp.Key, StringComparison.InvariantCultureIgnoreCase)).Value;
+                __instance.colorCode = newColorCode;
+                MoraJaiBoxManager.UpdateMoraJaiBoxColorCode(vanillaColorCode, newColorCode);
             }
+        }
+
+        [HarmonyPatch(typeof(MorajaiController), "CheckCorners")]
+        [HarmonyPostfix]
+        public static void OnMoraJaiBoxCornerCheckPostfix(MorajaiController __instance)
+        {
+            if (!__instance.hasSolved)
+            {
+                return;
+            }
+            Logging.LogWarning($"Mora Jai Box solved", "DEBUG");
+            EventTriggers.MoraJaiBoxSolved(__instance.colorCode);
         }
     }
 }

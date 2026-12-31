@@ -1,19 +1,15 @@
 ﻿using BluePrinceArchipelago.Archipelago;
 using BluePrinceArchipelago.Events;
 using BluePrinceArchipelago.Items;
-using BluePrinceArchipelago.Rooms.RoomHandlers;
 using BluePrinceArchipelago.Utils;
 using UnityEngine;
-using BluePrinceArchipelago.UI;
-using BluePrinceArchipelago.Resources;
-
+using System.Collections.Generic;
 #if Bep
 using TMPro;
 #endif
 #if ML
 using Il2Cpp;
 using Il2CppTMPro;
-using MelonLoader;
 #endif
 
 namespace BluePrinceArchipelago.Triggers
@@ -32,6 +28,7 @@ namespace BluePrinceArchipelago.Triggers
             ModEventHandler ModEventHandler = ModInstance.ModEventHandler;
             Logging.Log($"Stats being recorded for {id}.", "StatEvents");
             if (!ArchipelagoClient.Authenticated) return;
+            string currentRoom = GameObject.Find("__SYSTEM/HUD/Room Text")?.GetComponent<TextMeshPro>()?.text ?? "";
 
             switch (id)
             {
@@ -89,10 +86,9 @@ namespace BluePrinceArchipelago.Triggers
                     ModEventHandler.OnLowerFoundationElevator();
                     break;
                 case EventID.Basement_Puzzle_Solved:
-                    ModEventHandler.OnOtherLocation("Open Basement to Reservoir Door", "Solve Basement Puzzle");
+                    ModEventHandler.OnOpenReservoirDoor();
                     break;
                 case EventID.Basement_Door_Unlocked:
-                    string currentRoom = GameObject.Find("__SYSTEM/HUD/Room Text")?.GetComponent<TextMeshPro>()?.text ?? "";
                     if (currentRoom == ROOM.THE_FOUNDATION || currentRoom == ROOM.BASEMENT) ModEventHandler.OnUnlockBasementDoor("The Foundation");
                     if (currentRoom == ROOM.RESERVOIR || currentRoom == ROOM.WELL) ModEventHandler.OnUnlockBasementDoor("The Well");
                     if (currentRoom == ROOM.THE_GROUNDS || currentRoom == ROOM.UNKNOWN) ModEventHandler.OnUnlockBasementDoor("Tunnel Area");
@@ -125,10 +121,10 @@ namespace BluePrinceArchipelago.Triggers
                     ModEventHandler.OnWallBreak("Weight Room");
                     break;
                 case EventID.Cliffside_Knocked:
-                    ModEventHandler.OnWallBreak("Grounds to Sealed Entrance");
+                    if (currentRoom == ROOM.THE_GROUNDS || currentRoom == ROOM.SEALED_ENTRANCE) ModEventHandler.OnWallBreak("Grounds to Sealed Entrance");
+                    if (currentRoom == ROOM.THE_PRECIPICE) ModEventHandler.OnWallBreak("The Precipice");
+                    if (currentRoom == ROOM.UNKNOWN) ModEventHandler.OnWallBreak("Tunnel Area");
                     break;
-                //TODO #162: add a trigger for breaking tunnel wall
-                //TODO #162: add a trigger for breaking precipice wall
                 case EventID.Conservatory_Floorplan_Found:
                     ModEventHandler.OnFloorplanFound("Conservatory");
                     break;
@@ -242,24 +238,40 @@ namespace BluePrinceArchipelago.Triggers
         /// <param name="owner">The GameObject that sent the event.</param>
         public static void AllowanceTokenPickup(GameObject owner)
         {
-            bool matched = false;
-            var path = owner.gameObject.GetPath();
+            string path = owner.gameObject.GetPath();
             Logging.LogWarning($"Allowance Token Pickup event sent from {owner.gameObject.name} with path {path}", "Events");
-            foreach (var roomHandler in RoomHandler.RoomHandlers.Values)
+            string currentRoom = Algorithm.GetCurrentRoomName();
+            if (currentRoom.Contains(ROOM.CLOISTER))
             {
-                foreach (var token in roomHandler.AllowanceTokens)
-                {
-                    if (path.ToUpper().Contains(token.ToUpper()))
-                    {
-                        Logging.LogWarning($"Allowance Token matched for room handler {roomHandler.GetType().Name} with token {token}", "ArchipelagoEvents");
-                        roomHandler.OnAllowanceTokenCollected(token);
-                        matched = true;
-                    }
-                }
+                ModInstance.ModEventHandler.OnAllowanceCollected("Cloister Statue");
+                return;
             }
-            if (!matched)
+            if (currentRoom == ROOM.ROOM_8)
             {
-                Logging.LogWarning($"No matching room handler found for Allowance Token Pickup event with path {path}.", "ArchipelagoEvents");
+                //TODO: Implement room 8 token
+                return;
+            }
+            if (currentRoom == ROOM.ENTRANCE_HALL)
+            {
+                //TODO: Implement Entrance Hall token
+                return;
+            }
+        }
+
+        /// <summary>
+        ///     Triggers on Mora Jai box opened.
+        /// </summary>
+        /// <param name="moraJaiBoxColorCode">The unique Mora Jai box initial pattern code</param>
+        public static void MoraJaiBoxSolved(string moraJaiBoxColorCode)
+        {
+            try
+            {
+                string locationName = MoraJaiBoxManager.GetLocation(moraJaiBoxColorCode);
+                ModInstance.ModEventHandler.OnMoraJaiSolved(locationName);
+            }
+            catch (KeyNotFoundException)
+            {
+                Logging.LogError($"Could not find a Mora Jai Box with color code '{moraJaiBoxColorCode}'.");
             }
         }
 
@@ -280,6 +292,72 @@ namespace BluePrinceArchipelago.Triggers
         public static void OnEntranceHallVaseBroken(string location)
         {
             ModInstance.ModEventHandler.OnVaseBroken(location);
+        }
+    }
+
+    /// <summary>
+    ///     Handles Mora Jai box color codes.
+    /// </summary>
+    public static class MoraJaiBoxManager
+    {
+        private static readonly Dictionary<string, string> MORA_JAI_BOX_VANILLA_COLOR_CODES = new()
+        {
+            {"1111505515505", "Closed Exhibit"},
+            {"7777777797999", "Lost & Found"},
+            {"8888898899998", "Master Bedroom"},
+            {"2222294242492", "Solarium"},
+            {"3333023333699", "Throne of the Blue Prince"},
+            {"6666969979666", "Tomb"},
+            {"4444799944944", "Trading Post"},
+            {"5555057555755", "Tunnel"},
+            {"0000000909494", "Underpass"},
+            {"4444049424940", "Arch Aries Sanctum"},
+            {"5555505555626", "Corarica Sanctum"},
+            {"6666464210666", "Eraja Sanctum"},
+            {"1111929515820", "Fenn Aries Sanctum"},
+            {"8888444878999", "Mora Jai Sanctum"},
+            {"0000202000242", "Orinda Aries Sanctum"},
+            {"7777779999555", "Verra Sanctum"},
+            {"2222292955906", "Nuance Sanctum"},
+            {"0000000209997", "Aries Court Monk Statue 1"},
+            {"0000596596000", "Aries Court Monk Statue 2"},
+            {"0000000999765", "Aries Court Monk Statue 3"},
+            {"0000000595494", "Aries Court Monk Statue 4"},
+            {"0000597090295", "Aries Court Monk Statue 5"},
+            {"0000060999525", "Aries Court Monk Statue 6"},
+            {"0000555020626", "Aries Court Monk Statue 7"},
+            {"0000024000999", "Aries Court Monk Statue 8"},
+        };
+
+        private static readonly Dictionary<string, string> _moraJaiBoxColorCodes = [];
+
+        /// <summary>
+        ///     Update the color code of a Mora Jai Box. Used when shuffling Mora Jai Boxes.
+        /// </summary>
+        /// <param name="oldColorCode">Current Mora Jai box color code</param>
+        /// <param name="newColorCode">New Mora Jai box code</param>
+        public static void UpdateMoraJaiBoxColorCode(string oldColorCode, string newColorCode)
+        {
+            if (_moraJaiBoxColorCodes.ContainsKey(newColorCode))
+            {
+                return; //Already changed
+            }
+            string updatedLocation = MORA_JAI_BOX_VANILLA_COLOR_CODES[oldColorCode];
+            _moraJaiBoxColorCodes.Add(newColorCode, updatedLocation);
+        }
+
+        /// <summary>
+        ///     Get a Mora Jai box location name from a Mora Jai Box color code.
+        /// </summary>
+        /// <param name="colorCode"></param>
+        /// <returns></returns>
+        public static string GetLocation(string colorCode)
+        {
+            if (_moraJaiBoxColorCodes.ContainsKey(colorCode))
+            {
+                return _moraJaiBoxColorCodes[colorCode];
+            }
+            return MORA_JAI_BOX_VANILLA_COLOR_CODES[colorCode];
         }
     }
 }

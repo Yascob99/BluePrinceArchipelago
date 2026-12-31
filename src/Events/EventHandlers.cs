@@ -288,7 +288,7 @@ namespace BluePrinceArchipelago.Events
         /// <param name="locationType">The type of the location.</param>
         public void OnOtherLocation(string locationName, string locationType = null) {
             locationType ??= locationName.ToTitleCase();
-            LocationFound.Invoke(this, new LocationEventArgs(locationName.ToTitleCase(), locationType));
+            LocationFound.Invoke(this, new LocationEventArgs(locationName, locationType));
         }
     }
 
