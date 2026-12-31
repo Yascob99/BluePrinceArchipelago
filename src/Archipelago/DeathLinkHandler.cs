@@ -1,9 +1,12 @@
 ﻿using Archipelago.MultiClient.Net.BounceFeatures.DeathLink;
 #if Bep
 using TMPro;
+using HutongGames.PlayMaker;
 #endif
 #if ML
+using Il2Cpp;
 using Il2CppTMPro;
+using Il2CppHutongGames.PlayMaker;
 #endif
 using BluePrinceArchipelago.Utils;
 using System;
@@ -49,7 +52,6 @@ public class DeathLinkHandler
     public static int BlockedDeathLinks = 0;
     public static bool processingDeathLink = false;
     private static bool room46Entered = false;
-    private static bool room46PreviouslyEntered = false;
 
     // 0 = Off, any other is the max number that can be queued at once.
     public static int MaxQueuedDeathLinks = 0;
@@ -176,10 +178,10 @@ public class DeathLinkHandler
     /// </summary>
     public static void OnRoom46FirstEntered()
     {
-        if (!room46PreviouslyEntered)
+        FsmBool room46PreviouslyEntered = GameObject.Find("Global Persitent Manager").GetComponent<PlayMakerFSM>().FsmVariables.FindFsmBool("Room 46 Reached");
+        if (!room46PreviouslyEntered.Value && deathLinkEnabled)
         {
             room46Entered = true;
-            room46PreviouslyEntered = true;
         }
     }
 
@@ -275,12 +277,15 @@ public class DeathLinkHandler
         {
             if (!deathLinkEnabled) return;
 
-            // if the DeathLink would be caused by goaling Room 46, prevent it.
-            if (room46Entered && ArchipelagoOptions.GoalType == GoalType.option_room46) 
+            if (room46Entered)
             {
-                Logging.Log($"DeathLink prevented due to goaling Room 46.", "DeathLink");
                 room46Entered = false;
-                return;
+                // if the DeathLink would be caused by goaling Room 46, prevent it.
+                if (ArchipelagoOptions.GoalType == GoalType.option_room46)
+                {
+                    Logging.Log($"DeathLink prevented due to goaling Room 46.", "DeathLink");
+                    return;
+                }
             }
 
             string currentRoom = CurrentRoom();
