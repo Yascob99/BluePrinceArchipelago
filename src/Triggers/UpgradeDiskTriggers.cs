@@ -8,7 +8,6 @@ using BluePrinceArchipelago.Items;
 using UnityEngine;
 using BluePrinceArchipelago.Utils;
 
-
 namespace BluePrinceArchipelago.Triggers
 {
     public static class UpgradeDiskTriggers
