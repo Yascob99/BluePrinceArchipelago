@@ -472,10 +472,8 @@ namespace BluePrinceArchipelago.Utils
         public static void AddState(this PlayMakerFSM fsm, FsmState state)
         {
             FsmState[] states = new FsmState[fsm.FsmStates.Length + 1];
-
             fsm.FsmStates.CopyTo(states, 0);
             states[fsm.FsmStates.Length] = state;
-
             fsm.Fsm.States = states;
         }
 
@@ -491,7 +489,6 @@ namespace BluePrinceArchipelago.Utils
             };
             state.ClearActions();
             AddState(fsm, state);
-            //state.SaveActions();
             return state;
         }
         /// <summary>
@@ -517,7 +514,6 @@ namespace BluePrinceArchipelago.Utils
             state.Actions = Actions;
             state.actionData.actionNames.Insert(0, action.GetType().ToString());
             action.Init(state);
-            //state.SaveActions();
         }
         /// <summary>
         ///     Adds an Action as the last action in an FsmState.
@@ -532,7 +528,6 @@ namespace BluePrinceArchipelago.Utils
             state.Actions = actions;
             state.ActionData.ActionNames.Add(action.GetType().ToString());
             action.Init(state);
-            //state.SaveActions();
         }
 
         /// <summary>
@@ -559,7 +554,6 @@ namespace BluePrinceArchipelago.Utils
             state.Actions = actions;
             state.actionData.actionNames.Insert(index, action.GetType().ToString());
             action.Init(state);
-            //state.SaveActions();
         }
         /// <summary>
         ///     Removes an Action to an FSMState at a given index.
@@ -582,7 +576,6 @@ namespace BluePrinceArchipelago.Utils
             }
             state.Actions = actions;
             state.ActionData.actionNames.RemoveAt(index);
-            //state.SaveActions();
         }
         /// <summary>
         ///     Replaces an Action from an FsmState at a given index.
@@ -603,7 +596,6 @@ namespace BluePrinceArchipelago.Utils
             state.Actions[index] = action;
             state.ActionData.ActionNames[index] = action.GetType().ToString();
             action.Init(state);
-            //state.SaveActions();
         }
         /// <summary>
         ///     Removes all action from a state.
@@ -623,7 +615,6 @@ namespace BluePrinceArchipelago.Utils
             {
                 actions[i].Init(state);
             }
-            //state.SaveActions();
         }
         /// <summary>
         ///     Removes all actions of a given type from an FsmState.
@@ -912,7 +903,6 @@ namespace BluePrinceArchipelago.Utils
             state.Actions = actions;
             state.ActionData.ActionNames.Add(action.GetType().ToString());
             action.Init(state);
-            //state.SaveActions();
         }
 
         /// <summary>
@@ -938,7 +928,6 @@ namespace BluePrinceArchipelago.Utils
             {
                 state.AddAction(action);
             }
-            //state.SaveActions();
         }
 
         /// <summary>
@@ -1340,7 +1329,6 @@ namespace BluePrinceArchipelago.Utils
             if (lastActionIndex == -1)
                 return;
             state.RemoveAction(lastActionIndex);
-            //state.SaveActions();
         }
 
         /// <summary>
@@ -1370,7 +1358,6 @@ namespace BluePrinceArchipelago.Utils
             }
             state.Actions[index].Enabled = false;
             state.Actions[index].enabled = false;
-            //state.SaveActions();
             return true;
         }
 
@@ -1477,7 +1464,6 @@ namespace BluePrinceArchipelago.Utils
                 if (typeof(TAction).FullName.Contains(state.ActionData.ActionNames[length - 1 - i]))
                 {
                     state.DisableAction(i);
-                    //state.SaveActions();
                     return;
                 }
             }
@@ -1495,7 +1481,6 @@ namespace BluePrinceArchipelago.Utils
                 if (typeof(TAction).FullName.Contains(actionName))
                 {
                     state.EnableAction(i);
-                    //state.SaveActions();
                     return;
                 }
                 i++;
@@ -1514,7 +1499,6 @@ namespace BluePrinceArchipelago.Utils
                 if (typeof(TAction).FullName.Contains(state.ActionData.ActionNames[length - 1 - i]))
                 {
                     state.EnableAction(i);
-                    //state.SaveActions();
                     return;
                 }
             }
@@ -1536,7 +1520,6 @@ namespace BluePrinceArchipelago.Utils
                 }
                 i++;
             }
-            //state.SaveActions();
         }
 
         /// <summary>
@@ -1552,7 +1535,6 @@ namespace BluePrinceArchipelago.Utils
             }
             state.Actions[index].Enabled = true;
             state.Actions[index].enabled = true;
-            //state.SaveActions();
             return true;
         }
 
@@ -1587,7 +1569,7 @@ namespace BluePrinceArchipelago.Utils
             var tmp = MakeNewVariableArray<FsmFloat>(fsm.Variables.FloatVariables, name);
             fsm.Variables.FloatVariables = tmp;
             fsm.Variables.AddVariableLookup(tmp[tmp.Length - 1]);
-            return tmp[tmp.Length - 1];
+            return tmp[^1];
         }
 
         /// <inheritdoc cref="AddFloatVariable(PlayMakerFSM, string)"/>
@@ -1601,7 +1583,7 @@ namespace BluePrinceArchipelago.Utils
             var tmp = MakeNewVariableArray<FsmInt>(fsm.Variables.IntVariables, name);
             fsm.Variables.IntVariables = tmp;
             fsm.Variables.AddVariableLookup(tmp[tmp.Length - 1]);
-            return tmp[tmp.Length - 1];
+            return tmp[^1];
         }
 
         /// <inheritdoc cref="AddFloatVariable(PlayMakerFSM, string)"/>
@@ -1615,7 +1597,7 @@ namespace BluePrinceArchipelago.Utils
             var tmp = MakeNewVariableArray<FsmBool>(fsm.Variables.BoolVariables, name);
             fsm.Variables.BoolVariables = tmp;
             fsm.Variables.AddVariableLookup(tmp[tmp.Length - 1]);
-            return tmp[tmp.Length - 1];
+            return tmp[^1];
         }
 
         /// <inheritdoc cref="AddFloatVariable(PlayMakerFSM, string)"/>
@@ -1629,7 +1611,7 @@ namespace BluePrinceArchipelago.Utils
             var tmp = MakeNewVariableArray<FsmString>(fsm.Variables.StringVariables, name);
             fsm.Variables.StringVariables = tmp;
             fsm.Variables.AddVariableLookup(tmp[tmp.Length - 1]);
-            return tmp[tmp.Length - 1];
+            return tmp[^1];
         }
 
         public static FsmEnum AddEnumVariable(this PlayMakerFSM fsm, string name) => fsm.Fsm.AddEnumVariable(name);
@@ -1641,7 +1623,7 @@ namespace BluePrinceArchipelago.Utils
             var tmp = MakeNewVariableArray<FsmEnum>(fsm.Variables.EnumVariables, name);
             fsm.Variables.EnumVariables = tmp;
             fsm.Variables.AddVariableLookup(tmp[tmp.Length - 1]);
-            return tmp[tmp.Length - 1];
+            return tmp[^1];
         }
 
         /// <inheritdoc cref="AddFloatVariable(PlayMakerFSM, string)"/>
@@ -1655,7 +1637,7 @@ namespace BluePrinceArchipelago.Utils
             var tmp = MakeNewVariableArray<FsmVector2>(fsm.Variables.Vector2Variables, name);
             fsm.Variables.Vector2Variables = tmp;
             fsm.Variables.AddVariableLookup(tmp[tmp.Length - 1]);
-            return tmp[tmp.Length - 1];
+            return tmp[^1];
         }
 
         /// <inheritdoc cref="AddFloatVariable(PlayMakerFSM, string)"/>
@@ -1669,7 +1651,7 @@ namespace BluePrinceArchipelago.Utils
             var tmp = MakeNewVariableArray<FsmVector3>(fsm.Variables.Vector3Variables, name);
             fsm.Variables.Vector3Variables = tmp;
             fsm.Variables.AddVariableLookup(tmp[tmp.Length - 1]);
-            return tmp[tmp.Length - 1];
+            return tmp[^1];
         }
 
         /// <inheritdoc cref="AddFloatVariable(PlayMakerFSM, string)"/>
@@ -1683,7 +1665,7 @@ namespace BluePrinceArchipelago.Utils
             var tmp = MakeNewVariableArray<FsmColor>(fsm.Variables.ColorVariables, name);
             fsm.Variables.ColorVariables = tmp;
             fsm.Variables.AddVariableLookup(tmp[tmp.Length - 1]);
-            return tmp[tmp.Length - 1];
+            return tmp[^1];
         }
 
         /// <inheritdoc cref="AddFloatVariable(PlayMakerFSM, string)"/>
@@ -1697,7 +1679,7 @@ namespace BluePrinceArchipelago.Utils
             var tmp = MakeNewVariableArray<FsmRect>(fsm.Variables.RectVariables, name);
             fsm.Variables.RectVariables = tmp;
             fsm.Variables.AddVariableLookup(tmp[tmp.Length - 1]);
-            return tmp[tmp.Length - 1];
+            return tmp[^1];
         }
 
         /// <inheritdoc cref="AddFloatVariable(PlayMakerFSM, string)"/>
@@ -1711,7 +1693,7 @@ namespace BluePrinceArchipelago.Utils
             var tmp = MakeNewVariableArray<FsmQuaternion>(fsm.Variables.QuaternionVariables, name);
             fsm.Variables.QuaternionVariables = tmp;
             fsm.Variables.AddVariableLookup(tmp[tmp.Length - 1]);
-            return tmp[tmp.Length - 1];
+            return tmp[^1];
         }
 
         /// <inheritdoc cref="AddFloatVariable(PlayMakerFSM, string)"/>
@@ -1725,7 +1707,7 @@ namespace BluePrinceArchipelago.Utils
             var tmp = MakeNewVariableArray<FsmGameObject>(fsm.Variables.GameObjectVariables, name);
             fsm.Variables.GameObjectVariables = tmp;
             fsm.Variables.AddVariableLookup(tmp[tmp.Length - 1]);
-            return tmp[tmp.Length - 1];
+            return tmp[^1];
         }
 
         /// <summary>

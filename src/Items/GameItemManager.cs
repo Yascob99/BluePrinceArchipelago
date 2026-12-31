@@ -85,6 +85,15 @@ namespace BluePrinceArchipelago.Items
             throw new KeyNotFoundException($"Could not find a game item corresponding to {itemName}");
         }
 
+        public List<string> GetGameItemList()
+        {
+            List<string> itemNames = [];
+            foreach (GameUniqueItem item in _gameUniqueItemList)
+            {
+                itemNames.Add(item.Name);
+            }
+            return itemNames;
+        }
 
         /// <summary>
         ///     Loads all the ArrayLists which the game stores Unique Items in.

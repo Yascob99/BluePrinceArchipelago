@@ -7,9 +7,13 @@ using UnityEngine;
 using BluePrinceArchipelago.UI;
 using BluePrinceArchipelago.Resources;
 
-
+#if Bep
+using TMPro;
+#endif
 #if ML
 using Il2Cpp;
+using Il2CppTMPro;
+using MelonLoader;
 #endif
 
 namespace BluePrinceArchipelago.Triggers
@@ -87,6 +91,15 @@ namespace BluePrinceArchipelago.Triggers
                 case EventID.Basement_Puzzle_Solved:
                     ModEventHandler.OnOtherLocation("Open Basement to Reservoir Door", "Solve Basement Puzzle");
                     break;
+                case EventID.Basement_Door_Unlocked:
+                    string currentRoom = GameObject.Find("__SYSTEM/HUD/Room Text")?.GetComponent<TextMeshPro>()?.text ?? "";
+                    if (currentRoom == ROOM.THE_FOUNDATION || currentRoom == ROOM.BASEMENT) ModEventHandler.OnUnlockBasementDoor("The Foundation");
+                    if (currentRoom == ROOM.RESERVOIR || currentRoom == ROOM.WELL) ModEventHandler.OnUnlockBasementDoor("The Well");
+                    if (currentRoom == ROOM.THE_GROUNDS || currentRoom == ROOM.UNKNOWN) ModEventHandler.OnUnlockBasementDoor("Tunnel Area");
+                    break;
+                case EventID.Garage_Opened:
+                    ModEventHandler.OnOtherLocation("West Gate");
+                    break;
                 case EventID.Gas_Orchard:
                     ModEventHandler.OnGasValveTurned("Orchard");
                     break;
@@ -100,7 +113,7 @@ namespace BluePrinceArchipelago.Triggers
                     ModEventHandler.OnGasValveTurned("Schoolhouse");
                     break;
                 case EventID.Basement_Wall_Knocked:
-                    ModEventHandler.OnWallBreak("Basement to Sealed");
+                    ModEventHandler.OnWallBreak("Basement to Sealed Entrance");
                     break;
                 case EventID.Secret_Garden_Knocked:
                     ModEventHandler.OnWallBreak("Secret Garden");
@@ -112,8 +125,10 @@ namespace BluePrinceArchipelago.Triggers
                     ModEventHandler.OnWallBreak("Weight Room");
                     break;
                 case EventID.Cliffside_Knocked:
-                    ModEventHandler.OnWallBreak("Grounds to Sealed Entrance"); // This one is probably the wall in the chess room, but I want to check if its the grounds one, since that's the one we need a hook for.
+                    ModEventHandler.OnWallBreak("Grounds to Sealed Entrance");
                     break;
+                //TODO #162: add a trigger for breaking tunnel wall
+                //TODO #162: add a trigger for breaking precipice wall
                 case EventID.Conservatory_Floorplan_Found:
                     ModEventHandler.OnFloorplanFound("Conservatory");
                     break;
@@ -123,7 +138,7 @@ namespace BluePrinceArchipelago.Triggers
                 case EventID.Lost_and_Found_Floorplan_Found:
                     ModEventHandler.OnFloorplanFound("Lost and Found");
                     break;
-                case EventID.Treasure_Trove_Floorplan_Found: // TODO: This is doesn't work in vanilla, will need to re-hook it elsewhere
+                case EventID.Treasure_Trove_Floorplan_Found:
                     ModEventHandler.OnFloorplanFound("Treasure Trove");
                     break;
                 case EventID.Throne_Room_Floorplan_Found:
@@ -199,20 +214,24 @@ namespace BluePrinceArchipelago.Triggers
                 case EventID.Ornate_Compass_Purchased:
                     ModEventHandler.OnFirstFound(ArchipelagoItemManager.GetUniqueItem("ORNATE COMPASS"));
                     break;
-                case EventID.Orchard_Unlocked:
-                    PermanentUnlockTriggers.OnAppleOrchardUnlock();
+
+                case EventID.Alzara_1:
+                    ModEventHandler.OnOtherLocation("Alzara Fortune 1");
                     break;
-                case EventID.West_Path_Gate_Unlocked:
-                    PermanentUnlockTriggers.OnWestGatePathUnlock();
+                case EventID.Alzara_2:
+                    ModEventHandler.OnOtherLocation("Alzara Fortune 2");
                     break;
-                case EventID.Gemstone_Cavern_Unlocked:
-                    PermanentUnlockTriggers.OnGemstoneCavernsUnlock();
+                case EventID.Alzara_3:
+                    ModEventHandler.OnOtherLocation("Alzara Fortune 3");
                     break;
-                case EventID.Satellite_Raised:
-                    PermanentUnlockTriggers.OnSatelliteRaised();
+                case EventID.Alzara_4:
+                    ModEventHandler.OnOtherLocation("Alzara Fortune 4");
                     break;
-                case EventID.Blackbridge_Powered:
-                    PermanentUnlockTriggers.OnBlackBridgeGrottoUnlock();
+                case EventID.Alzara_5:
+                    ModEventHandler.OnOtherLocation("Alzara Fortune 5");
+                    break;
+                case EventID.Alzara_6:
+                    ModEventHandler.OnOtherLocation("Alzara Fortune 6");
                     break;
             }
         }
@@ -247,7 +266,7 @@ namespace BluePrinceArchipelago.Triggers
         /// <summary>
         ///     Triggers when the Sundial is Scorched.
         /// </summary>
-        public static void OnSundailScorched() {
+        public static void OnSundialScorched() {
             ModInstance.ModEventHandler.OnOtherLocation("Scorch Sundial");
         }
 
@@ -256,11 +275,6 @@ namespace BluePrinceArchipelago.Triggers
         /// </summary>
         public static void OnAllowanceEnvelopePickedUp() {
             ArchipelagoItemManager.GivePermanentItems();
-        }
-
-        public static void OnBasementDoorOpened(string location)
-        {
-            ModInstance.ModEventHandler.OnUnlockBasementDoor(location);
         }
 
         public static void OnEntranceHallVaseBroken(string location)

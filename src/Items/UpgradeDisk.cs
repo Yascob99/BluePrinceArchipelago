@@ -35,7 +35,6 @@ namespace BluePrinceArchipelago.Items
         private readonly string _roomName;
         private readonly string _usedVariableName;
         private bool _used = false;
-        private bool _found = false;
 
         public int Id 
         {
@@ -45,12 +44,6 @@ namespace BluePrinceArchipelago.Items
         public string RoomName
         {
             get { return _roomName; }
-        }
-
-        public bool Found
-        {
-            get { return _found; }
-            set { UpgradeDiskFound(false); }
         }
 
         public UpgradeDisk(string name) : base(name, GameObject.Find("__SYSTEM/Upgrade Disks"))
@@ -197,11 +190,6 @@ namespace BluePrinceArchipelago.Items
         /// </summary>
         public override void AddToWorld()
         {
-            // If UpgradeDiskSanity is off, prevent adding it to inventory.
-            if (!ArchipelagoOptions.UpgradeDiskSanity)
-            {
-                return;
-            }
             Logging.LogWarning("Attempting To Add Upgrade Disk to Inventory.");
             GameObject inventoryGameObject = GameObject.Find("UI OVERLAY CAM/MENU/Blue Print /Inventory");
             //PlayMakerFSM inventory = inventoryGameObject.GetFsm("Inventory Icons");
@@ -590,6 +578,11 @@ namespace BluePrinceArchipelago.Items
                 }
                 ModInstance.ModEventHandler.OnUgradeDiskFound(_roomName);
             }
+        }
+
+        protected override void OnFindHook()
+        {
+            UpgradeDiskFound(false);
         }
 
         private void UpgradeDiskUsed()

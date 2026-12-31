@@ -24,7 +24,6 @@ namespace BluePrinceArchipelago.Triggers
             ModInstance.GemManager.SendEvent("Update");
             ModInstance.KeyManager.SendEvent("Update");
             ModInstance.DiceManager.SendEvent("Update");
-            ModInstance.StepManager.SendEvent("Update");
             ModInstance.GoldManager.SendEvent("Update");
 
             // Reload the inventories on day start (in case a scene transition happened).
@@ -45,6 +44,7 @@ namespace BluePrinceArchipelago.Triggers
                 GameItemManager.GetInstance().ReloadGameObjects();
             }
 
+            ArchipelagoItemManager.OnDayStart();
             // Initialize the Star HUD so it can be properly updated when needed.
             GameObject.Find("__SYSTEM/HUD/Stars").SetActiveRecursively(true);
             if (ArchipelagoClient.Authenticated)
@@ -69,32 +69,11 @@ namespace BluePrinceArchipelago.Triggers
                 PickerManager.ReloadArrays();
                 ModRoomManager.SyncRoomPoolsWithArchipelago();
 
-                // Handle Start of day code for Permanent items (and maybe curses later).
-                if (ArchipelagoOptions.UpgradeDiskSanity)
-                {
-                    FSMPatches.UpgradeDiskOverride(ModInstance.GlobalManager);
-                }
-                GameItemManager.GetInstance().StartOfDay();
-                GameItemManager.GetInstance().ReplaceItemsWithAP();
-                FSMPatches.RoomForcer();
-                FSMPatches.StaticLocationHooks();
-                FSMPatches.ZeroStepEndingHook();
-                FSMPatches.TradingPostOverrides();
-                if (ArchipelagoOptions.RoomDraftSanity)
-                {
-                    FSMPatches.PickerOverrides();
-                    FSMPatches.OuterDraftOverrides();
-                }
-                Unlocks.AttemptPrePatch(); //Apply patches to the FSMs
-                Unlocks.AppleOrchard.PreventDefault();
-                Unlocks.WestGatePath.PreventDefault();
-                Unlocks.SatelliteDish.PreventDefault();
-                GameItemManager.GetInstance().StartOfDay();
-                ModRoomManager.StartOfDay();
-                
-                Plugin.ArchipelagoClient.DeathLinkHandler.KillPlayer(); // If we have any queued death links, kill the player at the start of the day.
+                FSMPatches.MorningOrConnectCommonPatches();
+
+                // If we have any queued death links, kill the player at the start of the day.
                 GameObject AllowanceEnvelope = GameObject.Find("ROOMS/Entrance Hall/_GAMEPLAY/Allowance Envelope");
-                AllowanceEnvelope.SetActive(true); 
+                AllowanceEnvelope.SetActive(true);    
             }
         }
 

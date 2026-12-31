@@ -120,7 +120,7 @@ namespace BluePrinceArchipelago.Triggers
                             GameItemManager.PickedUp.RemoveIfExists(itemName);
                             GameItemManager.PreSpawn.AddIfUnique(OfferedItem);
                         }
-                        if (!Item.HasBeenFound)
+                        if (!Item.Found)
                         {
                             Item.OnFirstFind();
                         }
@@ -135,7 +135,6 @@ namespace BluePrinceArchipelago.Triggers
         /// <param name="item">the Unique Item of the item that was picked up.</param>
         public static void OnAfterItemPickup(GameUniqueItem item)
         {
-            Logging.LogWarning($"item picked up: {item.Name}", "debug");
             item.OnFirstFind();
         }
 
@@ -154,7 +153,7 @@ namespace BluePrinceArchipelago.Triggers
                     state.EnableActionsOfType<ArrayListAdd>();
                 }
             }
-            Item.HasBeenFound = true;
+            Item.Found = true;
         }
 
         /// <summary>

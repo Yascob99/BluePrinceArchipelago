@@ -88,8 +88,14 @@ public class Commissary : RoomHandler
         {
             Logging.LogError($"Could not reach FsmState : '{CommissaryStates[itemName.ToUpper()]}' ", COMMISSARY_LOG_TAG);
         }
-        DisableAddingItemToInventory(purchaseState);
-        RegisterNewOnBoughtMethod(item, itemName, purchaseState);
+        if (!item.IsUnlocked)
+        {
+            DisableAddingItemToInventory(purchaseState);
+        }
+        if (!item.Found)
+        {
+            RegisterNewOnBoughtMethod(item, itemName, purchaseState);
+        }
     }
 
     private static void DisableAddingItemToInventory(FsmState purchaseState)
@@ -134,7 +140,7 @@ public class Commissary : RoomHandler
                 try
                 {
                     GameUniqueItem item = GameItemManager.GetInstance().GetGameUniqueItem(itemName);
-                    if (!item.HasBeenFound)
+                    if (!item.Found)
                     {
                         item.AddSwirly(model);
                     }
@@ -216,7 +222,7 @@ public class Commissary : RoomHandler
 
     private static bool RequiresShopTitleUpdate(GameUniqueItem item, string itemName)
     {
-        return (!item.HasBeenFound) || (IsCommissaryUpgradeDisk(itemName) && !CommissaryUpgradeDiskHasBeenFound());
+        return (!item.Found) || (IsCommissaryUpgradeDisk(itemName) && !CommissaryUpgradeDiskHasBeenFound());
     }
 
     private static bool CommissaryUpgradeDiskHasBeenFound()

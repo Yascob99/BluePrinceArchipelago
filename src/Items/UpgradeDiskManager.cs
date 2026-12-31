@@ -63,6 +63,16 @@ namespace BluePrinceArchipelago.Items
             throw new KeyNotFoundException($"No upgrade disk with room : {roomName} found.");
         }
 
+        public static List<string> GetUpgradeDiskNames()
+        {
+            List<string> upgradeDiskNames = [];
+            foreach (UpgradeDisk disk in _upgradeDisks.Values)
+            {
+                upgradeDiskNames.Add(disk.Name);
+            }
+            return upgradeDiskNames;
+        }
+
         public static void UpdateUpgradeDisksFound(List<string> upgradeDiskNames)
         {
             Logging.Log($"Updating {upgradeDiskNames.Count} upgrade disk(s) to found");

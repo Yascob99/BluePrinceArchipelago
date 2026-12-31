@@ -3,6 +3,8 @@ using MelonLoader;
 #endif
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
+using System.Diagnostics;
+using System;
 namespace BluePrinceArchipelago
 {
     /// <summary>
@@ -23,6 +25,22 @@ namespace BluePrinceArchipelago
         public static void SetLogLevel(string category, LogLevel level)
         {
             Logger.LogLevels[category] = level;
+        }
+        /// <summary>
+        ///     Logs the execution time of the provided action.
+        /// </summary>
+        /// <param name="method">The method to time.</param>
+        public static void LogExecutionTime(Action method)
+        {
+#if DEBUG
+            string methodName = method.Method.Name;
+            Stopwatch sw = Stopwatch.StartNew();
+#endif
+            method.Invoke();
+#if DEBUG
+            sw.Stop();
+            LogDebug($"Ran method \"{methodName}\". Execution time {sw.ElapsedMilliseconds} ms.", methodName);
+#endif
         }
     }
 

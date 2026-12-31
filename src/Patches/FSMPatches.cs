@@ -3,6 +3,8 @@ using BluePrinceArchipelago.Items;
 using BluePrinceArchipelago.Rooms;
 using BluePrinceArchipelago.Utils;
 using BluePrinceArchipelago.Resources;
+using BluePrinceArchipelago.Archipelago;
+using UnityEngine;
 #if Bep
 using HutongGames.PlayMaker;
 using HutongGames.PlayMaker.Actions;
@@ -12,7 +14,7 @@ using Il2Cpp;
 using Il2CppHutongGames.PlayMaker;
 using Il2CppHutongGames.PlayMaker.Actions;
 #endif
-using UnityEngine;
+
 
 namespace BluePrinceArchipelago.Patches
 {
@@ -22,11 +24,18 @@ namespace BluePrinceArchipelago.Patches
     public static class FSMPatches
     {
 
+        /// FSM Patches Naming Guidlines:
+        /// Override(s) - Adjusting functionality of an FSM for mod Purposes.
+        /// Patch - BugFix for a vanilla bug.
+        /// Hook(s) - Adding a Hook that the mod wants to use as a trigger with minimal FSM changes.
+        /// Skip - A handler for an optional adjustment that allows for skipping a vanilla mechanic or feature for speed/QoL purposes.
+        /// Other - Case by Case basis, but usually just default to descriptive names.
+
         /// <summary>
         ///     A patch that adds the ability to force a room to appear in the next draft.
         ///     This additionally prevents the Day 1 Draft 1 forced draft.
         /// </summary>
-        public static void RoomForcer()
+        public static void DraftOverride()
         {
             PlayMakerFSM fsm = ModInstance.MasterPicker;
             FsmBool isDraftForced = fsm.GetBoolVariable("ForceDraft");
@@ -61,6 +70,14 @@ namespace BluePrinceArchipelago.Patches
             FsmState PickAnother = fsm.GetState("Pick Another ");
             PickAnother.ChangeTransition("FINISHED", "Draft Forced Check");
 
+            
+        }
+
+        /// <summary>
+        ///     Fixes a Vanilla Bug that caused the Archives UI to show be active or inactive some of the time when it shouldn't.
+        /// </summary>
+        public static void DarkRoomUIPatch() 
+        {
             // Darkroom Archives UI Fix
             PlayMakerFSM PlanManagement = GameObjectExtensions.FindInHierarchy("__SYSTEM/THE DRAFT/PLAN MANAGEMENT").GetComponent<PlayMakerFSM>();
             GameObject RoomsInHouse = GameObjectExtensions.FindInHierarchy("__SYSTEM/Room Lists/Rooms in House");
@@ -78,7 +95,7 @@ namespace BluePrinceArchipelago.Patches
         ///     Overrides the UpgradeDisk Pickup logic in the Global FSM so that upgrade disks function as intended.
         /// </summary>
         /// <param name="GlobalFSM">The Global FSM</param>
-        public static void UpgradeDiskOverride(PlayMakerFSM GlobalFSM) {
+        public static void UpgradeDisksOverride(PlayMakerFSM GlobalFSM) {
             // Disable the Global Manager FSM states to not give this item in inventory
             FsmState state = GameItemManager.GetPickupState("Upgrade Disk");
             if (state != null)
@@ -394,7 +411,7 @@ namespace BluePrinceArchipelago.Patches
             wait.time = new FsmFloat(0f);
         }
 
-        public static void MainMenuHooks() {
+        public static void MainMenuOverrides() {
             PlayMakerFSM Layout = GameObject.Find("MAIN MENU").transform.Find("MAINMENU LAYOUT").Find("Layout Setup").GetComponent<PlayMakerFSM>();
             Layout.GetState("No Save Files").DisableActionsOfType<SetPosition>();
             Layout.GetState("No Save Files").InsertAction(CustomFsmMethodManager.GetCallMethod("MainMenuLoaded"), 14);
@@ -442,17 +459,11 @@ namespace BluePrinceArchipelago.Patches
             PlayMakerFSM TreasureTroveYesButton = GameObjectExtensions.FindInHierarchy("UI OVERLAY CAM/UI Documents/MINI MENUS/Treasure Trove Find - menu/2 Button Spread (2)/YES BUTTON").GetComponent<PlayMakerFSM>();
             FsmState TreasureTroveAddState = TreasureTroveYesButton.GetState("State 8");
             TreasureTroveAddState.DisableFirstActionOfType<SendEvent>();
-
-            // Attempt to remake the Treasure Trove Added Event from scratch.
-            CallMethod TunnelPickupEvent = TunnelYesButton.GetState("State 7").GetFirstActionOfType<CallMethod>();
-            FsmVar TunnelEvent = TunnelPickupEvent.parameters[0];
-            Il2CppSystem.Enum il2cppTreasureID = EnumExtensions.EnumToIl2Cpp<EventID>("Treasure_Trove_Floorplan_Found");
-            FsmVar[] parameters = [new FsmVar() { enumType = TunnelEvent.enumType, EnumType = TunnelEvent.EnumType, EnumValue = il2cppTreasureID, namedVar = new FsmEnum() { enumName = "EventID", EnumName = "EventID", enumType = TunnelEvent.enumType, EnumType = TunnelEvent.EnumType, intValue = 403, RawValue= il2cppTreasureID, value = il2cppTreasureID, Value = il2cppTreasureID} }, TunnelPickupEvent.parameters[1]];
-            CallMethod TreasureTrovePickup = new CallMethod()
-            {
-                behaviour = TunnelPickupEvent.behaviour,
-                parameters = parameters
-            };
+            //Deep copy the Tunnel CallMethod, Treasure Trove doesn't disappear on sending the event nor day to day
+            FsmState TunnelPickupEvent = new FsmState(TunnelYesButton.GetState("State 7"));
+            TunnelPickupEvent.LoadActions();
+            CallMethod TreasureTrovePickup = TunnelPickupEvent.GetFirstActionOfType<CallMethod>();
+            TreasureTrovePickup.parameters[0].SetValue(EnumExtensions.EnumToIl2Cpp<EventID>("Treasure_Trove_Floorplan_Found"));
             TreasureTroveYesButton.GetState("State 7").AddFirstAction(TreasureTrovePickup);
 
             //Mechanarium
@@ -633,28 +644,7 @@ namespace BluePrinceArchipelago.Patches
         }
 
         public static void StaticLocationHooks()
-        {
-            //Basement Door Hooks:
-            // Foundation
-            PlayMakerFSM FoundationDoor1 = GameObjectExtensions.FindInHierarchy("UNDERGROUND/Basement/_CULLABLE - basement/_GAMEPLAY/BASEMENT DOORS/Basement Door 1").GetComponent<PlayMakerFSM>();
-            FoundationDoor1.GetState("Open Door").InsertAction(CustomFsmMethodManager.GetCallMethod("FoundationBasementDoorOpened"), 0);
-            FoundationDoor1.GetState("Open Door 2").InsertAction(CustomFsmMethodManager.GetCallMethod("FoundationBasementDoorOpened"), 0);
-            PlayMakerFSM FoundationDoor2 = GameObjectExtensions.FindInHierarchy("UNDERGROUND/Basement/_CULLABLE - basement/_GAMEPLAY/BASEMENT DOORS/Basement Door 2").GetComponent<PlayMakerFSM>();
-            FoundationDoor2.GetState("Open Door").InsertAction(CustomFsmMethodManager.GetCallMethod("FoundationBasementDoorOpened"), 0);
-            FoundationDoor2.GetState("Open Door 2").InsertAction(CustomFsmMethodManager.GetCallMethod("FoundationBasementDoorOpened"), 0);
-
-            // Well
-            PlayMakerFSM WellDoor1 = GameObjectExtensions.FindInHierarchy("UNDERGROUND/Well Joint/_GAMEPLAY/BASEMENT DOORS/Basement Door 1").GetComponent<PlayMakerFSM>();
-            WellDoor1.GetState("Open Door").InsertAction(CustomFsmMethodManager.GetCallMethod("WellBasementDoorOpened"), 0);
-            WellDoor1.GetState("Open Door 2").InsertAction(CustomFsmMethodManager.GetCallMethod("WellBasementDoorOpened"), 0);
-            PlayMakerFSM WellDoor2 = GameObjectExtensions.FindInHierarchy("UNDERGROUND/Well Joint/_GAMEPLAY/BASEMENT DOORS/Basement Door 2").GetComponent<PlayMakerFSM>();
-            WellDoor2.GetState("Open Door").InsertAction(CustomFsmMethodManager.GetCallMethod("WellBasementDoorOpened"), 0);
-            WellDoor2.GetState("Open Door 2").InsertAction(CustomFsmMethodManager.GetCallMethod("WellBasementDoorOpened"), 0);
-            
-            // Tunnel
-            PlayMakerFSM TunnelDoor = GameObjectExtensions.FindInHierarchy("TERRAIN/SOUTH SECTOR/_CLIFF AREA/_CLIFF TO CULL/DRIVE TUNNEL/BAKE LAYERS/L16  cast recieve/DRIVE TUNNEL 3/ROOM 1/BASEMENT FRAME_1/Basement Door 3").GetComponent<PlayMakerFSM>();
-            TunnelDoor.GetState("Open Door").InsertAction(CustomFsmMethodManager.GetCallMethod("TunnelBasementDoorOpened"), 0);
-
+        {   
             //Sundial Hooks:
             GameObject Step1 = GameObjectExtensions.FindInHierarchy("TERRAIN/EAST SECTOR/_APPLE ORCHARD/Back Orchard (cull)/BAKE LAYERS/Water - Just cast/STEP 1");
             GameObject Step2 = GameObjectExtensions.FindInHierarchy("TERRAIN/EAST SECTOR/_APPLE ORCHARD/Back Orchard (cull)/BAKE LAYERS/Water - Just cast/STEP 2");
@@ -1034,5 +1024,48 @@ namespace BluePrinceArchipelago.Patches
             state.AddAction(action);
         }
 
+        /// <summary>
+        ///     Adjusts the Video Cam FSM responsible for triggering Alzara cinematics.
+        /// </summary>
+        public static void AlzaraOverride()
+        {
+            PlayMakerFSM videoCam = GameObject.Find("VIDEO CAM").GetComponent<PlayMakerFSM>();
+
+            string[] alzaraClips = ["First Fortune", "2nd Fortune", "Third Fortune", "Fourth Fortune", "Fifth Fortune", "Sixth Fortune"];
+            for (int clipNum = 0; clipNum < 6; clipNum++)
+            {
+                videoCam.GetState(alzaraClips[clipNum]).DisableActionsOfType<IntAdd>();
+                videoCam.GetState(alzaraClips[clipNum]).GetFirstActionOfType<CallMethod>().parameters[0].SetValue(EnumExtensions.EnumToIl2Cpp<EventID>($"Alzara_{clipNum+1}"));
+            } 
+        }
+
+        public static void MorningOrConnectCommonPatches() 
+        {
+            if (ArchipelagoOptions.UpgradeDiskSanity)
+            {
+                UpgradeDisksOverride(ModInstance.GlobalManager);
+            }
+            GameItemManager.GetInstance().StartOfDay();
+            GameItemManager.GetInstance().ReplaceItemsWithAP();
+            DraftOverride();
+            DarkRoomUIPatch();
+            StaticLocationHooks();
+            ZeroStepEndingHook();
+            AlzaraOverride();
+            TradingPostOverrides();
+            if (ArchipelagoOptions.RoomDraftSanity)
+            {
+                PickerOverrides();
+                OuterDraftOverrides();
+            }
+            if (!ModInstance.RanStartOfDay)
+            {
+                ArchipelagoItemManager.OnDayStart();
+            }
+            GameItemManager.GetInstance().StartOfDay();
+            ModRoomManager.StartOfDay();
+            BluePrinceArchipelago.Items.AlzaraTrap.Trigger();
+            Plugin.ArchipelagoClient.DeathLinkHandler.KillPlayer();
+        }
     }
 }
