@@ -3,11 +3,13 @@ using BluePrinceArchipelago.Items;
 using BluePrinceArchipelago.Models;
 using BluePrinceArchipelago.Utils;
 #if Bep
+using TMPro;
 using HutongGames.PlayMaker;
 using HutongGames.PlayMaker.Actions;
 #endif
 #if ML
 using Il2Cpp;
+using Il2CppTMPro;
 using Il2CppHutongGames.PlayMaker;
 using Il2CppHutongGames.PlayMaker.Actions;
 #endif
@@ -22,23 +24,64 @@ public class Commissary : RoomHandler
 {
     private const string COMMISSARY_LOG_TAG = ROOM.COMMISSARY;
 
+    private const int ACTIONS_IN_COMMISSARY_STATE = 4;
+
     public static Dictionary<string, Models.ShopItem> LocationMap { get; set; } = [];
     
-    private GameObject _ItemsForSaleGameObject;
-    private PlayMakerFSM _ItemsForSaleFsm;
-    private static readonly string[] ItemsWithAP = ["Shovel", "Magnifying Glasses", "Saltshakers", "Hammers", "Compasses", "Shoes", "Metal Detectors", "Sleeping Mask", "Upgrade Disk"];
+    private static GameObject _itemsForSaleGameObject;
+    private PlayMakerFSM _itemsForSaleFsm;
+    private static readonly string[] ITEMS_WITH_ARCHIPELAGO_REPLACEMENT = ["Shovel", "Magnifying Glasses", "Saltshakers", "Hammers", "Compasses", "Shoes", "Metal Detectors", "Sleeping Mask", "Upgrade Disk"];
     public static Dictionary<string, string> CommissaryStates = new Dictionary<string, string>(){
-            {"MAGNIFYING GLASS", "Mag Glass" },
-            {"SHOVEL", "Shovel Purchase"},
-            {"SALT SHAKER", "Salt Shaker Purchase"},
-            {"COMPASS", "Compass Purchase"},
-            {"SLEDGE HAMMER", "Sledge Hammer Purchase"},
-            {"SLEEPING MASK", "Sleep Mask Purchase"},
-            {"RUNNING SHOES", "Running Shoes Purchase"},
-            {"METAL DETECTOR", "MEtal Detector Purchase"}
+            {ITEM.MAGNIFYING_GLASS, "Mag Glass" },
+            {ITEM.SHOVEL, "Shovel Purchase"},
+            {ITEM.SALT_SHAKER, "Salt Shaker Purchase"},
+            {ITEM.COMPASS, "Compass Purchase"},
+            {ITEM.SLEDGE_HAMMER, "Sledge Hammer Purchase"},
+            {ITEM.SLEEPING_MASK, "Sleep Mask Purchase"},
+            {ITEM.RUNNING_SHOES, "Running Shoes Purchase"},
+            {ITEM.METAL_DETECTOR, "MEtal Detector Purchase"}
          };
 
     public static List<string> CanStock = new();
+
+    private static readonly Dictionary<string, string> COMMISSARY_ITEM_STATES = new Dictionary<string, string>()
+    {
+        {ITEM.MAGNIFYING_GLASS, "Manifying Glass"},
+        {ITEM.SHOVEL, "Shovel"},
+        {ITEM.SALT_SHAKER, "Salt Shaker"},
+        {ITEM.COMPASS, "Compass"},
+        {ITEM.SLEDGE_HAMMER, "Hammer"},
+        {ITEM.SLEEPING_MASK, "Sleeping Mask"},
+        {ITEM.RUNNING_SHOES,"Running SHoes"},
+        {ITEM.METAL_DETECTOR, "Metal Detector"},
+        {ITEM.UPGRADE_DISK, "Upgrade Disk"}
+    };
+    
+    private static readonly Dictionary<string, string> COMMISSARY_ITEM_NAMES = new Dictionary<string, string>()
+    {
+        {"Manifying Glass", ITEM.MAGNIFYING_GLASS},
+        {"Shovel", ITEM.SHOVEL},
+        {"Salt Shaker", ITEM.SALT_SHAKER},
+        {"Compass", ITEM.COMPASS},
+        {"Hammer", ITEM.SLEDGE_HAMMER},
+        {"Sleeping Mask", ITEM.SLEEPING_MASK},
+        {"Running SHoes", ITEM.RUNNING_SHOES},
+        {"Metal Detector", ITEM.METAL_DETECTOR},
+        {"Upgrade Disk", ITEM.UPGRADE_DISK}
+    };
+
+    private static Dictionary<string, int> _commissaryItemPrices = new Dictionary<string, int>()
+    {
+        {ITEM.MAGNIFYING_GLASS, 4},
+        {ITEM.SHOVEL, 6},
+        {ITEM.SALT_SHAKER, 5},
+        {ITEM.COMPASS, 6},
+        {ITEM.SLEDGE_HAMMER, 8},
+        {ITEM.SLEEPING_MASK, 8},
+        {ITEM.RUNNING_SHOES, 8},
+        {ITEM.METAL_DETECTOR, 10},
+        {ITEM.UPGRADE_DISK, 15}
+    };
 
     public Commissary()
     {
@@ -48,14 +91,14 @@ public class Commissary : RoomHandler
     private bool SetupItemForSalesInstances()
     {
         RoomGameObject = ModRoomManager.GetRoomInstance("Commissary");
-        _ItemsForSaleGameObject = RoomGameObject.transform.Find("_GAMEPLAY/ITEMS FOR SALE")?.gameObject;
-        if (_ItemsForSaleGameObject == null)
+        _itemsForSaleGameObject = RoomGameObject.transform.Find("_GAMEPLAY/ITEMS FOR SALE")?.gameObject;
+        if (_itemsForSaleGameObject == null)
         {
             Logging.LogError("_ItemsForSaleGameObject is null", COMMISSARY_LOG_TAG);
             return false;
         }
-        _ItemsForSaleFsm = _ItemsForSaleGameObject.GetComponent<PlayMakerFSM>();
-        if (_ItemsForSaleFsm == null)
+        _itemsForSaleFsm = _itemsForSaleGameObject.GetComponent<PlayMakerFSM>();
+        if (_itemsForSaleFsm == null)
         {
             Logging.LogError("_ItemsForSaleFsm is null", COMMISSARY_LOG_TAG);
             return false;
@@ -65,6 +108,7 @@ public class Commissary : RoomHandler
 
     public override void OnItemCodeComplete()
     {
+        CommissaryCostOverride();
         bool flowControl = SetupItemForSalesInstances();
         if (!flowControl)
         {
@@ -137,12 +181,25 @@ public class Commissary : RoomHandler
             {
                 GameObject model = itemType.GetChild(j).gameObject;
                 string itemName = GetItemNameFromCommissaryModelName(model.name);
+                if (itemName.Contains("UPGRADE") || itemName.Contains("COLOR BOX"))
+                {
+                    continue;
+                }
+                if (itemName.Contains("FLOPPY"))
+                {
+                    itemName = ITEM.UPGRADE_DISK_COMMISSARY;
+                }
                 try
                 {
-                    GameUniqueItem item = GameItemManager.GetInstance().GetGameUniqueItem(itemName);
+                    GameItem item = GameItemManager.GetInstance().GetGameItem(itemName);
                     if (!item.Found)
                     {
                         item.AddSwirly(model);
+                    }
+                    if (item.Name == ITEM.UPGRADE_DISK_COMMISSARY)
+                    {
+                        GameObject upgradeDiskMisplacedInHierarchy = _itemsForSaleGameObject.gameObject.transform.Find("Items I/Upgrade Disk/Upgrade Disk (1)/Floppy Disk").gameObject;
+                        item.AddSwirly(upgradeDiskMisplacedInHierarchy);
                     }
                 }
                 catch
@@ -166,14 +223,14 @@ public class Commissary : RoomHandler
 
     private static bool HasApItemReplacement(Transform itemType)
     {
-        return ItemsWithAP.Contains(itemType.gameObject.name.Trim());
+        return ITEMS_WITH_ARCHIPELAGO_REPLACEMENT.Contains(itemType.gameObject.name.Trim());
     }
 
     private Transform GetItemPoolTranform()
     {
-        char poolLetter = _ItemsForSaleFsm.ActiveStateName[0];
+        char poolLetter = _itemsForSaleFsm.ActiveStateName[0];
         string poolName = "Items " + poolLetter;
-        Transform itemPoolTransform = _ItemsForSaleGameObject.transform.Find(poolName);
+        Transform itemPoolTransform = _itemsForSaleGameObject.transform.Find(poolName);
         if (itemPoolTransform == null)
         {
             Logging.LogError($"Error, could not find object corresponding to the item pool : '{poolName}'", COMMISSARY_LOG_TAG);
@@ -183,65 +240,98 @@ public class Commissary : RoomHandler
 
     private void SetupItemsForSale()
     {
-        FsmState state = _ItemsForSaleFsm.GetState(_ItemsForSaleFsm.ActiveStateName);
-        SetFsmString[] actions = state.GetActionsOfType<SetFsmString>();
-        foreach (SetFsmString action in actions)
+        FsmState itemsForSaleState = _itemsForSaleFsm.Fsm.ActiveState;
+        SetFsmString[] actions = itemsForSaleState.GetActionsOfType<SetFsmString>();
+        
+        for (int actionNum = 0; actionNum < 2 * ACTIONS_IN_COMMISSARY_STATE; actionNum += 2)
         {
-            if (action is not SetFsmString setFsmString)
+            string itemName = actions[actionNum].setValue.Value;
+            if (!_commissaryItemPrices.ContainsKey(itemName))
             {
-                Logging.LogError($"'{action.name}' action is not SetFsmString", COMMISSARY_LOG_TAG);
-                continue;
+                continue;   
             }
-            FsmString variableName = setFsmString.variableName;
-            var itemName = setFsmString.setValue.Value;
-            if (!VariableNameDesignatesAnItem(variableName.Value) || !IsCommissaryUniqueItem(itemName))
+            
+            actions[actionNum+1].setValue.Value = _commissaryItemPrices[itemName].ToString();
+
+            if (itemName == ITEM.UPGRADE_DISK)
             {
-                continue;
-            }
-            GameUniqueItem item = GameItemManager.GetInstance().GetGameUniqueItem(itemName);
-            if (item == null)
-            {
-                Logging.LogError($"Error Getting item {itemName}. No such Unique Item", COMMISSARY_LOG_TAG);
-            }
-            if (IsCommissaryUpgradeDisk(itemName))
-            {
-                itemName += " - Commissary";
+                if (!UpgradeDiskManager.GetUpgradeDisk(ITEM.UPGRADE_DISK_COMMISSARY).Found)
+                {
+                    actions[actionNum].setValue.Value = new ShopItem {Name = "Upgrade Disk - Commissary"}.GetScoutHint();
+                }
             }
             else
             {
+                GameUniqueItem item = GameItemManager.GetInstance().GetGameUniqueItem(itemName);
                 SetupBuyingHook(item);
-            }
-            //TODO : Issue #121 - Show hints on commissary shop slots
-            string apName = new ShopItem {Name = itemName}.GetScoutHint();
-            if (RequiresShopTitleUpdate(item, itemName))
-            {
-                //TODO : Issue #121 - Show hints on commissary shop slots
+                if (!item.Found)
+                {
+                    actions[actionNum].setValue.Value = new ShopItem {Name = itemName}.GetScoutHint();
+                }
             }
         }
+        _itemsForSaleFsm.SetState(itemsForSaleState.name);
     }
 
-    private static bool RequiresShopTitleUpdate(GameUniqueItem item, string itemName)
+    public static void CommissaryCostOverride()
     {
-        return (!item.Found) || (IsCommissaryUpgradeDisk(itemName) && !CommissaryUpgradeDiskHasBeenFound());
-    }
+        PlayMakerFSM commissaryMenu = GameObjectExtensions.FindInHierarchy("UI OVERLAY CAM/Commissary Menu").GetComponent<PlayMakerFSM>();
 
-    private static bool CommissaryUpgradeDiskHasBeenFound()
-    {
-        return UpgradeDiskManager.GetUpgradeDisk(ITEM.UPGRADE_DISK_COMMISSARY).Found;
-    }
+        //Sets the gold that an item costs at full price and on sale
+        foreach (KeyValuePair<string, string> itemStatePair in COMMISSARY_ITEM_STATES)
+        {
+            commissaryMenu.GetState(itemStatePair.Value).GetFirstActionOfType<SetIntValue>().intValue.Value = _commissaryItemPrices[itemStatePair.Key];
+            string saleStateName = $"{itemStatePair.Value} 2";
+            commissaryMenu.GetState(saleStateName).GetFirstActionOfType<SetIntValue>().intValue.Value = (_commissaryItemPrices[itemStatePair.Key] + 1) / 2;
+        }
 
-    private static bool IsCommissaryUpgradeDisk(string itemName)
-    {
-        return itemName.Contains("Upgrade Disk");
-    }
+        //Sets the displayed sale prices and the price tags
+        foreach (FsmTransition saleDayTransition in commissaryMenu.GetState("SAIL (cheat)").Transitions)
+        {
+            FsmState saleDayState = commissaryMenu.GetState(saleDayTransition.ToState);
+            FsmState tagState = commissaryMenu.GetState(saleDayState.Transitions[0].ToState);
 
-    private static bool IsCommissaryUniqueItem(string name)
-    {
-        return CommissaryStates.ContainsKey(name) || name.Contains("Upgrade Disk");
-    }
+            SetProperty[] salePrices = saleDayState.GetActionsOfType<SetProperty>();
+            SetFsmGameObject[] priceTags = tagState.GetActionsOfType<SetFsmGameObject>();
 
-    private static bool VariableNameDesignatesAnItem(string name)
-    {
-        return name.StartsWith("ITEM") && name.EndsWith("NAME");
+            for (int actionNum = 0; actionNum < ACTIONS_IN_COMMISSARY_STATE; actionNum++)
+            {
+                string itemNameInState = tagState.Transitions[actionNum].ToState;
+                
+                if (!COMMISSARY_ITEM_NAMES.ContainsKey(itemNameInState))
+                {
+                    continue;
+                }
+                
+                string itemName = COMMISSARY_ITEM_NAMES[itemNameInState];
+                int itemPrice = _commissaryItemPrices[itemName];
+                int salePrice = (itemPrice + 1) / 2;
+
+                //Sets the sale price on the board
+                salePrices[actionNum].targetProperty.StringParameter.Value = salePrice.ToString();
+
+                //Sets the price tag text and normalises it to the price tag
+                TextMeshPro tag = priceTags[actionNum].setValue.Value.transform.GetChild(0).GetComponent<TextMeshPro>();
+                Bounds textBounds = priceTags[actionNum].setValue.Value.GetComponent<MeshFilter>().sharedMesh.bounds;
+
+                tag.text = itemPrice.ToString();
+                tag.alignment = TextAlignmentOptions.Center;
+                tag.margin = new Vector4(0, 0, 0, 0);
+                tag.enableWordWrapping = false;
+                tag.enableAutoSizing = true;
+
+                tag.rectTransform.sizeDelta = new Vector2(textBounds.size.x/2, textBounds.size.z);
+                tag.rectTransform.localPosition = new Vector3(textBounds.size.x/4 - 0.2f, 0.2f, 0);
+
+                if (itemPrice < 10)
+                {
+                    tag.rectTransform.localScale = new Vector3(1, 1.1f, 1);
+                }
+                else
+                {
+                    tag.rectTransform.localScale = new Vector3(0.7f, 1.2f, 1);
+                }
+            }
+        }
     }
 }

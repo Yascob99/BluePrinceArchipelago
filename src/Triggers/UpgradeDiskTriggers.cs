@@ -7,7 +7,6 @@ using Il2CppTMPro;
 using BluePrinceArchipelago.Items;
 using UnityEngine;
 
-
 namespace BluePrinceArchipelago.Triggers
 {
     public static class UpgradeDiskTriggers

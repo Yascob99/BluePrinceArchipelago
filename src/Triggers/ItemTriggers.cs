@@ -122,7 +122,7 @@ namespace BluePrinceArchipelago.Triggers
                         }
                         if (!Item.Found)
                         {
-                            Item.OnFirstFind();
+                            Item.OnFind();
                         }
                     }
                 }
@@ -135,7 +135,7 @@ namespace BluePrinceArchipelago.Triggers
         /// <param name="item">the Unique Item of the item that was picked up.</param>
         public static void OnAfterItemPickup(GameUniqueItem item)
         {
-            item.OnFirstFind();
+            item.OnFind();
         }
 
         /// <summary>
@@ -161,7 +161,7 @@ namespace BluePrinceArchipelago.Triggers
         /// </summary>
         /// <param name="item">the Unique Item of the item that was picked up.</param>
         public static void OnItemBought(GameUniqueItem item) {
-            item.OnFirstFind();
+            item.OnFind();
         }
 
         /// <summary>
@@ -169,7 +169,7 @@ namespace BluePrinceArchipelago.Triggers
         /// </summary>
         /// <param name="item">the Unique Item of the item that was picked up.</param>
         public static void OnItemDugUp(GameUniqueItem item) {
-            item.OnFirstFind();
+            item.OnFind();
         }
     }
 }
