@@ -71,6 +71,7 @@ namespace BluePrinceArchipelago
         public const string VAULT_KEY_370 = "VAULT KEY 370";
         public const string WATERING_CAN = "WATERING CAN";
 
+        public const string UPGRADE_DISK = "UPGRADE DISK";
         public const string UPGRADE_DISK_ARCHIVES = "UPGRADE DISK ARCHIVES";
 		public const string UPGRADE_DISK_TRADING_POST_DYNAMITE = "UPGRADE DISK TRADING POST DYNAMITE";
 		public const string UPGRADE_DISK_TOMB = "UPGRADE DISK TOMB";
@@ -109,6 +110,7 @@ namespace BluePrinceArchipelago
             public const string ELECTROMAGNET = "Powerd Electromagnet";
             public const string TORCH = "Self Lighting Torch";
             public const string MORNING_STAR = "Mornign Star";
+            public const string UPGRADE_DISK = "Floppy Disk";
         }
 
         /// <summary>
@@ -166,6 +168,10 @@ namespace BluePrinceArchipelago
         /// <returns>The model name.</returns>
         public static string GetItemModelInNotificationName(string name)
         {
+            if (IsUpgradeDisk(name))
+            {
+                return MODEL_IN_NOTIFICATION.UPGRADE_DISK;
+            }
             return name switch
             {
                 KEY_8 => MODEL_IN_NOTIFICATION.KEY_8,
@@ -212,6 +218,10 @@ namespace BluePrinceArchipelago
         /// </returns>
         public static string GetYouFoundNotificationName(string name)
         {
+            if (IsUpgradeDisk(name))
+            {
+                return "Upgrade Disk - " + RemvoveUpgradeDiskPrefix(name).ToTitleCase();
+            }
             return name switch
             {
                 MAGNIFYING_GLASS => YOU_FOUND_NOTIFICATION_NAME.MAGNIFYING_GLASS,
@@ -233,7 +243,7 @@ namespace BluePrinceArchipelago
                 POWER_HAMMER => YOU_FOUND_NOTIFICATION_NAME.POWER_HAMMER,
                 JACK_HAMMER => YOU_FOUND_NOTIFICATION_NAME.JACK_HAMMER,
                 ELECTROMAGNET => YOU_FOUND_NOTIFICATION_NAME.ELECTROMAGNET,
-                KNIGHTS_SHIELD => YOU_FOUND_NOTIFICATION_NAME.KNIGHTS_SHIELD,          
+                KNIGHTS_SHIELD => YOU_FOUND_NOTIFICATION_NAME.KNIGHTS_SHIELD,
                 _ => name.ToTitleCase(),
             };
         }
@@ -247,6 +257,10 @@ namespace BluePrinceArchipelago
         /// </returns>
         public static string GetPrefabName(string name)
         {
+            if (name.StartsWith(UPGRADE_DISK))
+            {
+                return UPGRADE_DISK;
+            }
             if (name == ELECTROMAGNET)
             {
                 return PREFAB_NAME.ELECTROMAGNET;
@@ -254,8 +268,22 @@ namespace BluePrinceArchipelago
             return name;
         }
 
+        private static bool IsUpgradeDisk(string name)
+        {
+            return name.StartsWith(UPGRADE_DISK);
+        }
+
+        private static string RemvoveUpgradeDiskPrefix(string name)
+        {
+            return name.Replace(UPGRADE_DISK + " ", "");
+        }
+
         public static string GetLocationName(string name)
         {
+            if (IsUpgradeDisk(name))
+            {
+                return "Upgrade Disk - " + GetItemNameInLocation(name);
+            }
             return "First Pickup - " + GetItemNameInLocation(name);
         }
 
@@ -268,6 +296,10 @@ namespace BluePrinceArchipelago
             if (name.Contains("VAULT KEY"))
             {
                 return name.ToTitleCase();
+            }
+            if (IsUpgradeDisk(name))
+            {
+                return RemvoveUpgradeDiskPrefix(name).Replace("LADYSHIPS", "LADYSHIP\'s").Replace("AND ", "& ").Replace("FOUNDATION", "THE FOUNDATION").ToTitleCase();
             }
             if (name == CABINET_KEY_PATIO)
             {
@@ -282,6 +314,34 @@ namespace BluePrinceArchipelago
                 return "File Cabinet Key - Tunnel Area Past Crates";
             }
             return name.ToUpper();
+        }
+
+        /// <summary>
+        ///     Returns the Inventory Icon name for various items that differ from their usual name.
+        /// </summary>
+        /// <param name="name">The name of the item.</param>
+        /// <returns>The name of the icon</returns>
+        public static string GetIconName(string name)
+        {
+            return name switch
+            {
+                ITEM.CAR_KEYS => "Car Key Icon",
+                ITEM.CABINET_KEY_PATIO => "Cabinet Key Icon",
+                ITEM.CABINET_KEY_LAUNDRY => "Cabinet Key Icon",
+                ITEM.CABINET_KEY_TUNNEL => "Cabinet Key Icon",
+                ITEM.PRISM_KEY => "Prism Key",
+                ITEM.ELECTROMAGNET => "Powered Electro Magnet Icon",
+                ITEM.KEY_8 => "Key 8",
+                ITEM.LUCKY_RABBITS_FOOT => "Lucky rabbit's foot Icon",
+                ITEM.SALT_SHAKER => "Salt Icon",
+                ITEM.VAULT_KEY_149 => "Vault Key 149 icon",
+                ITEM.VAULT_KEY_233 => "Vault Key 233 icon",
+                ITEM.VAULT_KEY_304 => "Vault Key 304 icon",
+                ITEM.VAULT_KEY_370 => "Vault Key 370 icon",
+                ITEM.LOCK_PICK_KIT => "Lock Pick Icon",
+                ITEM.KEY_OF_ARIES => "Key of A Icon",
+                _ => name.ToTitleCase() + " Icon",
+            };
         }
     }
 }

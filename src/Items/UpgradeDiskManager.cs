@@ -105,31 +105,15 @@ namespace BluePrinceArchipelago.Items
         /// </summary>
         public static void ReplaceUpgradeDisksWithAP()
         {
-            GameObject prefab = ModInstance.Prefabs.GetChild("UPGRADE DISK");
-            if (prefab == null)
-            {
-                return;
-            }
-            AddUpgradeDiskSwirlies(prefab);
-            ReplaceUpgradeDisksNotifications();
-        }
-
-        private static void AddUpgradeDiskSwirlies(GameObject prefab)
-        {
             foreach (UpgradeDisk disk in _upgradeDisks.Values)
             {
-                disk.AddSwirlyEffect(prefab);
-            }
-        }
-
-        /// <summary>
-        ///     Replaces the You Found and You bought Message for the Upgrade disk with the Commissary Message. Will Replace the others programmatically. 
-        /// </summary>
-        public static void ReplaceUpgradeDisksNotifications()
-        {
-            foreach (UpgradeDisk disk in _upgradeDisks.Values)
-            {
-                disk.ReplaceUpgradeDiskNotifications();
+                GameObject gameInstance = disk.GetGameInstance();
+                if (gameInstance == null)
+                {
+                    return;
+                }
+                disk.AddSwirly(gameInstance);
+                disk.ReplaceNotifications();
             }
         }
     }
