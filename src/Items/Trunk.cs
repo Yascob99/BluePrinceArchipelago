@@ -38,7 +38,7 @@ namespace BluePrinceArchipelago.Items
         /// </summary>
         public static void OnTrunkOpen()
         {
-            string currentRoom = GameObject.Find("__SYSTEM/HUD/Room Text").GetComponent<TextMeshPro>().text.ToTitleCase();
+            string currentRoom = Algorithm.GetCurrentRoomName().ToTitleCase();
             int trunkNumber = GetNextTrunkLocationNumber(currentRoom);
             if (trunkNumber != NO_MORE_TRUNKS)
             {

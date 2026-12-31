@@ -16,14 +16,6 @@ namespace BluePrinceArchipelago.Rooms.RoomHandlers;
 
 class LostAndFound : RoomHandler
 {
-    public LostAndFound()
-    {
-        AllowanceTokens.Add("Lost & Found");
-    }
-    public override void OnAllowanceTokenCollected(string token)
-    {
-        ModInstance.ModEventHandler.OnMoraJaiSolved("Lost & Found");
-    }
     protected override void OnAfterRoomDraftedHook(GameObject roomGameObject)
     {
         if (ArchipelagoOptions.UpgradeDiskSanity)

@@ -80,7 +80,7 @@ namespace BluePrinceArchipelago.Models
         [JsonProperty("shop_item_prices")]
         public Dictionary<string, int> ShopItemPrices { get; set; }
 
-        [JsonProperty("morajai_box_color_codes")]
+        [JsonProperty("mora_jai_box_color_codes")]
         public Dictionary<string, string> MoraJaiBoxColorCodes { get; set; }
 
     }
