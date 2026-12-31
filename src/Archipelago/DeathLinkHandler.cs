@@ -108,11 +108,7 @@ public class DeathLinkHandler
         Logging.Log(string.IsNullOrWhiteSpace(deathLink.Cause)
             ? $"Received DeathLink from: {deathLink.Source}"
             : deathLink.Cause, "DeathLink");
-        if (ArchipelagoOptions.DeathLinkMonkException && ModInstance.GlobalPersistentManager.GetStringVariable("Blessing").Value == "Monk")
-        {
-            ArchipelagoConsole.LogMessage("Received DeathLink was prevented by having the Blessing of the Monk.", "DeathLink");
-            return;
-        }
+
         if (MaxQueuedDeathLinks > 0 && deathLinks.Count >= MaxQueuedDeathLinks) 
         {
             Logging.Log("Skipping DeathLink due to exceeding the maximum number of queued DeathLinks.", "Deathlink");
@@ -288,21 +284,24 @@ public class DeathLinkHandler
                 }
             }
 
-            string currentRoom = CurrentRoom();
-            if (_bedroomStrings.Contains(currentRoom) && deathLinkType == DeathLinkType.option_bedroom)
+            if (deathLinkType == DeathLinkType.option_bedroom)
             {
-                if (currentRoom.Substring(0, 3) != "Her")
+                string currentRoom = CurrentRoom();
+                if (_bedroomStrings.Contains(currentRoom))
                 {
-                    currentRoom = $"the {currentRoom}";
+                    if (currentRoom.Substring(0, 3) != "Her")
+                    {
+                        currentRoom = $"the {currentRoom}";
+                    }
+                    Logging.Log($"DeathLink was prevented by sleeping in {currentRoom}.", "DeathLink");
+                    return;
                 }
-                Logging.Log($"DeathLink was prevented by sleeping in {currentRoom}.", "DeathLink");
-                return;
-            }
 
-            if (ArchipelagoOptions.DeathLinkMonkException && ModInstance.GlobalPersistentManager.GetStringVariable("Blessing").Value == "Monk")
-            {
-                ArchipelagoConsole.LogMessage("DeathLink send was prevented by having the Blessing of the Monk.", "DeathLink");
-                return;
+                if (ArchipelagoOptions.DeathLinkMonkException && ModInstance.GlobalPersistentManager.GetStringVariable("Blessing").Value == "Monk")
+                {
+                    ArchipelagoConsole.LogMessage("DeathLink send was prevented by having the Blessing of the Monk.", "DeathLink");
+                    return;
+                }
             }
 
             if (ArchipelagoOptions.DeathLinkGrace > DeathLinkCount)
