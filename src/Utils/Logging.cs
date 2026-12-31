@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Diagnostics;
+using System;
 namespace BluePrinceArchipelago
 {
     /// <summary>
@@ -26,7 +27,6 @@ namespace BluePrinceArchipelago
         {
             Logger.LogLevels[category] = level;
         }
-
         /// <summary>
         ///     Logs the execution time of the provided action.
         /// </summary>
