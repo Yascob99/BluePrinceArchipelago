@@ -46,10 +46,6 @@ namespace BluePrinceArchipelago.Triggers
                 // Handle Start of day code for Permanent items (and maybe curses later).
                 GameItemManager.GetInstance().StartOfDay();
                 GameItemManager.GetInstance().ReplaceItemsWithAP();
-                
-                if (ModInstance.FirstLoad) {
-                    ModInstance.TrunkManager.Initialize();
-                }
                 FSMPatches.MorningOrConnectCommonPatches();
             }
         }

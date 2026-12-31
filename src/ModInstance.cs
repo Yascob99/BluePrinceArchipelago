@@ -248,7 +248,6 @@ namespace BluePrinceArchipelago
             {
                 QueueManager.DequeueUsedUpgrade();
                 QueueManager.DequeueItem();
-                QueueManager.DequeueLocation();
             }
         }
 

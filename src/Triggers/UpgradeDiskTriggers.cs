@@ -6,6 +6,7 @@ using Il2CppTMPro;
 #endif
 using BluePrinceArchipelago.Items;
 using UnityEngine;
+using BluePrinceArchipelago.Utils;
 
 
 namespace BluePrinceArchipelago.Triggers
@@ -32,7 +33,7 @@ namespace BluePrinceArchipelago.Triggers
         ///     Triggers on an Upgrade Disk being picked up.
         /// </summary>
         public static void OnUpgradeDiskPickedUp() {
-            string roomName = GameObject.Find("__SYSTEM/HUD/Room Text").GetComponent<TextMeshPro>().text;
+            string roomName = Algorithm.GetCurrentRoomName();
             UpgradeDiskManager.GetUpgradeDiskByRoomName(roomName).OnFind();
         }
     }
