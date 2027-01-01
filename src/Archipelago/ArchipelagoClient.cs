@@ -440,10 +440,11 @@ public class ArchipelagoClient
     private void Disconnect()
     {
         Reconnected = false;
-        Logging.LogDebug("disconnecting from server...");
+        Logging.LogDebug("Disconnecting from server...");
         session?.Socket.DisconnectAsync();
         session = null;
         Authenticated = false;
+        ArchipelagoConsole.UpdateWindow();
     }
 
     /// <summary>
