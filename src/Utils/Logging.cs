@@ -1,10 +1,10 @@
 ﻿#if ML
 using MelonLoader;
 #endif
+using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Diagnostics;
-using System;
 namespace BluePrinceArchipelago
 {
     /// <summary>

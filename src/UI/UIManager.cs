@@ -380,7 +380,7 @@ namespace BluePrinceArchipelago.UI
 
         private UISelectableGraphics[] _childGraphics;
 
-        private bool _isSelected;
+        //private bool _isSelected;
 
         private string _lastValue;
 
@@ -430,7 +430,7 @@ namespace BluePrinceArchipelago.UI
         }
         public void Select()
         {
-            _isSelected = true;
+            //_isSelected = true;
             if (_childGraphics != null)
             {
                 UISelectableGraphics[] childGraphics = _childGraphics;
@@ -446,7 +446,7 @@ namespace BluePrinceArchipelago.UI
 
         public void Unselect()
         {
-            _isSelected = false;
+            //_isSelected = false;
             if (_childGraphics != null)
             {
                 UISelectableGraphics[] childGraphics = _childGraphics;

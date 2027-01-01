@@ -12,6 +12,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+
 #if ML
 using Il2Cpp;
 #endif
@@ -134,6 +135,51 @@ namespace BluePrinceArchipelago
                 }
             }
             ArchipelagoPrefabsLoaded = true;
+        }
+
+        /// <summary>
+        ///     A basic couroutine to slowly update the console in the background.
+        /// </summary>
+        /// <param name="filters">A list of filters to apply to the console.</param>
+        /// <returns>The current message it's processing.</returns>
+        public System.Collections.IEnumerator ApplyConsoleFilters(string[] filters) {
+            int attempts = 0;
+            // Prevent this from running when the current filter application hasn't quite ended. 
+            // Check again for the next 3 frames and exit if it fails.
+            while (ArchipelagoConsole.isApplyingFilters)
+            {
+                yield return null; // Causes an ~1 frame delay
+                attempts++;
+                if (attempts > 2) {
+                    yield break;
+                }
+            }
+            ArchipelagoConsole.isApplyingFilters = true;
+            int i = ArchipelagoConsole.messages.Count -1;
+            int maxPerFrame = 100;
+            int curr = 0;
+            ArchipelagoConsole.consoleLines = 0;
+            ArchipelagoConsole.logLines = [];
+            // Exit if the filters changed, or the 
+            while (filters == ArchipelagoConsole.appliedFilters && i < 0){
+                ArchipelagoConsoleMessage message = ArchipelagoConsole.messages[i];
+                if (message.ApplyFilters(filters)) {
+                    ArchipelagoConsole.consoleLines += message.count;
+                    if (ArchipelagoConsole.consoleLines <= ArchipelagoConsole.maxLogLines)
+                    {
+                        ArchipelagoConsole.logLines.Add(message.message);
+                    }
+                }
+                i--;
+                curr++;
+                if (ArchipelagoConsole.consoleLines > 9 && curr >= maxPerFrame)
+                {
+                    curr = 0;
+                    ArchipelagoConsole.UpdateWindow();
+                    yield return message;
+                }
+            }
+            ArchipelagoConsole.isApplyingFilters = false;
         }
 
         /// <summary>
