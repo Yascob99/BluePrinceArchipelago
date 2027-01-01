@@ -22,9 +22,9 @@ public static class ArchipelagoConsole
 {
     public static bool isApplyingFilters;
     private static bool _hidden = true;
-    private static bool _hideall = true;
+    private static bool _hideall = false;
     private static bool _showOnlyRelevantMessages = true;
-    public static List<ArchipelagoConsoleMessage> messages;
+    public static List<ArchipelagoConsoleMessage> messages = [];
     public static List<string> logLines = new();
     public static int consoleLines = 0;
     private static Vector2 _scrollView;
@@ -62,7 +62,6 @@ public static class ArchipelagoConsole
     ///     Deathlink - Whether to show Deathlink messages.
     /// </summary>
     public static string[] appliedFilters = [];
-    private static List<ArchipelagoConsoleMessage> _messages = [];
     private static int _previousCommandPointer = -1;
     private static List<string> _textFieldNames = ["URI", "SlotName", "Password", "CommandText"];
     private static bool _areYouSure = false;
@@ -111,7 +110,7 @@ public static class ArchipelagoConsole
 
         // Add all messages to the filter list
         ArchipelagoConsoleMessage msg = new ArchipelagoConsoleMessage(message, filters, submessages.Length);
-        _messages.Add(msg);
+        messages.Add(msg);
 
         // Prevents message from being logged to console if it doesn't match the filters.
         if (!msg.ApplyFilters(filters)) return;
@@ -161,7 +160,7 @@ public static class ArchipelagoConsole
             _hidden = !_hidden;
             UpdateWindow();
         }
-        if (BepInEx.Unity.IL2CPP.UnityEngine.Input.GetKeyInt(BepInEx.Unity.IL2CPP.UnityEngine.KeyCode.F7)) {
+        if (BepInEx.Unity.IL2CPP.UnityEngine.Input.GetKeyInt(BepInEx.Unity.IL2CPP.UnityEngine.KeyCode.H)) {
             _hideall = !_hideall;
             UpdateWindow();
         }
@@ -177,7 +176,7 @@ public static class ArchipelagoConsole
             _hidden = !_hidden;
             UpdateWindow();
         }
-        if (Input.GetKeyInt(UnityEngine.KeyCode.F7))
+        if (Input.GetKeyInt(UnityEngine.KeyCode.H))
         {
             _hideall = !_hideall;
             UpdateWindow();
@@ -200,48 +199,60 @@ public static class ArchipelagoConsole
             }
         }
         // Don't draw anything if hideall is on.
-        if (_hideall) return;
         if (!_hidden || Time.time - _lastUpdateTime < _hideTimeout)
         {
             _scrollView = GUI.BeginScrollView(_window, _scrollView, _scroll);
             GUI.Box(_text, "");
             GUI.Box(_text, _scrollText, _textStyle);
             GUI.EndScrollView();
+
+        }
+        if (!_hidden)
+        {
             GUI.Box(_filtersRect, "");
             GUI.Label(_filtersLabel, "Filters:");
-            if (GUI.Button(_filterButton1, _filter1Names[_filter1])) {
-                _filter1 = _filter1 + 1 % 3;
+            if (GUI.Button(_filterButton1, _filter1Names[_filter1]))
+            {
+                _filter1 = (_filter1 + 1) % 3;
                 if (_filter1 > 0)
                 {
                     appliedFilters = [.. appliedFilters, _filter1Names[_filter1]];
                 }
-                else {
+                else
+                {
                     appliedFilters = appliedFilters.Where(filter => filter != "Server" && filter != "Local").ToArray();
                 }
                 ModInstance.Instance.StartCoroutine(ModInstance.Instance.ApplyConsoleFilters(appliedFilters));
             }
-            if (GUI.Button(_filterButton2, _filter2 ? "Relevant: Off" : "Relevant: On")) {
+            if (GUI.Button(_filterButton2, _filter2 ? "Relevant: Off" : "Relevant: On"))
+            {
+                _filter2 = !_filter2;
                 if (_filter2)
                 {
-                    _filter2 = !_filter2;
+
                     appliedFilters = appliedFilters.Where(filter => filter != "Relevant").ToArray();
+
                 }
-                else {
+                else
+                {
                     appliedFilters = [.. appliedFilters, "Relevant"];
                 }
+                UpdateWindow();
                 ModInstance.Instance.StartCoroutine(ModInstance.Instance.ApplyConsoleFilters(appliedFilters));
             }
             if (GUI.Button(_filterButton3, _filter3 ? "Hide DeathLink: Off" : "Hide DeathLink On"))
             {
+                _filter3 = !_filter3;
                 if (_filter3)
                 {
-                    _filter3 = !_filter3;
+
                     appliedFilters = appliedFilters.Where(filter => filter != "HideDeathLink").ToArray();
                 }
                 else
                 {
                     appliedFilters = [.. appliedFilters, "HideDeathLink"];
                 }
+                UpdateWindow();
                 ModInstance.Instance.StartCoroutine(ModInstance.Instance.ApplyConsoleFilters(appliedFilters));
             }
         }
@@ -253,7 +264,8 @@ public static class ArchipelagoConsole
         }
 
         // draw client/server commands entry if not hidden.
-        if (_hidden) {
+        if (_hidden)
+        {
             //When the console is hidden make sure keyboard controls are selectable.
             ToggleKeyboardInput(false);
             return;
@@ -431,11 +443,13 @@ public static class ArchipelagoConsole
             // Finally set the scrollText to the new data;
             _previousScrollText = newLines;
         }
+        int height = (int)(Screen.height * 0.3f);
         if (_hidden)
         {
             if (currentLogLines > 0)
             {
                 _scrollText = logLines[^1];
+                height = (int)(Screen.height * 0.03f);
             }
         }
         else
@@ -443,7 +457,7 @@ public static class ArchipelagoConsole
             _scrollText = _previousScrollText.TrimEnd('\n');
         }
         // Set the defaults and base values
-        int height = (int)(Screen.height * 0.3f);
+        
         int scrollDepth = height;
         int width = (int)(Screen.width * 0.4f);
         int scrollWidth = (int)(width * 0.9f);
@@ -481,12 +495,12 @@ public static class ArchipelagoConsole
         int buttonHeight = (int)(Screen.height * 0.03f);
         _hideShowButton = new Rect(Screen.width / 2 + width / 2 + buttonWidth / 3, Screen.height * 0.004f, buttonWidth, buttonHeight);
 
-        xPos += width;
+        xPos -= 150;
         _filtersRect = new Rect(xPos, yPos, 150, (int)(Screen.height * 0.3));
-        _filtersLabel = new Rect(xPos + 75, yPos, 150, 20);
-        _filterButton1 = new Rect(xPos + 10, yPos - 20, 150, 20);
-        _filterButton2 = new Rect(xPos + 10, yPos - 40, 150, 20);
-        _filterButton3 = new Rect(xPos + 10, yPos - 50, 150, 20);
+        _filtersLabel = new Rect(xPos + 60, yPos, 150, 20);
+        _filterButton1 = new Rect(xPos , yPos + 40, 150, 20);
+        _filterButton2 = new Rect(xPos , yPos + 80, 150, 20);
+        _filterButton3 = new Rect(xPos, yPos + 120, 150, 20);
 
         xPos = (int)(Screen.width / 2.0f - width / 2.0f);
         yPos = (int)(Screen.height * 0.307f);

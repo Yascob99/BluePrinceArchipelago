@@ -174,7 +174,8 @@ namespace BluePrinceArchipelago
                 curr++;
                 if (ArchipelagoConsole.consoleLines > 9 && curr >= maxPerFrame)
                 {
-                    curr =  0;
+                    curr = 0;
+                    ArchipelagoConsole.UpdateWindow();
                     yield return message;
                 }
             }
