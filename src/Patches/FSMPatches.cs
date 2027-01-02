@@ -5,6 +5,8 @@ using BluePrinceArchipelago.Utils;
 using BluePrinceArchipelago.Resources;
 using BluePrinceArchipelago.Archipelago;
 using UnityEngine;
+using System.Collections.Generic;
+
 #if Bep
 using HutongGames.PlayMaker;
 using HutongGames.PlayMaker.Actions;
@@ -670,7 +672,77 @@ namespace BluePrinceArchipelago.Patches
             PlayMakerFSM tilehHover4Fsm = GameObjectExtensions.FindInHierarchy("UI OVERLAY CAM/ROOM INFO").GetComponent<PlayMakerFSM>();
             FsmState clickState = tilehHover4Fsm.GetState("Info On");
             clickState.AddAction(CustomFsmMethodManager.GetCallMethod("AddTrackerUI"));
+
+            //Room Change
+            PlayMakerFSM hudText = GameObject.Find("__SYSTEM/HUD/Room Text").GetComponent<PlayMakerFSM>();
+            FsmState textChangeState = hudText.GetState("State 1");
+            textChangeState.AddAction(CustomFsmMethodManager.DeferInvocation(LogRoomName, "TextUpdate"));
+
+            //Chess hooks
+            ChessBoardHooks();
+            ChessPiecesHooks();
         }
+
+        public static void ChessBoardHooks()
+        {
+            PlayMakerFSM chessFSM = GameObject.Find("UNDERGROUND/Candle Room/_CULLABLE - candle room/_STATIC/cullabe - PRECiPICE/Chess Room/_GAMEPLAY/ChessGameManager/CHESS FSM").GetComponent<PlayMakerFSM>();
+            Dictionary<string, string> chessPieceStateName = new()
+            {
+                {"Pawn", "Good Square"},
+                {"Knight", "Good Square 2"},
+                {"Bishop", "Good Square 4"},
+                {"King", "Good Square 5"},
+                {"Rook", "Good Square 6"},
+                {"Queen", "Good Square 7"},
+            }; 
+            foreach (KeyValuePair<string, string> kvp in chessPieceStateName)
+            {
+                string chessPieceName = kvp.Key;
+                string stateName = kvp.Value;
+                chessFSM.GetState(stateName).AddAction(CustomFsmMethodManager.DeferInvocation(() => { OnChessPieceCorrectlyPlaced(chessPieceName); }, $"{chessPieceName}Placement"));
+            }
+            FsmState winState = chessFSM.GetState("Win - Open the Pieces Animation");
+            winState.AddAction(CustomFsmMethodManager.DeferInvocation(LogChessWin, "ChessWin"));
+        }
+
+        public static void ChessPiecesHooks()
+        {
+            string castlingState = "Animate Chess Objects 2";
+            string castleCallMethodName = "CastleHook";
+            PlayMakerFSM rookFSM = GameObject.Find("UNDERGROUND/Candle Room/_CULLABLE - candle room/_STATIC/cullabe - PRECiPICE/Chess Room/Big Pieces/Big Rook").GetComponent<PlayMakerFSM>();
+            FsmState rookCastlingState = rookFSM.GetState(castlingState);
+            rookCastlingState.AddAction(CustomFsmMethodManager.DeferInvocation(LogCastle, castleCallMethodName));
+            PlayMakerFSM kingFSM = GameObject.Find("UNDERGROUND/Candle Room/_CULLABLE - candle room/_STATIC/cullabe - PRECiPICE/Chess Room/Big Pieces/Big King").GetComponent<PlayMakerFSM>();
+            FsmState kingCastlingState = kingFSM.GetState(castlingState);
+            kingCastlingState.AddAction(CustomFsmMethodManager.GetCallMethod(castleCallMethodName));
+        }
+
+        //TODO: REMOVE
+        public static void LogRoomName()
+        {
+            Logging.LogWarning("Text Updated from state 1", "DEBUG");
+            Logging.LogWarning(Algorithm.GetCurrentRoomName(), "DEBUG");
+        }
+
+        //TODO: Hook properly
+        public static void OnChessPieceCorrectlyPlaced(string chessPieceName)
+        {
+            Logging.LogWarning($"Chess piece {chessPieceName} placed on a good square", "DEBUG");
+            ArchipelagoClient.LocationManager.CheckLocation($"{chessPieceName.ToTitleCase()} placed");
+        }
+
+        //TODO: Hook properly
+        public static void LogChessWin()
+        {
+            Logging.LogWarning("Board Solved!", "DEBUG");
+        }
+
+        //TODO: Hook properly
+        public static void LogCastle()
+        {
+            Logging.LogWarning("Castled!", "DEBUG");
+        }
+
 
         public static void AllowanceEnvelopeSpawnFix() {
             PlayMakerFSM Day = GameObject.Find("DAY").GetComponent<PlayMakerFSM>();
