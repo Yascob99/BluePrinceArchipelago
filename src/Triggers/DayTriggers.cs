@@ -1,6 +1,7 @@
 ﻿using BluePrinceArchipelago.Archipelago;
 using BluePrinceArchipelago.Items;
 using BluePrinceArchipelago.Patches;
+using BluePrinceArchipelago.Resources;
 using BluePrinceArchipelago.Rooms;
 using BluePrinceArchipelago.Rooms.Pickers;
 using BluePrinceArchipelago.Utils;
@@ -72,8 +73,11 @@ namespace BluePrinceArchipelago.Triggers
 
                 // If we have any queued death links, kill the player at the start of the day.
                 GameObject AllowanceEnvelope = GameObject.Find("ROOMS/Entrance Hall/_GAMEPLAY/Allowance Envelope");
-                AllowanceEnvelope.SetActive(true);    
+                AllowanceEnvelope.SetActive(true);
             }
+#if DEBUG
+            ResourceManager.GodMode();
+#endif 
         }
 
 
